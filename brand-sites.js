@@ -52,7 +52,7 @@ site("xero.lnd", {
       <ol class="xr-list">${st.map(card).join("")}</ol></div>
       <div class="xr-col xr-mapcol" id="xr-mapa"><h2>No mapa</h2>${tmap(pts(st), { box: LAND, cls: "xr-tm" })}<p class="xr-fine">Toque num número para abrir o posto no app Mapa.</p></div></section>
       <section class="xr-about" id="xr-sobre"><h2>Sobre a Xero</h2><p>A Xero é uma empresa de combustíveis do universo HD de Grand Theft Auto. Segundo a GTA Wiki, ela tem vários postos acessíveis espalhados pelo estado de Leonida. ${badge("REPORTED")}</p><p class="xr-src">Fonte: ${srcs(WIKI.xero)}</p><p class="xr-src">${placeLine}</p></section>
-      <footer class="xr-foot"><span class="xr-logo sm">XERO<i></i><i></i><i></i></span><p>${fanNote("Xero")}</p><p>${A("gator.lnd", "LeoBusca")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
+      <footer class="xr-foot"><span class="xr-logo sm">XERO<i></i><i></i><i></i></span><p>${fanNote("Xero")}</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
       after(page) {
         wireFilter(page, page.querySelector(".xr-chips"));
         page.querySelector(".xr").addEventListener("click", (e) => { const a = e.target.closest("[data-xr]"); if (!a) return; e.preventDefault(); page.querySelector("#xr-" + a.dataset.xr)?.scrollIntoView({ behavior: "smooth" }); });
@@ -77,7 +77,7 @@ site("beanmachine.lnd", {
       <section class="bm-stores"><h2>Nossas lojas</h2><div class="bm-grid">${st.map((o, i) => `<article class="bm-card"><span class="bm-n">Nº ${i + 1}</span><h3>${esc(o.p[1])}</h3><p>${esc(o.p[2])}</p><p class="bm-c">x ${o.p[3]} · y ${o.p[4]}${o.in ? " · interior acessível" : ""}</p>${mapBtn(o.p, "bm-go", "Como chegar")}</article>`).join("")}</div>
       ${tmap(pts(st), { box: VC, cls: "bm-tm" })}<p class="bm-fine">${placeLine}</p></section>
       <section class="bm-tela" id="bm-tela"><h2>Na tela</h2><blockquote>Segundo a GTA Wiki, a Bean Machine é uma rede de cafeterias do universo HD de GTA, e uma loja dela na Shorefront Avenue aparece em <i>An Extended Look</i>, a apresentação de GTA VI. ${badge("REPORTED")}</blockquote><p class="bm-fine">Fonte: ${srcs(WIKI.bean)}</p></section>
-      <footer class="bm-foot"><span class="bm-logo sm">Bean <i>Machine</i></span><p>${fanNote("Bean Machine")}</p><p>${A("gator.lnd", "LeoBusca")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
+      <footer class="bm-foot"><span class="bm-logo sm">Bean <i>Machine</i></span><p>${fanNote("Bean Machine")}</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
       after(page) { page.querySelector("[data-bm]").onclick = (e) => { e.preventDefault(); page.querySelector("#bm-tela").scrollIntoView({ behavior: "smooth" }); }; } };
   },
 });
@@ -104,7 +104,7 @@ site("fleeca.lnd", {
       <section class="fl-midia" id="fl-midia"><h2>Na mídia</h2><div class="fl-news">
       <article>${raul ? `<figure>${mm.img("people", "raul", { cls: "fl-img" })}<figcaption>${mm.creditLine(raul)}</figcaption></figure>` : ""}<div><h3>Agência de Ocean Beach é assaltada</h3><p>Em <i>An Extended Look</i>, Raul Bautista aparece assaltando uma agência Fleeca em Ocean Beach, segundo a GTA Wiki. ${badge("REPORTED")}</p></div></article>
       <article><div><h3>Cartões Fleeca no Trailer 1</h3><p>Anúncios de cartões de crédito Fleeca aparecem no primeiro trailer, segundo a mesma fonte. ${badge("REPORTED")}</p></div></article></div><p class="fl-fine">Fonte: ${srcs(WIKI.fleeca)}</p></section>
-      <footer class="fl-foot"><span class="fl-logo">fleeca<i></i></span><p>${fanNote("Fleeca")} Este site não pede nem guarda dados bancários.</p><p>${A("gator.lnd", "LeoBusca")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
+      <footer class="fl-foot"><span class="fl-logo">fleeca<i></i></span><p>${fanNote("Fleeca")} Este site não pede nem guarda dados bancários.</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
       after(page) {
         page.querySelector(".fl").addEventListener("click", (e) => { const a = e.target.closest("[data-fl]"); if (!a) return; e.preventDefault(); page.querySelector("#fl-" + a.dataset.fl)?.scrollIntoView({ behavior: "smooth" }); });
         const w = page.querySelector(".fl-card-wrap"), c = page.querySelector(".fl-card");
@@ -130,7 +130,7 @@ site("ammunation.lnd", {
       <section class="an-tags">${st.map((o, i) => `<article class="an-tag"><i class="an-hole" aria-hidden="true"></i><small>LOJA ${pad2(i + 1)}</small><h2>${esc(o.p[0])}</h2><p>${esc(o.p[2] || o.p[1] || "Leonida (distrito não informado)")}</p><code>X ${o.p[3]} / Y ${o.p[4]}</code>${mapBtn(o.p, "an-go", "Ver no mapa ›")}</article>`).join("")}</section>
       <section class="an-map">${tmap(pts(st), { box: LAND, cls: "an-tm" })}</section>
       <section class="an-file"><h2>Ficha</h2><dl><dt>O que é</dt><dd>A loja de armas de Grand Theft Auto desde GTA III, segundo a GTA Wiki. ${badge("REPORTED")} <span class="an-s">${srcs(WIKI.ammu)}</span></dd>${br ? `<dt>Em Leonida</dt><dd>Citada entre as lojas e lugares de GTA VI. ${badge(br[2])} <span class="an-s">${srcs(br[3])}</span></dd>` : ""}<dt>Mapa</dt><dd>${placeLine}</dd></dl></section>
-      <footer class="an-foot"><p>${fanNote("Ammu-Nation")}</p><p>${A("gator.lnd", "LeoBusca")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>` };
+      <footer class="an-foot"><p>${fanNote("Ammu-Nation")}</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>` };
   },
 });
 
@@ -162,7 +162,7 @@ site("visitevicecity.lnd", {
       <p class="vv-src">Lugares de Vice City e Vice Beach com a etiqueta correspondente. ${placeLine}</p></section>
       ${gal.length ? `<section class="vv-sec vv-gal"><h2><span>Cartões-postais</span></h2><div class="vv-strip">${gal.map((g) => `<figure><img src="${esc(g.src)}" alt="${esc(g.caption_pt)}" loading="lazy" decoding="async"><figcaption>${esc(g.caption_pt)}</figcaption></figure>`).join("")}</div><p class="vv-src">Imagens © Rockstar Games · ${X("https://www.rockstargames.com/VI/only-in-leonida", "Only in Leonida")} · ${X("https://www.rockstargames.com/VI/launch-gallery", "galeria de lançamento")}</p></section>` : ""}
       <section class="vv-sec" id="vv-alem"><h2><span>Além da cidade</span></h2><div class="vv-regs">${R.filter((r) => r.id !== "vice-city").map((r) => A("leonidapedia.lnd/regioes/" + r.id, `${mm ? mm.img("regions", r.id) : ""}<div><b>${esc(r.name)}</b><span>${esc(r.tagPt)}</span><small>“${esc(r.tag)}”</small></div>`, "vv-reg")).join("")}</div><p class="vv-src">Lemas oficiais da Rockstar · imagens © Rockstar Games.</p></section>
-      <footer class="vv-foot"><span class="vv-logo sm"><small>Visite</small>Vice City</span><p>Guia de fã não oficial, sem afiliação com a Rockstar Games. ${A("about.lnd", "Sobre o LEO OS")} · ${A("gator.lnd", "LeoBusca")}</p></footer></div>`,
+      <footer class="vv-foot"><span class="vv-logo sm"><small>Visite</small>Vice City</span><p>Guia de fã não oficial, sem afiliação com a Rockstar Games. ${A("about.lnd", "Sobre o LEO OS")} · ${A("leoogle.lnd", "Leoogle")}</p></footer></div>`,
       after(page) {
         wireFilter(page, page.querySelector(".vv-tabs"));
         page.querySelector(".vv").addEventListener("click", (e) => { const a = e.target.closest("[data-vv]"); if (!a) return; e.preventDefault(); page.querySelector("#vv-" + a.dataset.vv)?.scrollIntoView({ behavior: "smooth" }); });
@@ -269,7 +269,7 @@ site("clubeplatina.lnd", {
       <div class="cp-chips" role="group" aria-label="Tipo"><button data-ty="*" class="on">Todos</button>${["platinum", "gold", "silver", "bronze"].map((k) => `<button data-ty="${k}">${CP_TYPE[k]}</button>`).join("")}<span class="cp-sep"></span>${cats.map((c) => `<button data-cat="${c}">${CP_CAT[c] || esc(c)}</button>`).join("")}</div>
       <ol class="cp-ts">${T.map(row).join("")}</ol><p class="cp-none" hidden>Nenhum troféu com esse filtro.</p></section>
       <section class="cp-colec" id="cp-colec"><h2>Colecionáveis</h2><div class="cp-cg">${(P.collectibles || []).map((c) => `<article><b>${esc(String(c.count))}</b><h3>${esc(c.name)}</h3><p>${esc(c.pt)}</p><small>${srcs(c.src)}</small></article>`).join("")}</div></section>
-      <footer class="cp-foot"><p>Comunidade de fã não oficial. Nomes dos troféus em inglês, como no jogo; resumos em português a partir dos guias citados.</p><p>${A("gator.lnd", "LeoBusca")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
+      <footer class="cp-foot"><p>Comunidade de fã não oficial. Nomes dos troféus em inglês, como no jogo; resumos em português a partir dos guias citados.</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
       after(page) {
         const F = { ty: "*", cat: "*", q: "" }, rows = [...page.querySelectorAll(".cp-t")];
         const run = () => { let n = 0; rows.forEach((r) => { const ok = (F.ty === "*" || r.dataset.ty === F.ty) && (F.cat === "*" || r.dataset.cat === F.cat) && (!F.q || r.dataset.n.includes(F.q)); r.hidden = !ok; if (ok) n++; }); page.querySelector(".cp-none").hidden = n > 0; };

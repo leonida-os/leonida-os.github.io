@@ -131,7 +131,7 @@ const pages = {
       <p>${esc(r.desc)}</p>${srcLine(r.src)}
       <h2>Lugares conhecidos</h2><div class="scroll"><table class="pd-table"><thead><tr><th>Lugar</th><th>Nota</th><th>Selo</th></tr></thead><tbody>${r.places.map(([n, d, c]) => `<tr><td><b>${esc(n)}</b></td><td>${esc(d)}</td><td>${badge(c)}</td></tr>`).join("")}</tbody></table></div>
       ${r.districts ? `<h2>Bairros citados por wikis de fãs</h2><p>${esc(r.districts)}. ${badge("REPORTED")}</p>${srcLine("https://gta.wiki/w/Vice_City_(HD_Universe)")}` : ""}
-      <h2>Ver também</h2><ul><li>${A("casos.lnd/" + r.id, "Investigações nesta região")}</li><li>${A("leonidapedia.lnd/regioes", "Todas as regiões")}</li><li>${A("leonidapedia.lnd/galeria", "Galeria de imagens oficiais")}</li></ul>`); }
+      <h2>Ver também</h2><ul><li>${A("leoogle.lnd/local/" + r.id, "Boatos e mistérios nesta região")}</li><li>${A("leonidapedia.lnd/regioes", "Todas as regiões")}</li><li>${A("leonidapedia.lnd/galeria", "Galeria de imagens oficiais")}</li></ul>`); }
     return pd("Regiões", `<h1>Regiões de Leonida</h1><p>A Rockstar apresentou seis regiões na seção “Only in Leonida”. ${badge("OFFICIAL")}</p>${srcLine(L.sources.OIL)}<div class="pd-grid">${L.regions.map((r) => A("leonidapedia.lnd/regioes/" + r.id, `<span class="art">${scene(r.id, 300, 120)}</span><div><b>${r.name}</b><span><i>${esc(r.tag)}</i>. ${esc(r.desc.slice(0, 110))}…</span></div>`, "pd-card")).join("")}</div>`);
   },
   personagens: (id) => {
@@ -173,7 +173,42 @@ const pages = {
       dlg.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
     };
     return pg; },
-  ajuda: () => pd("Ajuda", `<h1>Como usar o LEO OS</h1><h2>No computador</h2><ul><li>Clique duas vezes num ícone ou use o dock para abrir apps.</li><li>Arraste a janela pela barra de título; o canto inferior direito redimensiona. Duplo clique maximiza.</li><li>“Organizar janelas”, na barra superior, divide a tela entre as janelas abertas.</li></ul><h2>No celular</h2><ul><li>Toque num app na tela inicial. A barrinha no rodapé ou a seta no topo volta para o início.</li></ul><h2>No navegador Wavelength</h2><ul><li>Digite um endereço .lnd ou qualquer termo para buscar.</li></ul><h2>Investigações</h2><ul><li>Abra um caso no quadro, leia a premissa e tente resolver no jogo. Se travar, abra uma pista por vez: quanto menos pistas, mais estrelas.</li><li>No Mapa, os pinos mostram onde cada caso começa. Borda tracejada indica posição aproximada.</li><li>A estrela salva favoritos na barra.</li><li>Links com ↗ levam às fontes reais, fora de Leonida.</li></ul><h2>Seus dados</h2><p>Notas, favoritos, progresso e pistas lidas ficam salvos neste navegador.</p>`),
+  ajuda: () => pd("Ajuda", `<h1>Como usar o LEO OS</h1>
+<p>O LEO OS é o laptop que você abre quando dá uma pausa em Leonida, sentado numa lanchonete de beira de estrada ou com o celular ao lado da TV. Ninguém aqui vai te dizer o que fazer. Você procura, lê e desconfia. Depois vai ver com os próprios olhos.</p>
+<h2>O jeito de investigar</h2>
+<ol>
+<li><b>Abra o Leoogle e diga onde você está.</b> Em “Perto de você”, escolha a região em que seu personagem anda agora. Aparecem os boatos, as notícias estranhas e os anúncios daquela área.</li>
+<li><b>Puxe um fio.</b> Um boato leva a um fórum, o fórum leva a um blog, o blog cita um classificado. Os sites se conhecem e citam uns aos outros, como na internet de verdade.</li>
+<li><b>Quando um site pedir algo que só se vê no jogo, anote e volte a jogar.</b> Pode ser um número numa parede, um nome numa placa ou um objeto num quarto. O botão “Anotar” manda a pergunta para o app Notas.</li>
+<li><b>Passou pelo lugar? Responda quando quiser.</b> Não precisa largar o controle na hora. Na página da sua região no Leoogle, a lista “Para conferir no jogo” guarda todas as perguntas que você já viu por ali, com o link de volta para cada uma.</li>
+<li><b>A resposta certa abre a próxima página</b>, às vezes em outro site. A última fecha o mistério.</li>
+</ol>
+<h2>Para não estragar a surpresa</h2>
+<ul>
+<li>As páginas nunca dão a resposta de cara. Finais e escolhas ficam em blocos fechados que avisam “Contém spoilers” antes de abrir.</li>
+<li>Não está jogando agora? Em cada pergunta, “Não estou jogando: me mostre” revela a resposta. Use só se quiser.</li>
+<li>Para ver em que pé está cada mistério, abra “Minhas descobertas” no fórum Leonida Oculta. Ali, “Continuar de onde parei” leva direto à pergunta pendente.</li>
+</ul>
+<h2>Atalhos que ajudam no meio do jogo</h2>
+<ul>
+<li><b>Ctrl+K</b> (ou a lupa da barra superior): procura apps, sites, mistérios e qualquer lugar do mapa pelo nome.</li>
+<li><b>Ctrl+F</b> (ou a lupa do navegador): procura uma palavra na página aberta.</li>
+<li>O ícone de relógio do navegador mostra o histórico. As abas reabrem onde você parou.</li>
+<li>No app <b>Mapas</b>, os pinos marcam onde cada mistério começa. Uma borda tracejada indica posição aproximada.</li>
+<li>No <b>Guia da Platina</b>, você marca troféus e coleções conforme avança.</li>
+<li>Usando o celular como segunda tela? Ligue “Manter tela ligada” na central de controle.</li>
+</ul>
+<h2>Toda semana tem novidade</h2>
+<p>Leonida ainda está sendo desvendada. Toda semana a LeoNet recebe o que a comunidade descobriu: mistérios novos, correções e pistas mais precisas. Quando houver atualização, um aviso aparece ao abrir o sistema. A lista completa fica em ${A("leoogle.lnd/novidades", "Novidades")}, no Leoogle, e os mistérios recém-chegados aparecem com a etiqueta “Novo esta semana” na página da região.</p>
+<h2>Janelas</h2>
+<ul>
+<li>No computador, clique duas vezes num ícone ou use o dock. Arraste a janela pela barra de título. Um duplo clique maximiza.</li>
+<li>No celular, toque num app. A barrinha no rodapé volta para o início.</li>
+</ul>
+<h2>De onde vem tudo isso</h2>
+<p>Os autores dos sites (fóruns, blogueiros, anunciantes) são personagens de fã. O conteúdo que eles contam vem de guias publicados e aparece no rodapé de cada página, com o link da fonte. Links com ↗ saem de Leonida.</p>
+<h2>Seus dados</h2>
+<p>Notas, favoritos, histórico e progresso ficam salvos só neste navegador.</p>`),
 };
 window.LEO_PEDIA = { pages, pd, srcLine, timelineHtml, extra: [], ART, reg, renderArt, spoil, lk, W, norm, slugify, REFT, catUrl, index, fig, scene, avatar, fmtDate, flat };
 function timelineHtml(list) { return `<ol class="pd-tl">${list.map((t) => `<li><time>${fmtDate(t.date)}</time><b>${esc(t.title)}</b> ${badge(t.conf)}<p>${esc(t.text)}</p><span class="pd-src">${srcs(t.src)}</span></li>`).join("")}</ol>`; }

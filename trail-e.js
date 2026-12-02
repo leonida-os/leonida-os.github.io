@@ -436,6 +436,6 @@ site("paydayloans.lnd", {
   },
 });
 
-/* entradas no diretório da LeoBusca */
+/* entradas no diretório da Leoogle */
 U.dir.push({ url: "islanddreams.lnd", name: "Island Dreams", desc: "A loja do Kenton em Key Lento: naufrágios e tesouros." });
 }

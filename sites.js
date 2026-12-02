@@ -27,12 +27,12 @@ const site = (host, def) => (SITES[host] = def);
 
 /* ---------- favicons e nomes (cada site pode definir def.fav / def.name) ---------- */
 const FAVS = {
-  "gator.lnd": { bg: "#0d5c3f", fg: "#ff8a2a", t: "lb", font: "'Space Grotesk',Archivo,sans-serif" },
+  "leoogle.lnd": { bg: "#fff", fg: "#4285f4", t: "L", font: "Archivo,sans-serif" },
   "leonidapedia.lnd": { bg: "#f8f9fa", fg: "#202122", t: "L", font: "'Source Serif 4',Georgia,serif" },
   "casos.lnd": { bg: "#1b1030", fg: "#ffc861", t: "?", font: "Anton,sans-serif" },
   "about.lnd": { bg: "#111", fg: "#fff", t: "i", font: "'DM Sans',Archivo,sans-serif" },
 };
-const NAMES = { "leonidapedia.lnd": "Leonidapedia", "casos.lnd": "Investigações", "gator.lnd": "LeoBusca", "about.lnd": "Sobre o LEO OS" };
+const NAMES = { "leonidapedia.lnd": "Leonidapedia", "casos.lnd": "Investigações", "leoogle.lnd": "Leoogle", "about.lnd": "Sobre o LEO OS" };
 const favOf = (host) => (SITES[host] && SITES[host].fav) || FAVS[host] || { bg: "#5a4a6e", fg: "#fff", t: String(host || "?")[0].toUpperCase() };
 const fav = (host, cls = "fv") => { const f = favOf(host); return `<span class="${cls}" style="--fb:${esc(f.bg)};--ff:${esc(f.fg)};font-family:${esc(f.font || "Archivo,sans-serif")}" aria-hidden="true">${esc(f.t)}</span>`; };
 const siteName = (host) => (SITES[host] && SITES[host].name) || NAMES[host] || host;
@@ -69,29 +69,33 @@ const places = () => window.LEO_PLACES || [];
 const where = (p) => [p[1], p[2]].filter(Boolean).join(", ") || "Leonida";
 const mapBtn = (p, cls, label = "Ver no mapa") => `<button type="button" class="${cls}" data-map="${p[3]},${p[4]}" data-label="${esc(p[0])}">${label}</button>`;
 
-/* ---------- LeoBusca ---------- */
-const EYE = `<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 14C8 4 32 4 38 14 32 21 8 21 2 14z" fill="#ff8a2a"/><ellipse cx="20" cy="13" rx="3" ry="7.5" fill="#0b2a1e"/><path d="M4 10C10 2 30 2 36 10" fill="none" stroke="#0d5c3f" stroke-width="3" stroke-linecap="round"/></svg>`;
-const lbLogo = (sm) => `<span class="lb-logo${sm ? " sm" : ""}"><i>${EYE}</i>leo<b>busca</b></span>`;
+/* ---------- Leoogle ---------- */
+const LG = ["#4285f4", "#ea4335", "#fbbc05", "#4285f4", "#34a853", "#ea4335", "#fbbc05"];
+const lbLogo = (sm) => `<span class="lb-logo${sm ? " sm" : ""}" aria-label="Leoogle">${[..."Leoogle"].map((c, i) => `<i style="color:${LG[i]}">${c}</i>`).join("")}</span>`;
 const SRCH = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-const lbForm = (q = "", big) => `<form class="lb-q${big ? " big" : ""}" data-search role="search"><span class="lb-qi">${SRCH}</span><input name="q" value="${esc(q)}" aria-label="Buscar na LeoNet" placeholder="${big ? "Pesquise Leonida: Vice City, Lucia, Xero, troféus…" : ""}" autocomplete="off" spellcheck="false"><button aria-label="Buscar">${big ? "Buscar" : SRCH}</button></form>`;
+const lbForm = (q = "", big) => `<form class="lb-q${big ? " big" : ""}" data-search role="search"><span class="lb-qi">${SRCH}</span><input name="q" value="${esc(q)}" aria-label="Buscar na LeoNet" placeholder="${big ? "Pesquise no Leoogle ou digite um endereço .lnd" : ""}" autocomplete="off" spellcheck="false"><button aria-label="Buscar">${big ? "Buscar" : SRCH}</button></form>`;
 const POP = ["Vice City", "hotel abandonado", "Fleeca", "farol", "troféus", "lançamento", "Port Gellhorn"];
 
-site("gator.lnd", {
-  name: "LeoBusca",
+site("leoogle.lnd", {
+  name: "Leoogle",
+  fav: { bg: "#fff", fg: "#4285f4", t: "L", font: "Archivo,sans-serif" },
+  pages: () => window.LEO_LOCAL_PAGES?.() || [],
   render(path, q) {
     if (path[0] === "busca") return searchPage(q.get("q") || "", q.get("t") || "");
+    if (path[0] === "novidades" && window.LEO_UPD) return window.LEO_UPD.page(lbLogo, lbForm);
+    if (path[0] === "local" && window.LEO_LOCAL_PAGE) return window.LEO_LOCAL_PAGE(path[1] || "", lbLogo, lbForm);
     const dir = DIRECTORY.slice(0, 12).map((d) => `<li>${A(d.url, `${fav(d.url.split("/")[0], "fv lb-fv")}<span>${esc(d.name)}</span>`)}</li>`).join("");
-    return { title: "LeoBusca", cls: "lb-page", html: `<div class="lb lb-home">
-      <nav class="lb-top">${A("gator.lnd/busca?q=Vice%20City&t=img", "Imagens")}${A("gator.lnd/busca?q=hotel&t=mapa", "Mapa")}${A("about.lnd", "Sobre")}</nav>
-      <div class="lb-hero">${lbLogo()}<p class="lb-tag">Busca na LeoNet. Só o que tem fonte.</p>${lbForm("", true)}
-      <div class="lb-btns"><button type="button" class="lb-b" data-lb-go>Buscar na LeoNet</button><button type="button" class="lb-b" data-lb-lucky>Estou com sorte</button></div>
-      <p class="lb-pop">Em alta: ${POP.map((s) => A("gator.lnd/busca?q=" + encodeURIComponent(s), esc(s))).join("")}</p></div>
+    return { title: "Leoogle", cls: "lb-page", html: `<div class="lb lb-home">
+      <nav class="lb-top">${A("leoogle.lnd/novidades", "Novidades")}${A("leoogle.lnd/busca?q=Vice%20City&t=img", "Imagens")}${A("leoogle.lnd/busca?q=hotel&t=mapa", "Mapa")}${A("about.lnd", "Sobre")}</nav>
+      <div class="lb-hero">${lbLogo()}${lbForm("", true)}
+      <div class="lb-btns"><button type="button" class="lb-b" data-lb-go>Pesquisa Leoogle</button><button type="button" class="lb-b" data-lb-lucky>Estou com sorte</button></div>
+      <p class="lb-pop">Perto de você: ${(LEO.regions || []).map((r) => A("leoogle.lnd/local/" + r.id, esc(r.name))).join("")}</p>${window.LEO_UPD ? `<p class="lb-upd">Novidades da semana: ${A("leoogle.lnd/novidades", esc(window.LEO_UPD.latest().t) + " →")}</p>` : ""}</div>
       <section class="lb-tiles" aria-label="Sites da LeoNet"><ul>${dir}</ul></section>
       <footer class="lb-foot"><span>Leonida</span><span>${A("about.lnd", "Projeto de fã não oficial")} · sem afiliação com a Rockstar Games · ${A("leonidapedia.lnd/fontes", "Fontes")}</span></footer></div>`,
       after(page, nav) {
         const f = page.querySelector(".lb-q");
         page.querySelector("[data-lb-go]").onclick = () => f.requestSubmit();
-        page.querySelector("[data-lb-lucky]").onclick = () => { const v = f.q.value.trim() || POP[Math.floor(Math.random() * POP.length)]; const r = rank(v); nav.go(r.length ? r[0].p.url : "gator.lnd/busca?q=" + encodeURIComponent(v)); };
+        page.querySelector("[data-lb-lucky]").onclick = () => { const v = f.q.value.trim() || POP[Math.floor(Math.random() * POP.length)]; const r = rank(v); nav.go(r.length ? r[0].p.url : "leoogle.lnd/busca?q=" + encodeURIComponent(v)); };
       } };
   },
 });
@@ -116,7 +120,7 @@ site("about.lnd", {
       ["sites", "Sites da LeoNet", `<ul class="ab-sites">${DIRECTORY.map((d) => `<li>${A(d.url, `${fav(d.url.split("/")[0], "fv ab-fv")}<b>${esc(d.name)}</b><span>${esc(d.desc)}</span>`)}</li>`).join("")}</ul>`],
     ];
     return { title: "Sobre o LEO OS", cls: "ab-page", html: `<div class="ab">
-      <header class="ab-head"><span class="ab-mark">LEO<i>/</i>OS</span><nav>${A("gator.lnd", "LeoBusca")}${A("leonidapedia.lnd", "Leonidapedia")}${A("leonidapedia.lnd/fontes", "Fontes")}</nav></header>
+      <header class="ab-head"><span class="ab-mark">LEO<i>/</i>OS</span><nav>${A("leoogle.lnd", "Leoogle")}${A("leonidapedia.lnd", "Leonidapedia")}${A("leonidapedia.lnd/fontes", "Fontes")}</nav></header>
       <div class="ab-wrap"><aside class="ab-toc"><p>Nesta página</p>${sec.map(([id, t]) => `<a href="#" data-ab="${id}">${t}</a>`).join("")}</aside>
       <main class="ab-main"><p class="ab-kick">Projeto e aviso legal</p><h1>Um sistema de fã sobre Leonida, feito com fontes.</h1><p class="ab-lede">Projeto não oficial e sem fins lucrativos. Última revisão do texto: dezembro de 2026.</p>
       ${sec.map(([id, t, h]) => `<section id="ab-${id}" class="ab-sec"><h2>${t}</h2>${h}</section>`).join("")}</main></div>
@@ -182,9 +186,9 @@ function searchPage(q, tab) {
   pl.sort((a, b) => (matchAll(terms, b[0]) ? 1 : 0) - (matchAll(terms, a[0]) ? 1 : 0));
   const imAll = images(), im = terms.length ? imAll.filter((i) => matchAll(terms, i.k)) : [];
   const dym = res.length < 3 ? didYouMean(q) : "";
-  const T = (id, label, n) => A("gator.lnd/busca?q=" + encodeURIComponent(q) + (id ? "&t=" + id : ""), `${label}${n != null ? ` <small>${n}</small>` : ""}`, "lb-tab" + ((tab || "") === id ? " on" : ""));
-  const head = `<header class="lb-rh">${A("gator.lnd", lbLogo(true), "lb-home-l")}${lbForm(q)}</header><nav class="lb-tabs">${T("", "Tudo")}${T("img", "Imagens", im.length)}${T("mapa", "Mapa", pl.length)}</nav>`;
-  const dymHtml = dym ? `<p class="lb-dym">Você quis dizer: ${A("gator.lnd/busca?q=" + encodeURIComponent(dym) + (tab ? "&t=" + tab : ""), `<b><i>${esc(dym)}</i></b>`)}</p>` : "";
+  const T = (id, label, n) => A("leoogle.lnd/busca?q=" + encodeURIComponent(q) + (id ? "&t=" + id : ""), `${label}${n != null ? ` <small>${n}</small>` : ""}`, "lb-tab" + ((tab || "") === id ? " on" : ""));
+  const head = `<header class="lb-rh">${A("leoogle.lnd", lbLogo(true), "lb-home-l")}${lbForm(q)}</header><nav class="lb-tabs">${T("", "Tudo")}${T("img", "Imagens", im.length)}${T("mapa", "Mapa", pl.length)}</nav>`;
+  const dymHtml = dym ? `<p class="lb-dym">Você quis dizer: ${A("leoogle.lnd/busca?q=" + encodeURIComponent(dym) + (tab ? "&t=" + tab : ""), `<b><i>${esc(dym)}</i></b>`)}</p>` : "";
   const snip = (text) => { const b = norm(text); const i = Math.max(0, b.indexOf(terms[0] || "") - 60); return hilite((i ? "… " : "") + text.slice(i, i + 190), terms) + "…"; };
   const imgTile = (i) => `<figure class="lb-im">${A(i.url, `<img src="${esc(i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async">`)}<figcaption>${esc(i.alt)}<small>© Rockstar Games · ${X(i.page, "origem")}</small></figcaption></figure>`;
   const plRow = (p) => `<li><span class="lb-pl-n">${esc(p[0])}</span><span class="lb-pl-w">${esc(where(p))}</span>${mapBtn(p, "lb-pl-b", "Abrir no mapa")}</li>`;
@@ -198,12 +202,12 @@ function searchPage(q, tab) {
   } else {
     body = `${dymHtml}<p class="lb-count">${res.length ? `Cerca de ${res.length} resultado${res.length > 1 ? "s" : ""}` : terms.length ? `Nenhuma página encontrada para “${esc(q)}”.` : "Digite algo para buscar."}</p>
     <div class="lb-cols"><div class="lb-main">
-    ${pl.length ? `<section class="lb-box"><h3>Lugares no mapa</h3><ol class="lb-pl">${pl.slice(0, 4).map(plRow).join("")}</ol>${pl.length > 4 ? A("gator.lnd/busca?q=" + encodeURIComponent(q) + "&t=mapa", `Ver os ${pl.length} lugares →`, "lb-more") : ""}</section>` : ""}
-    <ol class="lb-list">${res.map(({ p }, i) => `${i === 2 && im.length ? `<li class="lb-box"><h3>Imagens</h3><div class="lb-strip">${im.slice(0, 5).map((x) => A(x.url, `<img src="${esc(x.src)}" alt="${esc(x.alt)}" loading="lazy" decoding="async">`)).join("")}</div>${A("gator.lnd/busca?q=" + encodeURIComponent(q) + "&t=img", "Ver todas as imagens →", "lb-more")}</li>` : ""}<li class="lb-r">${A(p.url, `<span class="lb-src">${fav(p.host, "fv lb-fv")}${crumbs(p.url)}</span><h3>${esc(p.title)}</h3>`)}<p>${snip(p.text)}</p></li>`).join("")}</ol>
-    ${!res.length && terms.length ? `<div class="lb-empty"><p>Sugestões:</p><ul><li>Confira a ortografia.</li><li>Tente termos mais gerais, como ${POP.slice(0, 3).map((s) => A("gator.lnd/busca?q=" + encodeURIComponent(s), esc(s))).join(", ")}.</li></ul></div>` : ""}
+    ${pl.length ? `<section class="lb-box"><h3>Lugares no mapa</h3><ol class="lb-pl">${pl.slice(0, 4).map(plRow).join("")}</ol>${pl.length > 4 ? A("leoogle.lnd/busca?q=" + encodeURIComponent(q) + "&t=mapa", `Ver os ${pl.length} lugares →`, "lb-more") : ""}</section>` : ""}
+    <ol class="lb-list">${res.map(({ p }, i) => `${i === 2 && im.length ? `<li class="lb-box"><h3>Imagens</h3><div class="lb-strip">${im.slice(0, 5).map((x) => A(x.url, `<img src="${esc(x.src)}" alt="${esc(x.alt)}" loading="lazy" decoding="async">`)).join("")}</div>${A("leoogle.lnd/busca?q=" + encodeURIComponent(q) + "&t=img", "Ver todas as imagens →", "lb-more")}</li>` : ""}<li class="lb-r">${A(p.url, `<span class="lb-src">${fav(p.host, "fv lb-fv")}${crumbs(p.url)}</span><h3>${esc(p.title)}</h3>`)}<p>${snip(p.text)}</p></li>`).join("")}</ol>
+    ${!res.length && terms.length ? `<div class="lb-empty"><p>Sugestões:</p><ul><li>Confira a ortografia.</li><li>Tente termos mais gerais, como ${POP.slice(0, 3).map((s) => A("leoogle.lnd/busca?q=" + encodeURIComponent(s), esc(s))).join(", ")}.</li></ul></div>` : ""}
     </div>${panel(terms)}</div>`;
   }
-  return { title: `${q} · LeoBusca`, cls: "lb-page", html: `<div class="lb lb-res">${head}<div class="lb-body">${body}</div><footer class="lb-foot"><span>Leonida</span><span>${A("about.lnd", "Sobre")} · ${A("leonidapedia.lnd/fontes", "Fontes")}</span></footer></div>`,
+  return { title: `${q} · Leoogle`, cls: "lb-page", html: `<div class="lb lb-res">${head}<div class="lb-body">${body}</div><footer class="lb-foot"><span>Leonida</span><span>${A("about.lnd", "Sobre")} · ${A("leonidapedia.lnd/fontes", "Fontes")}</span></footer></div>`,
     after(page) { page.querySelectorAll("[data-mapq]").forEach((b) => (b.onclick = () => window.OS.open("map", b.dataset.mapq))); } };
 }
 
@@ -211,8 +215,8 @@ function searchPage(q, tab) {
 window.LEO_SITES = SITES;
 window.LEO_SITE = site;
 window.LEO_UTIL = { A, X, badge, srcs, paras, ad, slug, st, allPages, dir: DIRECTORY, fav, favOf, siteName, tmap, places, where, mapBtn, norm, GTADB };
-const HOME = "gator.lnd";
-const BOOKMARKS = [["gator.lnd", "LeoBusca"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["leonidaoculta.lnd", "Leonida Oculta"]];
+const HOME = "leoogle.lnd";
+const BOOKMARKS = [["leoogle.lnd", "Leoogle"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["leonidaoculta.lnd", "Leonida Oculta"]];
 window.APP_RENDER = window.APP_RENDER || {};
 window.APP_RENDER.browser = (body, win, start) => {
   const tabs = []; let cur = null;
@@ -229,8 +233,8 @@ window.APP_RENDER.browser = (body, win, start) => {
   const drawTabs = () => { strip.innerHTML = tabs.map((t, i) => `<div class="br-tab ${t === cur ? "on" : ""}" role="tab" aria-selected="${t === cur}" data-tab="${i}" title="${esc(t.title)}">${t.host ? fav(t.host, "fv br-fv") : ""}<span>${esc(t.title)}</span><button data-tx="${i}" aria-label="Fechar aba">${ICON.close}</button></div>`).join("") + `<button class="br-newtab" data-b="newtab" aria-label="Nova aba">${ICON.tab}</button>`; };
   drawFavs();
   function resolve(raw) {
-    const u = String(raw || HOME).trim().replace(/^https?:\/\//, "").replace(/^www\./, "");
-    if (!u.includes(".") || /\s/.test(u)) return "gator.lnd/busca?q=" + encodeURIComponent(raw);
+    const u = String(raw || HOME).trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/^gator\.lnd/, "leoogle.lnd");
+    if (!u.includes(".") || /\s/.test(u)) return "leoogle.lnd/busca?q=" + encodeURIComponent(raw);
     return u;
   }
   function show(url, keepScroll) {
@@ -326,7 +330,7 @@ window.APP_RENDER.browser = (body, win, start) => {
     const f = e.target;
     if (f.classList.contains("br-addr")) { go(input.value); input.blur(); return; }
     if (f.classList.contains("br-find")) return;
-    if (f.hasAttribute("data-search")) { const v = f.querySelector("input").value.trim(); if (v) go("gator.lnd/busca?q=" + encodeURIComponent(v)); return; }
+    if (f.hasAttribute("data-search")) { const v = f.querySelector("input").value.trim(); if (v) go("leoogle.lnd/busca?q=" + encodeURIComponent(v)); return; }
     f.dispatchEvent(new CustomEvent("site-submit", { bubbles: true }));
   });
   body.addEventListener("keydown", (e) => {
@@ -342,7 +346,7 @@ window.APP_RENDER.browser = (body, win, start) => {
   /* reabre as abas da última vez; um endereço pedido abre por cima */
   const saved = st.get("tabs", null);
   if (saved && saved.list && saved.list.length) {
-    for (const s of saved.list.slice(0, 8)) if (s.hist && s.hist.length) tabs.push({ hist: s.hist, idx: Math.min(s.idx, s.hist.length - 1), title: s.title || s.hist[s.idx], host: "", scroll: 0 });
+    for (const s of saved.list.slice(0, 8)) if (s.hist && s.hist.length) tabs.push({ hist: s.hist.map((u) => u.replace(/^gator.lnd/, "leoogle.lnd")), idx: Math.min(s.idx, s.hist.length - 1), title: s.title || s.hist[s.idx], host: "", scroll: 0 });
   }
   if (tabs.length) {
     cur = tabs[Math.min(saved.cur || 0, tabs.length - 1)];
@@ -368,6 +372,6 @@ site("wavelength.lnd", {
   },
 });
 function notFound(url, hostOk) {
-  return { title: "Página não encontrada", html: `<div class="nf"><div class="nf-code">404</div><h1>${hostOk ? "Esta página foi levada pela maré." : "Este endereço não existe na LeoNet."}</h1><p>${esc(url)}</p><p>${A("gator.lnd", "Voltar à busca")}</p></div>` };
+  return { title: "Página não encontrada", html: `<div class="nf"><div class="nf-code">404</div><h1>${hostOk ? "Esta página foi levada pela maré." : "Este endereço não existe na LeoNet."}</h1><p>${esc(url)}</p><p>${A("leoogle.lnd", "Voltar à busca")}</p></div>` };
 }
 }

@@ -391,6 +391,6 @@ site("thirdeyeyouga.lnd", {
   },
 });
 
-/* entradas na LeoBusca */
+/* entradas na Leoogle */
 U.dir.push({ url: "vigiliadoceu.lnd", name: "Vigília do Céu", desc: "Boletim dos observadores de OVNI de Leonida." });
 }

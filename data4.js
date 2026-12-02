@@ -136,7 +136,7 @@ Object.assign(P.pages, {
     const exact = uniq.find(({ x }) => norm(x.title) === norm(q));
     return P.pd(q ? `Resultados para “${q}”` : "Pesquisa", `<h1>Resultados da pesquisa</h1><form class="pd-qbig" role="search"><input name="q" type="search" value="${esc(q)}" aria-label="Pesquisar na Leonidapedia"><button>Pesquisar</button></form>
       ${exact ? `<div class="pd-hat">Existe uma página com esse nome: ${A(exact.x.url, esc(exact.x.title))}</div>` : ""}
-      <p class="from">${q ? (uniq.length ? `${uniq.length} resultado${uniq.length > 1 ? "s" : ""} para “${esc(q)}”.` : `Nenhum resultado para “${esc(q)}”.`) : "Digite um termo para pesquisar."} Também é possível ${A("gator.lnd/busca?q=" + encodeURIComponent(q), "pesquisar em toda a LeoNet")}.</p>
+      <p class="from">${q ? (uniq.length ? `${uniq.length} resultado${uniq.length > 1 ? "s" : ""} para “${esc(q)}”.` : `Nenhum resultado para “${esc(q)}”.`) : "Digite um termo para pesquisar."} Também é possível ${A("leoogle.lnd/busca?q=" + encodeURIComponent(q), "pesquisar em toda a LeoNet")}.</p>
       <ol class="pd-res">${uniq.slice(0, 40).map(({ x }) => `<li>${A(x.url, esc(x.title))}<p>${snip(x.text)}</p><small>${esc(x.url)}</small></li>`).join("")}</ol>
       ${!uniq.length && q ? `<p>Sugestões: ${["Vice City", "Lucia", "Heat", "rádio", "jacaré", "Metacritic"].map((s) => A(W("busca?q=" + encodeURIComponent(s)), s)).join(" · ")}</p>` : ""}`);
   },
@@ -152,7 +152,7 @@ Object.assign(P.pages, {
 
 /* ---------- casos relacionados ---------- */
 const casesIn = (names) => C.cases.filter((c) => names.includes(c.region));
-const casesBlock = (names, r) => { const cs = casesIn(names); return cs.length ? `<ul class="pd-cases">${cs.map((c) => `<li>${A("casos.lnd/" + c.id, `<b>${esc(c.id)}</b> · ${esc(c.title)}`)} <small>${esc(c.region)}</small>${c.src ? r(c.src) : ""}</li>`).join("")}</ul>` : p("Nenhuma investigação do LEO OS começa aqui por enquanto."); };
+const casesBlock = (names, r) => { const cs = casesIn(names); return cs.length ? `<ul class="pd-cases">${cs.map((c) => `<li>${A(window.LEO_TRAIL?.url?.(c.id) || "casos.lnd/" + c.id, `<b>${esc(c.title)}</b>`)} <small>${esc(c.region)}</small>${c.src ? r(c.src) : ""}</li>`).join("")}</ul>` : p("Nenhum mistério do LEO OS começa aqui por enquanto."); };
 const PXR = { range: "https://www.powerpyx.com/gta-6-all-shooting-range-gold-medal-challenges/", pool: "https://www.powerpyx.com/gta-6-all-pool-opponent-locations/", drone: "https://www.powerpyx.com/gta-6-all-top-fun-drone-race-time-trial-locations/", arc: "https://www.powerpyx.com/gta-6-all-video-game-locations/", med: "https://www.powerpyx.com/gta-6-all-meditation-spot-locations/", golf: "https://www.powerpyx.com/gta-6-all-golf-course-locations/" };
 
 /* ---------- Estado de Leonida ---------- */
@@ -209,14 +209,14 @@ const regionArt = (id) => ({ r }) => {
   const ncases = casesIn(x.cases).length;
   return {
     title: g.name, sub: "região de Leonida",
-    ib: { title: g.name, color: "#3a1450", img: ibImg("regions", id), cap: ibCap("regions", id), rows: [["Lema oficial", `<i>${esc(g.tag)}</i>` + r(OIL)], ["Tradução", esc(g.tagPt)], ["Condado", g.county && g.county !== "—" ? lk("condados/" + slugify(g.county), esc(g.county)) : id === "grassrivers" ? lk("condados/mariana", "Mariana") + r(GW("Leonida")) : "—"], ["Inspiração", esc(g.inspo) + r(g.src.slice(1))], ["Pontos no mapa", `${pl.length || "—"} · ${mapBtn(g.name)}`], ["Investigações", ncases ? String(ncases) : "—"], ["Selo", badge(g.conf)]] },
+    ib: { title: g.name, color: "#3a1450", img: ibImg("regions", id), cap: ibCap("regions", id), rows: [["Lema oficial", `<i>${esc(g.tag)}</i>` + r(OIL)], ["Tradução", esc(g.tagPt)], ["Condado", g.county && g.county !== "—" ? lk("condados/" + slugify(g.county), esc(g.county)) : id === "grassrivers" ? lk("condados/mariana", "Mariana") + r(GW("Leonida")) : "—"], ["Inspiração", esc(g.inspo) + r(g.src.slice(1))], ["Pontos no mapa", `${pl.length || "—"} · ${mapBtn(g.name)}`], ["Mistérios", ncases ? String(ncases) : "—"], ["Selo", badge(g.conf)]] },
     lead: p(`<b>${g.name}</b> é uma das seis regiões de ${lk("leonida", "Leonida")} apresentadas pela Rockstar Games na seção <i>Only in Leonida</i> do site oficial de ${lk("jogo", "<i>Grand Theft Auto VI</i>")}, sob o lema “${esc(g.tag)}” (“${esc(g.tagPt)}”).${r(OIL)}`) + p(esc(g.desc) + r(g.src)),
     secs: [
       { h: "Geografia", html: x.geo(r) },
       { h: "Lugares notáveis", html: tbl(["Lugar", "Nota", "Selo"], g.places.map(([n, d, c]) => [esc(n), esc(d), badge(c)])) + p(`Fontes: ${r(g.src)}`) },
       { h: "Atividades", html: x.act(r) },
       x.story ? { h: "Na história", html: spoil(`o papel de ${g.name} na campanha`, x.story(r)) } : null,
-      { h: "Investigações do LEO OS", html: casesBlock(x.cases, r) + p(A("casos.lnd/" + id, "Abrir as investigações desta região no app →")) },
+      { h: "Mistérios da LeoNet", html: casesBlock(x.cases, r) + p(A("casos.lnd/" + id, "Abrir as investigações desta região no app →")) },
       { h: "Lugares no mapa", html: (pl.length ? p(`${pl.length} pontos nomeados pelo mapeamento GTADB.${r(GTADB)} Uma amostra:`) + placesBlock(pick(pl, 24)) : "") + p("Listas completas: " + x.lists.map((d) => lk("lugares/" + slugify(d), esc(d))).join(" · ")) },
       { h: "Galeria", html: `<div class="pd-gal">${x.gal.map(gal).join("")}</div>` },
     ],
@@ -260,12 +260,12 @@ Object.entries(CX).forEach(([c, x]) => reg("condados/" + slugify(c), { title: "C
   const pl = PL().filter((y) => COUNTY[c].includes(y[2]));
   return {
     title: "Condado de " + c, sub: "condado de Leonida",
-    ib: { title: "Condado de " + c, color: x.color, img: x.regions[0] ? ibImg("regions", x.regions[0]) : "", cap: x.regions[0] ? ibCap("regions", x.regions[0]) : "", rows: [["Estado", lk("leonida", "Leonida")], ["Inspiração", esc(x.inspo) + (x.inspo === "Miami-Dade" ? r(WIKI) : "")], ["Regiões oficiais", x.regions.length ? x.regions.map((k) => lk("regioes/" + k, L.regions.find((g) => g.id === k).name)).join(", ") : "nenhuma"], ["Localidades", String(COUNTY[c].length)], ["Pontos no mapa", String(pl.length)], ["Investigações", String(casesIn(x.cases).length)]] },
+    ib: { title: "Condado de " + c, color: x.color, img: x.regions[0] ? ibImg("regions", x.regions[0]) : "", cap: x.regions[0] ? ibCap("regions", x.regions[0]) : "", rows: [["Estado", lk("leonida", "Leonida")], ["Inspiração", esc(x.inspo) + (x.inspo === "Miami-Dade" ? r(WIKI) : "")], ["Regiões oficiais", x.regions.length ? x.regions.map((k) => lk("regioes/" + k, L.regions.find((g) => g.id === k).name)).join(", ") : "nenhuma"], ["Localidades", String(COUNTY[c].length)], ["Pontos no mapa", String(pl.length)], ["Mistérios", String(casesIn(x.cases).length)]] },
     lead: p(`O <b>condado de ${c}</b> é um dos cinco condados do estado fictício de ${lk("leonida", "Leonida")}, em ${lk("jogo", "<i>Grand Theft Auto VI</i>")}.${r(WIKI)}`) + x.text(r),
     secs: [
       { h: "Localidades", html: tbl(["Localidade", "Pontos no mapa", "Bairros com mais pontos"], COUNTY[c].map((d) => { const xs = pl.filter((y) => y[2] === d); return [lk("lugares/" + slugify(d), esc(d)), String(xs.length), byHood(xs).filter((g) => g[0] !== "Sem bairro definido").slice(0, 3).map((g) => esc(g[0])).join(", ") || "—"]; })) + p(`Contagens do mapeamento GTADB.${r(GTADB)}`) },
       { h: "Tipos de lugar", html: tbl(["Tipo", "Pontos"], tagStats(pl).slice(0, 10).map(([t, n]) => [TAG[t] || t, String(n)])) },
-      { h: "Investigações do LEO OS", html: casesBlock(x.cases, r) },
+      { h: "Mistérios da LeoNet", html: casesBlock(x.cases, r) },
     ],
     see: ["condados", "leonida", "lugares", ...x.regions.map((k) => "regioes/" + k)],
   };

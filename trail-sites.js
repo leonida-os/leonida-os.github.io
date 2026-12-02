@@ -61,9 +61,9 @@ T.next = (id) => { const m = MYST.find((x) => x.id === id) || T.myst(id); if (!m
 T.list = () => MYST.map((m) => ({ ...m, done: m.keys.filter((k) => T.has(k)).length }));
 T.url = (arg) => {
   let url = "leonidaoculta.lnd";
-  if (typeof arg === "string" && arg.startsWith("LCF")) { const m = T.myst(arg); const c = (window.LEO_CASES?.cases || []).find((x) => x.id === arg); url = m ? T.next(m.id) : c ? "gator.lnd/busca?q=" + encodeURIComponent(c.title) : url; }
+  if (typeof arg === "string" && arg.startsWith("LCF")) { const m = T.myst(arg); const c = (window.LEO_CASES?.cases || []).find((x) => x.id === arg); url = m ? T.next(m.id) : c ? "leoogle.lnd/busca?q=" + encodeURIComponent(c.title) : url; }
   else if (typeof arg === "string" && MYST.some((m) => m.id === arg)) url = T.next(arg);
-  else if (arg && arg.region) url = "gator.lnd/busca?q=" + encodeURIComponent(String(arg.region).replace(/-/g, " "));
+  else if (arg && arg.region) url = "leoogle.lnd/busca?q=" + encodeURIComponent(String(arg.region).replace(/-/g, " "));
   return url;
 };
 T.open = (arg) => window.OS?.open?.("browser", T.url(arg));
@@ -85,6 +85,10 @@ function wire(page, nav) {
   const gAt = st.get("gateAt", {}); let gNew = false;
   page.querySelectorAll("[data-gate]").forEach((f) => { if (gAt[f.dataset.gate] !== nav.current()) { gAt[f.dataset.gate] = nav.current(); gNew = true; } });
   if (gNew) st.set("gateAt", gAt);
+  /* guarda a pergunta para a lista "Para conferir no jogo" do Leoogle */
+  const gQ = st.get("gateQ", {}); let qNew = false;
+  page.querySelectorAll("[data-gate]").forEach((f) => { const q = (f.querySelector("label span")?.textContent || "").trim(); if (q && gQ[f.dataset.gate] !== q) { gQ[f.dataset.gate] = q; qNew = true; } });
+  if (qNew) st.set("gateQ", gQ);
   page.querySelectorAll("[data-gate]").forEach((f) => {
     const ok = f.dataset.ans.split("|").map((a) => norm(a).replace(/[^a-z0-9]/g, ""));
     f.addEventListener("site-submit", () => {
@@ -375,6 +379,6 @@ window.LEO_TRAILKIT = { esc, A, X, U, site, T, SRC, srcList, FICTION, KEYS, MYST
   addMyst(m) { MYST.push({ id: m.id, lcf: m.lcf || [], name: m.name, start: m.start, keys: Object.keys(m.keys) }); for (const [k, v] of Object.entries(m.keys)) KEYS[k] = [m.short || m.name, v[0], v[1]]; },
 };
 
-/* entradas na LeoBusca */
+/* entradas na Leoogle */
 U.dir.push({ url: "leonidaoculta.lnd", name: "Leonida Oculta", desc: "Fórum de mistérios, assombrações e criaturas de Leonida." }, { url: "classificadosvc.lnd", name: "Classificados VC", desc: "Anúncios de Leonida: procura-se, serviços e imóveis." });
 }

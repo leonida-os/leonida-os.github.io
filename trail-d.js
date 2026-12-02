@@ -347,6 +347,6 @@ site("cellerica.lnd", {
   },
 });
 
-/* entradas no diretório da LeoBusca */
+/* entradas no diretório da Leoogle */
 K.U.dir.push({ url: "quadrodebicos.lnd", name: "Quadro de Bicos", desc: "Serviços por fora em Leonida: pilotos, oficinas, receptadores." });
 }

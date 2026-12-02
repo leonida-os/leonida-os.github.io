@@ -61,7 +61,7 @@ window.ICON = ICON;
 const APPS = {
   cases: { name: "Investigações", label: "Casos", bg: "linear-gradient(140deg,#ff3d7f,#7a1c4a)", w: 1120, h: 760 },
   browser: { name: "Wavelength", label: "Navegador", bg: "linear-gradient(140deg,#ff3d7f,#ff9a3c)", w: 1060, h: 720 },
-  map: { name: "Mapa de Leonida", label: "Mapa", bg: "linear-gradient(140deg,#19c9b6,#1b6fb5)", w: 980, h: 680 },
+  map: { name: "Mapas", label: "Mapas", bg: "linear-gradient(140deg,#19c9b6,#1b6fb5)", w: 980, h: 680 },
   people: { name: "Pessoas", label: "Pessoas", bg: "linear-gradient(140deg,#ffc861,#ff6b5b)", w: 860, h: 620 },
   notes: { name: "Notas", label: "Notas", bg: "linear-gradient(140deg,#ffe08a,#ffb347)", w: 760, h: 540 },
   progress: { name: "Guia da Platina", label: "Platina", bg: "linear-gradient(140deg,#5d6bff,#9fd8ff)", w: 900, h: 720 },
@@ -208,7 +208,7 @@ function build() {
   <header class="bar">
     <button class="logo" data-act="logo" aria-label="Sobre o LEO OS" aria-haspopup="menu"><b>LEO</b><span>OS</span></button>
     <span class="cur" id="cur">Área de trabalho</span>
-    <span class="menu"><button data-go="gator.lnd">Início da web</button><button data-act="tile">Organizar janelas</button><button data-go="leonidapedia.lnd/ajuda">Ajuda</button></span>
+    <span class="menu"><button data-go="leoogle.lnd">Início da web</button><button data-act="tile">Organizar janelas</button><button data-go="leonidapedia.lnd/ajuda">Ajuda</button></span>
     <span class="tray">
       <button class="tray-b" data-act="spot" aria-label="Buscar (Ctrl+K)" title="Buscar · Ctrl+K">${ICON.search}</button>
       <button class="tray-b" data-act="cc" aria-label="Central de controle" title="Central de controle">${ICON.sliders}</button>
@@ -926,7 +926,8 @@ function unlock() {
   const first = firstUnlock; firstUnlock = false;
   setTimeout(() => l.remove(), reduced() ? 0 : 560);
   if (!first) return;
-  setTimeout(() => { const { C } = INVs(); notify({ app: "browser", from: "Leonida Oculta", text: `${C.cases.length} mistérios espalhados pela LeoNet. Pesquise na LeoBusca ou comece pelo fórum.`, open: "browser", arg: "leonidaoculta.lnd" }); }, 3500);
+  setTimeout(() => { const u = window.LEO_UPD?.latest(); let seen = null; try { seen = localStorage.getItem("leo:updSeen"); localStorage.setItem("leo:updSeen", u?.d || ""); } catch { /* */ } if (u && seen && seen !== u.d) notify({ app: "browser", from: "LeoNet", text: `Atualização da semana: ${u.t}`, open: "browser", arg: "leoogle.lnd/novidades" }); }, 6500);
+  setTimeout(() => { const { C } = INVs(); notify({ app: "browser", from: "Leonida Oculta", text: `${C.cases.length} mistérios espalhados pela LeoNet. No Leoogle, toque na região onde você está para ver os boatos de lá.`, open: "browser", arg: "leoogle.lnd" }); }, 3500);
   ambient(); wake();
   setTimeout(() => { const h = location.hash.slice(1); if (h.startsWith("web-")) { try { history.replaceState(null, "", location.pathname + location.search); } catch { /* */ } } else if (h.startsWith("map=")) openApp("map"); }, 450);
 }
