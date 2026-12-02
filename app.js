@@ -71,7 +71,7 @@ const tile = (id, cls = "") => `<span class="ic ${cls}" style="background:${(APP
 window.tile = tile;
 
 /* ---------- prefs ---------- */
-const prefs = Object.assign({ sound: true, vol: 0.6, wall: (window.LEO_MEDIA?.walls?.[0]?.[0]) || "sunset", boot: true, dnd: false, still: false, awake: false }, store.get("prefs", {}));
+const prefs = Object.assign({ sound: true, vol: 0.6, wall: (window.LEO_MEDIA?.walls?.[0]?.[0]) || "sunset", boot: true, dnd: false, still: false, awake: false, full: true, start: "" }, store.get("prefs", {}));
 if (["motel", "costa", "brejo"].includes(prefs.wall)) prefs.wall = (window.LEO_MEDIA?.walls?.[0]?.[0]) || "sunset";
 const reduced = () => prefs.still || sysReduce.matches;
 
@@ -229,6 +229,7 @@ function build() {
       <button class="cc-t" data-cc="dnd" aria-pressed="false"><span class="cc-ic">${ICON.moon}</span><span><b>Não perturbe</b><small>Silencia avisos</small></span></button>
       <label class="cc-vol"><span class="cc-lbl">${ICON.sound}Volume</span><input type="range" id="ccVol" min="0" max="100" step="1" aria-label="Volume do sistema"></label>
       <button class="cc-s" data-act="wall"><span class="cc-ic">${ICON.image}</span>Papel de parede</button>
+      <button class="cc-s" data-cc="full" aria-pressed="false" title="Esc sai da tela cheia"><span class="cc-ic">${ICON.fit || ICON.max}</span>Tela cheia</button>
       <button class="cc-s" data-cc="awake" aria-pressed="false" title="Útil com o celular ao lado do jogo"><span class="cc-ic">${ICON.battery}</span>Manter tela ligada</button>
       <button class="cc-s" data-cc="still" aria-pressed="false"><span class="cc-ic">${ICON.motion}</span>Reduzir movimento</button>
       <button class="cc-s cc-desk" data-act="tile"><span class="cc-ic">${ICON.grid}</span>Organizar janelas</button>
@@ -251,12 +252,13 @@ function lockHTML() {
     <div class="lk-top">${ICON.lock}</div>
     <time data-clockbig></time><div class="ld" data-date></div><div class="lock-loc">Leonida · Horário do Leste</div>
     <div class="notes-stack">${lockNotes()}</div>
+    <div class="lk-opts" data-lkopts><span>Ao entrar</span>${[["", "Área de trabalho"], ["leoogle.lnd", "Leoogle"], ["leoogle.lnd/maps", "Maps"], ["clubeplatina.lnd", "Platina"]].map(([u, t]) => `<button type="button" data-lkstart="${u}" class="${prefs.start === u ? "on" : ""}" aria-pressed="${prefs.start === u}">${t}</button>`).join("")}<button type="button" data-lkfull class="lk-full${prefs.full ? " on" : ""}" aria-pressed="${!!prefs.full}">${prefs.full ? "✓ " : ""}Tela cheia</button></div>
     <div class="unlock"><span class="lk-chev">${ICON.chev}</span><span class="lk-t lk-touch">Deslize para cima para desbloquear</span><span class="lk-t lk-mouse">Clique, arraste para cima ou pressione uma tecla</span></div>
   </div>`;
 }
 function lockNotes() {
   const { C, done, going, fresh } = INVs();
-  const n = [{ app: "browser", from: "Leonida Oculta", text: `${done.length} de ${C.cases.length} mistérios resolvidos.` + (going[0] ? ` Em andamento: ${going[0].title}.` : ` Novo tópico: ${fresh[0]?.title || "—"}.`), when: "agora" }, { app: "map", from: "Mapa de Leonida", text: "Mapa real com zoom por blocos e os lugares dos mistérios.", when: "novo" }];
+  const n = [{ app: "browser", from: "Leonida Oculta", text: `${done.length} de ${C.cases.length} mistérios resolvidos.` + (going[0] ? ` Em andamento: ${going[0].title}.` : ` Novo tópico: ${fresh[0]?.title || "—"}.`), when: "agora" }, { app: "map", from: "Leoogle Maps", text: "Lojas, serviços, atividades e os lugares dos mistérios no mapa de Leonida.", when: "novo" }];
   return n.map((x) => `<div class="ntf">${tile(x.app)}<div><b>${esc(x.from)}</b><p>${esc(x.text)}</p></div><small>${esc(x.when)}</small></div>`).join("");
 }
 function tick() {
@@ -848,7 +850,8 @@ document.addEventListener("click", (e) => {
   if (e.target.id === "spot") { spot(false); return; }
   const nx = e.target.closest("#center [data-nx]"); if (nx) { feed.splice(+nx.dataset.nx, 1); saveFeed(); drawCenter(); return; }
   const cn = e.target.closest("#center [data-n]"); if (cn) { const n = feed[+cn.dataset.n]; toggleCenter(false); act(n); return; }
-  const cc = e.target.closest("[data-cc]"); if (cc) { const k = cc.dataset.cc; prefs[k] = !prefs[k]; savePrefs(); if (k === "sound" && prefs.sound) blip("toast"); else blip("tap"); return; }
+  const cc = e.target.closest("[data-cc]"); if (cc && cc.dataset.cc === "full") { const on = !fsEl(); prefs.full = on; savePrefs(); goFull(on); blip("tap"); return; }
+  if (cc) { const k = cc.dataset.cc; prefs[k] = !prefs[k]; savePrefs(); if (k === "sound" && prefs.sound) blip("toast"); else blip("tap"); return; }
   const oc = e.target.closest("[data-opencase]"); if (oc && !oc.closest(".wb")) { window.LEO_TRAIL?.open(oc.dataset.opencase); return; }
   const o = e.target.closest("[data-open]");
   if (o && !o.closest(".wb")) {
@@ -922,12 +925,27 @@ setInterval(() => { if ($("#center").classList.contains("on")) drawCenter(); }, 
 
 /* ---------- boot + bloqueio ---------- */
 let firstUnlock = true;
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+function goFull(on) {
+  try {
+    const d = document.documentElement;
+    if (on && !fsEl()) { const r = (d.requestFullscreen || d.webkitRequestFullscreen)?.call(d, { navigationUI: "hide" }); r?.catch?.(() => {}); }
+    else if (!on && fsEl()) { const r = (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); r?.catch?.(() => {}); }
+  } catch { /* navegador sem suporte */ }
+}
+let fsTipped = false;
+document.addEventListener("fullscreenchange", () => {
+  $$("[data-cc=full]").forEach((b) => { b.classList.toggle("on", !!fsEl()); b.setAttribute("aria-pressed", !!fsEl()); });
+  if (fsEl() && !fsTipped) { fsTipped = true; setTimeout(() => toast("Tela cheia. Esc sai; para voltar, use a central de controle ou F11."), 900); }
+});
 function unlock() {
   const l = $("#lock"); if (!l || l.classList.contains("gone")) return;
   l.style.transition = ""; l.style.transform = ""; l.style.opacity = "";
   l.classList.add("gone"); root.classList.remove("locked");
   ac(); blip(firstUnlock ? "boot" : "unlock");
   const first = firstUnlock; firstUnlock = false;
+  if (prefs.full) goFull(true);
+  if (first && prefs.start) setTimeout(() => openApp("browser", prefs.start), 650);
   setTimeout(() => l.remove(), reduced() ? 0 : 560);
   if (!first) return;
   setTimeout(() => { const u = window.LEO_UPD?.latest(); let seen = null; try { seen = localStorage.getItem("leo:updSeen"); localStorage.setItem("leo:updSeen", u?.d || ""); } catch { /* */ } if (u && seen && seen !== u.d) notify({ app: "browser", from: "LeoNet", text: `Atualização da semana: ${u.t}`, open: "browser", arg: "leoogle.lnd/novidades" }); }, 6500);
@@ -937,9 +955,18 @@ function unlock() {
 }
 function wireLock(l) {
   let st = null, dragged = false;
-  l.addEventListener("click", () => { if (dragged) { dragged = false; return; } unlock(); });
+  l.addEventListener("click", (e) => {
+    const o = e.target.closest("[data-lkopts]");
+    if (o) {
+      const b = e.target.closest("button"); if (!b) return;
+      if ("lkstart" in b.dataset) { prefs.start = b.dataset.lkstart; o.querySelectorAll("[data-lkstart]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); }
+      if ("lkfull" in b.dataset) { prefs.full = !prefs.full; b.classList.toggle("on", prefs.full); b.setAttribute("aria-pressed", prefs.full); b.textContent = (prefs.full ? "✓ " : "") + "Tela cheia"; }
+      savePrefs(); blip("tap"); return;
+    }
+    if (dragged) { dragged = false; return; } unlock();
+  });
   l.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") unlock(); });
-  l.addEventListener("pointerdown", (e) => { if (e.button > 0) return; st = { y: e.clientY, t: performance.now() }; dragged = false; });
+  l.addEventListener("pointerdown", (e) => { if (e.button > 0 || e.target.closest("[data-lkopts]")) return; st = { y: e.clientY, t: performance.now() }; dragged = false; });
   l.addEventListener("pointermove", (e) => {
     if (!st) return;
     const dy = Math.min(0, e.clientY - st.y);
@@ -965,12 +992,30 @@ function lockScreen() {
   setTimeout(() => l.focus({ preventScroll: true }), 50);
 }
 function boot() {
-  const lines = ["LEO OS · projeto de fã, não oficial", "Carregando investigações verificadas…", "Carregando mapa de Leonida (GTADB · CC BY 4.0)…", "Carregando Leonidapedia…", "Pronto."];
-  const log = $("#bootlog"); let i = 0;
-  const step = setInterval(() => { log.textContent = lines[Math.min(i++, lines.length - 1)]; }, 380);
-  const done = () => { clearInterval(step); const b = $("#boot"); if (!b) return; b.classList.add("gone"); setTimeout(() => b.remove(), 600); };
+  /* BIOS de laptop de segunda mão, sistema "ativado" pelo Cal (só humor; nada de spoiler) */
+  const ok = (t, r = "OK", c = "g") => `${t.padEnd(38, ".")} <i class="${c}">${r}</i>`;
+  const post = [
+    "<b>PALMETTO SYSTEMS BIOS v2.6.1</b>  (C) Palmetto Systems, Vice City",
+    "Laptop recondicionado · nº de série raspado",
+    "",
+    ok("CPU Palmetto P9 @ 4.2 GHz"), ok("Memória 16384 MB"), ok("Disco LEONIDA-SSD 1 TB"),
+    ok("Wi-Fi", "rede do vizinho", "y"),
+    ok("Ativação do LEO OS", "FALHOU", "r"),
+    "&gt; executando cal_patch.exe …",
+    ok("Ativação do LEO OS", "CRACKEADA ✓", "g"),
+    ok("Telemetria do governo", "DESLIGADA", "g"),
+    ok("Webcam", "fita adesiva detectada", "y"),
+    ok("Rádio da Guarda Costeira", "escutando", "y"),
+    ok("Atualizações automáticas", "nunca", "r"),
+    "",
+    "Projeto de fã, não oficial · dados com fonte · mapa GTADB (CC BY 4.0)",
+  ];
+  const pre = $("#bootpost"), logo = $(".crk-logo"), log = $("#bootlog"); let i = 0, t2 = 0;
+  const fast = !prefs.boot || reduced();
+  const step = setInterval(() => { if (i < post.length) { pre.innerHTML += post[i++] + "\n"; } else { clearInterval(step); pre.hidden = true; logo.hidden = false; const ls = ["montando LeoNet…", "carregando Leoogle…", "abrindo Leonida…"]; let j = 0; log.textContent = ls[0]; t2 = setInterval(() => { log.textContent = ls[Math.min(++j, ls.length - 1)]; }, 420); } }, fast ? 0 : 95);
+  const done = () => { clearInterval(step); clearInterval(t2); const b = $("#boot"); if (!b) return; b.classList.add("gone"); setTimeout(() => b.remove(), 600); };
   $("#boot").addEventListener("click", done);
-  setTimeout(done, prefs.boot ? 2100 : 200);
+  setTimeout(done, fast ? 200 : post.length * 95 + 1700);
   root.classList.add("locked");
   wireLock($("#lock")); wireHomebar(); wireCards();
 }

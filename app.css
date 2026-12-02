@@ -234,3 +234,9 @@ a{color:inherit}
 table{color:inherit;font:inherit}
 [hidden]{display:none!important}
 
+/* opções da tela de bloqueio */
+.lk-opts{margin-top:auto;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;max-width:min(560px,94vw);font-size:12px;color:rgba(255,255,255,.7);position:relative;z-index:2}
+.lk-opts>span{width:100%;text-align:center;letter-spacing:.08em;text-transform:uppercase;font-size:10.5px;opacity:.75}
+.lk-opts button{padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);color:#fff;font:600 12.5px Archivo,sans-serif;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lk-opts button.on{background:rgba(255,255,255,.92);color:#14091f;border-color:transparent}
+.lk-opts .lk-full{margin-left:6px}

@@ -6,6 +6,12 @@ window.LEO_UPDATES = [
     "O buscador agora se chama Leoogle. Na página inicial, “Perto de você” mostra os boatos da região onde seu personagem está.",
     "Cada região tem uma lista “Para conferir no jogo” com as perguntas que você já viu por lá, para responder quando passar pelo lugar.",
     "Ajuda nova: como investigar sem estragar a surpresa.",
+    "Leoogle Maps: o mapa agora mora no Leoogle, com Ammu-Nation, Pay 'n' Spray, oficinas, lojas, hospitais, postos e atividades.",
+    "Clube Platina: o guia de troféus virou o próprio site.",
+    "Leonidapedia: 138 personagens, cada um com página, fontes e spoilers escondidos.",
+    "Notas: busca, notas fixadas e algumas notas que já vieram no laptop.",
+    "Tela cheia por padrão e uma inicialização nova (cortesia do Cal).",
+    "Novo endereço: leonida-os.github.io.",
   ], myst: [] },
 ];
 {

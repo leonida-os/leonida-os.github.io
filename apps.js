@@ -26,22 +26,42 @@ R.people = (body, win) => {
 };
 
 /* ---------- Notas ---------- */
-const SEED = [{ id: "n1", t: "Roteiro em Leonida", b: "Coisas para ver:\n- Pôr do sol em Ocean Beach\n- Panadería em Little Cuba\n- Aerobarco em Grassrivers (levar repelente)\n- Letreiro do Starlet Motel em Port Gellhorn\n- Trilha off-road em Mount Kalaga\n- Mudslide ao pôr do sol nas Keys", d: Date.now() }];
+/* Notas: as suas e as que já vieram no laptop (notes-seed.js). Busca, fixar no topo e endereços .lnd clicáveis. */
+const OLD_N1 = "Coisas para ver:\n- Pôr do sol em Ocean Beach";
 R.notes = (body) => {
-  let notes = st.get("notes", SEED), sel = notes[0]?.id;
-  body.innerHTML = `<div class="nt"><div class="nt-list"><div class="nt-h"><h2 class="apph">Notas</h2><button class="btn" data-new aria-label="Nova nota">${window.ICON.plus}</button></div><div class="nt-items"></div></div><div class="nt-ed"><div class="nt-tools"><button class="btn nt-back">← Notas</button><span class="sub" data-saved></span><button class="btn" data-del aria-label="Apagar nota">${window.ICON.trash}</button></div><input id="nt-title" class="nt-t" aria-label="Título" placeholder="Título"><textarea id="nt-body" class="nt-b" aria-label="Texto da nota" placeholder="Escreva aqui…"></textarea></div></div>`;
-  const $ = (s) => body.querySelector(s), root = $(".nt");
+  let notes = st.get("notes", null);
+  const gone = new Set(st.get("notesGone", []));
+  if (!notes) notes = [];
+  notes = notes.filter((n) => !(n.id === "n1" && (n.b || "").startsWith(OLD_N1)));
+  const seed = (window.LEO_NOTES_SEED?.() || []);
+  for (const x of seed.slice().reverse()) if (!gone.has(x.id) && !notes.some((n) => n.id === x.id)) notes.unshift({ ...x, d: Date.now() });
+  let sel = notes[0]?.id, F = "all", Q = "";
+  body.innerHTML = `<div class="nt"><div class="nt-list"><div class="nt-h"><h2 class="apph">Notas</h2><button class="btn" data-new aria-label="Nova nota">${window.ICON.plus}</button></div>
+    <input class="nt-q" type="search" placeholder="Buscar nas notas" aria-label="Buscar nas notas" autocomplete="off">
+    <div class="nt-f" role="group" aria-label="Filtro">${[["all", "Todas"], ["mine", "Minhas"], ["laptop", "Do laptop"], ["pin", "Fixadas"]].map(([k, t]) => `<button data-f="${k}" class="${k === "all" ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div class="nt-items"></div></div>
+    <div class="nt-ed"><div class="nt-tools"><button class="btn nt-back">← Notas</button><span class="sub" data-saved></span><span class="nt-sp"></span><button class="btn" data-pin aria-label="Fixar no topo" title="Fixar no topo">☆</button><button class="btn" data-del aria-label="Apagar nota">${window.ICON.trash}</button></div>
+    <input id="nt-title" class="nt-t" aria-label="Título" placeholder="Título"><p class="nt-from" hidden></p><textarea id="nt-body" class="nt-b" aria-label="Texto da nota" placeholder="Escreva aqui…"></textarea><div class="nt-links" hidden></div></div></div>`;
+  const $ = (q) => body.querySelector(q), root = $(".nt");
   const save = () => { st.set("notes", notes); $("[data-saved]").textContent = "Salvo neste aparelho"; };
-  const list = () => { $(".nt-items").innerHTML = notes.map((n) => `<button data-n="${n.id}" class="${n.id === sel ? "on" : ""}"><b>${esc(n.t || "Sem título")}</b><small>${new Date(n.d).toLocaleDateString("pt-BR")} · ${esc((n.b || "").split("\n")[0].slice(0, 40))}</small></button>`).join("") || `<p class="empty">Nenhuma nota.</p>`; };
-  const open = (id) => { sel = id; const n = notes.find((x) => x.id === id); $("#nt-title").value = n?.t || ""; $("#nt-body").value = n?.b || ""; $(".nt-ed").hidden = !n; list(); };
+  save(); $("[data-saved]").textContent = "";
+  const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const shown = () => notes.filter((n) => (F === "all" || (F === "mine" && n.f !== "laptop") || (F === "laptop" && n.f === "laptop") || (F === "pin" && n.pin)) && (!Q || norm(n.t + " " + n.b).includes(Q))).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0));
+  const list = () => { const xs = shown(); $(".nt-items").innerHTML = xs.map((n) => `<button data-n="${n.id}" class="${n.id === sel ? "on" : ""}${n.f === "laptop" ? " lap" : ""}"><b>${n.pin ? "📌 " : ""}${esc(n.t || "Sem título")}</b><small>${n.f === "laptop" ? "veio no laptop" : new Date(n.d).toLocaleDateString("pt-BR")} · ${esc((n.b || "").split("\n").find((l) => l.trim()) || "").slice(0, 44)}</small></button>`).join("") || `<p class="empty">${Q ? "Nada com essa busca." : "Nenhuma nota aqui."}</p>`; };
+  const links = (n) => { const us = [...new Set(((n?.b || "") + " " + (n?.t || "")).match(/\b[a-z0-9-]+\.lnd(?:\/[\w\-\/]*)?/gi) || [])]; const el = $(".nt-links"); el.hidden = !us.length; el.innerHTML = us.length ? "<span>Abrir:</span>" + us.map((u) => `<button data-go="${esc(u)}">${esc(u)}</button>`).join("") : ""; };
+  const open = (id) => { sel = id; const n = notes.find((x) => x.id === id); $("#nt-title").value = n?.t || ""; $("#nt-body").value = n?.b || ""; $(".nt-ed").hidden = !n; const fr = $(".nt-from"); fr.hidden = n?.f !== "laptop"; fr.textContent = "Esta nota já estava no laptop quando ele chegou até você."; $("[data-pin]").textContent = n?.pin ? "★" : "☆"; $("[data-pin]").classList.toggle("on", !!n?.pin); links(n); list(); };
   body.addEventListener("click", (e) => {
     const b = e.target.closest("[data-n]"); if (b) { open(b.dataset.n); root.classList.add("detail"); }
+    const fb = e.target.closest("[data-f]"); if (fb) { F = fb.dataset.f; body.querySelectorAll("[data-f]").forEach((x) => x.classList.toggle("on", x === fb)); list(); }
     if (e.target.closest("[data-new]")) { const n = { id: "n" + Date.now(), t: "", b: "", d: Date.now() }; notes.unshift(n); save(); open(n.id); root.classList.add("detail"); $("#nt-title").focus(); }
+    if (e.target.closest("[data-pin]")) { const n = notes.find((x) => x.id === sel); if (n) { n.pin = !n.pin; save(); open(n.id); } }
+    const go = e.target.closest(".nt-links [data-go]"); if (go) window.OS.browse(go.dataset.go);
     const del = e.target.closest("[data-del]");
-    if (del) { if (del.dataset.sure) { notes = notes.filter((n) => n.id !== sel); save(); open(notes[0]?.id); root.classList.remove("detail"); delete del.dataset.sure; del.innerHTML = window.ICON.trash; } else { del.dataset.sure = 1; del.textContent = "Apagar?"; setTimeout(() => { delete del.dataset.sure; del.innerHTML = window.ICON.trash; }, 2500); } }
+    if (del) { if (del.dataset.sure) { const n = notes.find((x) => x.id === sel); if (n?.f === "laptop") { gone.add(n.id); st.set("notesGone", [...gone]); } notes = notes.filter((x) => x.id !== sel); save(); open(shown()[0]?.id); root.classList.remove("detail"); delete del.dataset.sure; del.innerHTML = window.ICON.trash; } else { del.dataset.sure = 1; del.textContent = "Apagar?"; setTimeout(() => { delete del.dataset.sure; del.innerHTML = window.ICON.trash; }, 2500); } }
     if (e.target.closest(".nt-back")) root.classList.remove("detail");
   });
-  const edit = () => { const n = notes.find((x) => x.id === sel); if (!n) return; n.t = $("#nt-title").value; n.b = $("#nt-body").value; n.d = Date.now(); save(); list(); };
+  $(".nt-q").addEventListener("input", (e) => { Q = norm(e.target.value.trim()); list(); });
+  const edit = () => { const n = notes.find((x) => x.id === sel); if (!n) return; n.t = $("#nt-title").value; n.b = $("#nt-body").value; n.d = Date.now(); save(); list(); links(n); };
   $("#nt-title").addEventListener("input", edit); $("#nt-body").addEventListener("input", edit);
   open(sel);
   return { create: () => body.querySelector("[data-new]").click(), back: () => { if (root.classList.contains("detail") && matchMedia("(max-width:820px)").matches) { root.classList.remove("detail"); return true; } return false; } };

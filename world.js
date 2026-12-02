@@ -191,6 +191,7 @@ const pages = {
 </ul>
 <h2>Atalhos que ajudam no meio do jogo</h2>
 <ul>
+<li><b>Tela cheia</b>: o LEO OS abre em tela cheia para você mergulhar em Leonida. Esc sai; para voltar, use a central de controle (ou F11). Na tela de bloqueio, em “Ao entrar”, você liga ou desliga a tela cheia e escolhe o que abrir: área de trabalho, Leoogle, Maps ou Platina.</li>
 <li><b>Ctrl+K</b> (ou a lupa da barra superior): procura apps, sites, mistérios e qualquer lugar do mapa pelo nome.</li>
 <li><b>Ctrl+F</b> (ou a lupa do navegador): procura uma palavra na página aberta.</li>
 <li>O ícone de relógio do navegador mostra o histórico. As abas reabrem onde você parou.</li>
