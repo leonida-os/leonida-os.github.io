@@ -88,6 +88,13 @@ window.addEventListener("load", () => setTimeout(() => { try { paintOfficial(); 
 /* Atalhos de teclado: fonte única (Ajustes e a Ajuda da Leonidapedia leem daqui). */
 window.LEO_KEYS = [["Ctrl K", "Buscar no LEO OS"], ["Ctrl F", "Procurar na página"], ["Alt T · Alt X", "Nova aba · fechar aba"], ["Alt ⇧ T", "Reabrir aba fechada"], ["Alt L", "Ir para o endereço"], ["Alt &#96;", "Alternar apps"], ["Alt W", "Fechar janela"], ["Alt M · Esc", "Minimizar"], ["Alt ↑", "Maximizar / restaurar"], ["Alt ⇧ ← · Alt ⇧ →", "Encaixar à esquerda / direita"], ["Clique duplo no título", "Maximizar"], ["Arrastar para a borda", "Encaixar janela"]];
 /* Passo a passo de instalação: mostra primeiro o do aparelho em uso; o outro fica recolhido */
+const scrDiag = () => {
+  const pr = (v) => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:0;top:0;width:1px;visibility:hidden;height:" + v; document.body.append(d); const h = Math.round(d.getBoundingClientRect().height); d.remove(); return h; };
+  const vv = window.visualViewport, o = document.querySelector(".os")?.getBoundingClientRect(), dk = document.querySelector(".dock")?.getBoundingClientRect();
+  return [`tela ${screen.width}×${screen.height}`, `janela ${innerWidth}×${innerHeight}`, `visual ${vv ? Math.round(vv.height) + " topo " + Math.round(vv.offsetTop) : "-"}`, `html ${document.documentElement.clientHeight}`,
+    `svh ${pr("100svh")} dvh ${pr("100dvh")} lvh ${pr("100lvh")}`, `seguro topo ${pr("env(safe-area-inset-top)")} baixo ${pr("env(safe-area-inset-bottom)")}`,
+    `os ${o ? Math.round(o.top) + "→" + Math.round(o.bottom) : "-"} dock ${dk ? Math.round(dk.top) + "→" + Math.round(dk.bottom) : "-"}`].join("\n");
+};
 const installHTML = () => {
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
   const standalone = window.LEO_INSTALLED;
@@ -98,7 +105,7 @@ const installHTML = () => {
   };
   const order = android ? ["android", "ios"] : ["ios", "android"];
   const block = (k, open) => `<details class="set-inst"${open ? " open" : ""}><summary>${steps[k][0]}</summary><ol>${steps[k][1].map((t) => `<li>${t}</li>`).join("")}</ol></details>`;
-  const status = standalone ? `<p class="set-ok">✓ O LEO OS já está instalado neste aparelho.</p>`
+  const status = standalone ? `<p class="set-ok">✓ O LEO OS já está instalado neste aparelho.</p><details class="set-inst"><summary>Medidas da tela (se algo aparecer cortado)</summary><pre class="set-diag">${scrDiag()}</pre></details>`
     : framed ? `<p class="set-note">Para instalar, abra o site público: <b>leonida-os.github.io</b>. Daqui de dentro não dá.</p>`
     : window.LEO_INSTALL ? `<button class="btn hot" data-install>Instalar agora</button>` : "";
   return `<h3 id="set-instalar">Instalar no celular</h3><div class="set-grp set-instg"><p class="set-note">Instalado, o LEO OS abre como app, em tela cheia, ao lado do jogo.</p>${status}${order.map((k, i) => block(k, i === 0 && (ios || android))).join("")}</div>`;
