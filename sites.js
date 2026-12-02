@@ -254,7 +254,6 @@ window.APP_RENDER.browser = (body, win, start) => {
     drawTabs();
     findClose();
     saveSession(); if (!keepScroll) { const h = st.get("hist", []); if (!h.length || h[0].u !== url) { h.unshift({ u: url, t: cur.title, d: Date.now() }); st.set("hist", h.slice(0, 300)); } }
-    try { history.replaceState(null, "", "#web-" + url.split("?")[0].replace(/\//g, "--").replace(/[^a-z0-9.-]/gi, "")); } catch { /* sandbox */ }
     load.classList.remove("go"); void load.offsetWidth; load.classList.add("go");
     window.OS.blip("tick");
   }
