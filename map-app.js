@@ -98,14 +98,17 @@ R.map = (body, win, arg) => {
   function placesLayer(out) {
     if (!lay.places || !PL.length) return;
     if (s < PL_MIN) return;
-    const [mx0, my0] = G(...toMap(-20, -20)), [mx1, my1] = G(...toMap(W + 20, H + 20)); /* y do jogo invertido */
+    /* grade presa ao MAPA (em unidades do jogo), com tamanho por nível de zoom inteiro:
+       arrastar não muda os grupos; eles só se reorganizam ao cruzar um nível de zoom */
+    const cg = (CELL * 32) / 2 ** Math.floor(Math.log2(s));
+    const [ax0, ay0] = G(...toMap(-20, -20)), [ax1, ay1] = G(...toMap(W + 20, H + 20)); /* y do jogo invertido */
+    const mx0 = Math.floor(ax0 / cg) * cg, mx1 = Math.ceil(ax1 / cg) * cg, my1 = Math.floor(ay1 / cg) * cg, my0 = Math.ceil(ay0 / cg) * cg;
     const all = s >= maxS() * 0.7, buckets = new Map();
     for (let i = 0; i < PL.length; i++) {
       const p = PL[i]; if (p[3] < mx0 || p[3] > mx1 || p[4] > my0 || p[4] < my1 || catOff.has(p[5])) continue;
-      const [x, y] = gScr(p[3], p[4]);
-      const k = all ? i : Math.floor(x / CELL) + "," + Math.floor(y / CELL);
+      const k = all ? i : Math.floor(p[3] / cg) + "," + Math.floor(p[4] / cg);
       let b = buckets.get(k); if (!b) buckets.set(k, (b = { n: 0, x: 0, y: 0, i: [] }));
-      b.n++; b.x += x; b.y += y; b.i.push(i);
+      b.n++; b.x += p[3]; b.y += p[4]; b.i.push(i);
     }
     const singles = [...buckets.values()].filter((b) => b.n === 1).length;
     const labels = s >= 9 && singles <= 70;
@@ -114,7 +117,8 @@ R.map = (body, win, arg) => {
         for (const i of b.i) { const p = PL[i], [x, y] = gScr(p[3], p[4]), c = CAT[p[5]] || CAT.outro;
           out.push(`<button class="lmx-pl" data-pl="${i}" style="--c:${c[1]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(p[0])}${p[1] ? ", " + esc(p[1]) : ""}"><i></i>${labels ? `<span>${esc(p[0])}</span>` : ""}</button>`); }
       } else {
-        const x = b.x / b.n, y = b.y / b.n, d = b.n > 99 ? 34 : b.n > 19 ? 29 : 24;
+        const [x, y] = gScr(b.x / b.n, b.y / b.n), d = b.n > 99 ? 34 : b.n > 19 ? 29 : 24;
+        if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
         out.push(`<button class="lmx-cl" data-cl="${x.toFixed(1)},${y.toFixed(1)}" style="--d:${d}px;transform:translate3d(${x}px,${y}px,0)" aria-label="${b.n} lugares, toque para aproximar">${b.n}</button>`);
       }
     }
