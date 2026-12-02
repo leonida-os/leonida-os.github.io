@@ -251,13 +251,16 @@ function build() {
 const USERS = { jason: "Jason Duval", lucia: "Lucia Caminos" };
 const who = () => (USERS[prefs.user] ? prefs.user : "jason");
 const avatar = (id, cls) => { const m = window.LEO_MEDIA?.people?.[id]; return m ? `<img class="${cls}" src="${esc(m.src)}" alt="${esc(USERS[id])}" style="object-position:${m.pos}" draggable="false">` : `<span class="${cls}">${USERS[id][0]}</span>`; };
+const LK_START = [["", "Mesa"], ["agora.lnd", "Agora"], ["leoogle.lnd/maps", "Maps"], ["clubeplatina.lnd", "Platina"]];
 function lockHTML() {
   return `<div class="lock" id="lock" role="button" tabindex="0" aria-label="Desbloquear"><div class="wall"></div>
     <div class="lk-top">${ICON.lock}</div>
     <time data-clockbig></time><div class="ld" data-date></div><div class="lock-loc">Leonida · Horário do Leste</div>
     <div class="notes-stack">${lockNotes()}</div>
-    <div class="lk-user">${avatar(who(), "lk-av")}<b>${USERS[who()]}</b><small>Clique para entrar</small></div>
-    <div class="lk-opts" data-lkopts><span>Usuário</span>${Object.keys(USERS).map((id) => `<button type="button" data-lkwho="${id}" class="lk-wb${who() === id ? " on" : ""}" aria-pressed="${who() === id}">${avatar(id, "lk-mini")}${USERS[id].split(" ")[0]}</button>`).join("")}<a class="lk-cred" href="${esc(window.LEO_MEDIA?.people?.[who()]?.page || "https://www.rockstargames.com/VI")}" target="_blank" rel="noopener">Fotos © Rockstar Games</a><span>Ao entrar</span>${[["", "Área de trabalho"], ["leoogle.lnd", "Leoogle"], ["leoogle.lnd/maps", "Maps"], ["clubeplatina.lnd", "Platina"]].map(([u, t]) => `<button type="button" data-lkstart="${u}" class="${prefs.start === u ? "on" : ""}" aria-pressed="${prefs.start === u}">${t}</button>`).join("")}<button type="button" data-lkfull class="lk-full${prefs.full ? " on" : ""}" aria-pressed="${!!prefs.full}">${prefs.full ? "✓ " : ""}Tela cheia</button></div>
+    <div class="lk-users" data-lkopts role="group" aria-label="Usuário">${Object.keys(USERS).map((id) => `<button type="button" data-lkwho="${id}" class="lk-u${who() === id ? " on" : ""}" aria-pressed="${who() === id}" aria-label="${who() === id ? "Entrar como " : "Trocar para "}${USERS[id]}">${avatar(id, "lk-av")}<b>${USERS[id].split(" ")[0]}</b></button>`).join("")}</div>
+    <p class="lk-hint">Toque na sua foto para entrar</p>
+    <div class="lk-set" data-lkopts><span class="lk-lbl">Abrir em</span><div class="lk-seg" role="group" aria-label="Abrir ao entrar">${LK_START.map(([u, t]) => `<button type="button" data-lkstart="${u}" class="${prefs.start === u ? "on" : ""}" aria-pressed="${prefs.start === u}">${t}</button>`).join("")}</div>
+      <div class="lk-row"><button type="button" data-lkfull class="lk-sw${prefs.full ? " on" : ""}" role="switch" aria-checked="${!!prefs.full}"><i></i>Tela cheia</button><a class="lk-cred" href="${esc(window.LEO_MEDIA?.people?.[who()]?.page || "https://www.rockstargames.com/VI")}" target="_blank" rel="noopener">Fotos © Rockstar Games</a></div></div>
     <div class="unlock"><span class="lk-chev">${ICON.chev}</span><span class="lk-t lk-touch">Deslize para cima para desbloquear</span><span class="lk-t lk-mouse">Clique, arraste para cima ou pressione uma tecla</span></div>
   </div>`;
 }
@@ -934,6 +937,9 @@ setInterval(() => { if ($("#center").classList.contains("on")) drawCenter(); }, 
 
 /* ---------- boot + bloqueio ---------- */
 let firstUnlock = true;
+window.LEO_INSTALLED = !!(navigator.standalone || matchMedia("(display-mode: standalone)").matches || (matchMedia("(display-mode: fullscreen)").matches && !document.fullscreenElement && !document.webkitFullscreenElement));
+document.documentElement.classList.toggle("installed", window.LEO_INSTALLED);
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.LEO_INSTALL = e; });
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 function goFull(on) {
   try {
@@ -945,7 +951,7 @@ function goFull(on) {
 let fsTipped = (() => { try { return !!localStorage.getItem("leo:fsTip"); } catch { return false; } })();
 document.addEventListener("fullscreenchange", () => {
   $$("[data-cc=full]").forEach((b) => { b.classList.toggle("on", !!fsEl()); b.setAttribute("aria-pressed", !!fsEl()); });
-  if (fsEl() && !fsTipped) { fsTipped = true; try { localStorage.setItem("leo:fsTip", "1"); } catch { /* */ } setTimeout(() => toast("Tela cheia. Esc sai; para voltar, use a central de controle ou F11."), 900); }
+  if (fsEl() && !fsTipped && matchMedia("(pointer:fine)").matches) { fsTipped = true; try { localStorage.setItem("leo:fsTip", "1"); } catch { /* */ } setTimeout(() => toast("Tela cheia. Esc sai; para voltar, use a central de controle ou F11."), 900); }
 });
 function unlock() {
   const l = $("#lock"); if (!l || l.classList.contains("gone")) return;
@@ -954,8 +960,8 @@ function unlock() {
   ac(); blip(firstUnlock ? "boot" : "unlock");
   const first = firstUnlock; firstUnlock = false;
   if (prefs.full) goFull(true);
-  /* iPhone: o Safari não deixa site nenhum em tela cheia; instalado na Tela de Início, abre sem barras */
-  if (first && prefs.full && !document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen && !navigator.standalone && window.top === window) { let tip = false; try { tip = !!localStorage.getItem("leo:iosTip"); localStorage.setItem("leo:iosTip", "1"); } catch { /* */ } if (!tip) setTimeout(() => toast("Tela cheia no iPhone: toque em Compartilhar → Adicionar à Tela de Início e abra o LEO OS por lá."), 1200); }
+  /* celular fora do app instalado: um aviso só, que fica na central e abre o passo a passo nos Ajustes */
+  if (first && matchMedia("(pointer:coarse)").matches && !window.LEO_INSTALLED) { let tip = false; try { tip = !!localStorage.getItem("leo:iosTip"); localStorage.setItem("leo:iosTip", "1"); } catch { /* */ } if (!tip) setTimeout(() => notify({ app: "settings", from: "LEO OS", text: "Quer o LEO OS em tela cheia, como app? Toque aqui para ver como instalar no celular.", open: "settings", arg: "instalar" }), 1600); }
   if (first && prefs.start) setTimeout(() => openApp("browser", prefs.start), 650);
   setTimeout(() => l.remove(), reduced() ? 0 : 560);
   if (!first) return;
@@ -971,8 +977,12 @@ function wireLock(l) {
     if (o) {
       const b = e.target.closest("button"); if (!b) return;
       if ("lkstart" in b.dataset) { prefs.start = b.dataset.lkstart; o.querySelectorAll("[data-lkstart]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); }
-      if ("lkwho" in b.dataset) { prefs.user = b.dataset.lkwho; o.querySelectorAll("[data-lkwho]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); const u = l.querySelector(".lk-user"); u.outerHTML = `<div class="lk-user">${avatar(who(), "lk-av")}<b>${USERS[who()]}</b><small>Clique para entrar</small></div>`; }
-      if ("lkfull" in b.dataset) { prefs.full = !prefs.full; b.classList.toggle("on", prefs.full); b.setAttribute("aria-pressed", prefs.full); b.textContent = (prefs.full ? "✓ " : "") + "Tela cheia"; }
+      if ("lkwho" in b.dataset) {
+        if (b.dataset.lkwho === who()) { unlock(); return; }
+        prefs.user = b.dataset.lkwho; o.querySelectorAll("[data-lkwho]").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); x.setAttribute("aria-label", (on ? "Entrar como " : "Trocar para ") + USERS[x.dataset.lkwho]); });
+        const cr = l.querySelector(".lk-cred"); if (cr) cr.href = window.LEO_MEDIA?.people?.[who()]?.page || cr.href;
+      }
+      if ("lkfull" in b.dataset) { prefs.full = !prefs.full; b.classList.toggle("on", prefs.full); b.setAttribute("aria-checked", prefs.full); }
       savePrefs(); blip("tap"); return;
     }
     if (dragged) { dragged = false; return; } unlock();

@@ -87,13 +87,30 @@ const paintOfficial = () => { const w = OFW().find(([k]) => k === window.OS.pref
 window.addEventListener("load", () => setTimeout(() => { try { paintOfficial(); } catch { /* */ } }, 50));
 /* Atalhos de teclado: fonte única (Ajustes e a Ajuda da Leonidapedia leem daqui). */
 window.LEO_KEYS = [["Ctrl K", "Buscar no LEO OS"], ["Ctrl F", "Procurar na página"], ["Alt T · Alt X", "Nova aba · fechar aba"], ["Alt ⇧ T", "Reabrir aba fechada"], ["Alt L", "Ir para o endereço"], ["Alt &#96;", "Alternar apps"], ["Alt W", "Fechar janela"], ["Alt M · Esc", "Minimizar"], ["Alt ↑", "Maximizar / restaurar"], ["Alt ⇧ ← · Alt ⇧ →", "Encaixar à esquerda / direita"], ["Clique duplo no título", "Maximizar"], ["Arrastar para a borda", "Encaixar janela"]];
-R.settings = (body) => {
+/* Passo a passo de instalação: mostra primeiro o do aparelho em uso; o outro fica recolhido */
+const installHTML = () => {
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  const standalone = window.LEO_INSTALLED;
+  const framed = window.top !== window;
+  const steps = {
+    ios: ["iPhone e iPad (Safari)", ["Abra <b>leonida-os.github.io</b> no <b>Safari</b> (no Chrome do iPhone não funciona).", "Toque em <b>Compartilhar</b> <span class=\"set-ic\">⬆︎</span> na barra de baixo.", "Role a lista e toque em <b>Adicionar à Tela de Início</b>.", "Toque em <b>Adicionar</b>. Abra o LEO OS pelo ícone novo: ele abre em tela cheia, sem barras."]],
+    android: ["Android (Chrome)", ["Abra <b>leonida-os.github.io</b> no <b>Chrome</b>.", "Toque no menu <span class=\"set-ic\">⋮</span> no canto de cima.", "Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).", "Confirme. O LEO OS abre pelo ícone, em tela cheia."]],
+  };
+  const order = android ? ["android", "ios"] : ["ios", "android"];
+  const block = (k, open) => `<details class="set-inst"${open ? " open" : ""}><summary>${steps[k][0]}</summary><ol>${steps[k][1].map((t) => `<li>${t}</li>`).join("")}</ol></details>`;
+  const status = standalone ? `<p class="set-ok">✓ O LEO OS já está instalado neste aparelho.</p>`
+    : framed ? `<p class="set-note">Para instalar, abra o site público: <b>leonida-os.github.io</b>. Daqui de dentro não dá.</p>`
+    : window.LEO_INSTALL ? `<button class="btn hot" data-install>Instalar agora</button>` : "";
+  return `<h3 id="set-instalar">Instalar no celular</h3><div class="set-grp set-instg"><p class="set-note">Instalado, o LEO OS abre como app, em tela cheia, ao lado do jogo.</p>${status}${order.map((k, i) => block(k, i === 0 && (ios || android))).join("")}</div>`;
+};
+R.settings = (body, win, arg) => {
   const P = window.OS.prefs;
   const render = () => {
     body.innerHTML = `<div class="set"><div class="set-id"><div class="boot-mark sm"><b>LEO</b><span>OS</span></div><p>Versão 6.0 “Mangue” · Palmetto Systems<br><span class="sub">Computação, do jeito de Leonida</span></p></div>
     <h3>Papel de parede</h3><div class="set-walls">${[["dynamic", "Céu ao vivo"], ["sunset", "Pôr do sol"]].map(([k, n]) => `<button data-wall="${k}" class="${P.wall === k ? "on" : ""}" aria-label="${n}"><span class="${k === "sunset" ? "sw-sun" : k === "dynamic" ? "sw-dyn" : ""}" style="${k !== "sunset" && k !== "dynamic" ? `background-image:url(${k}.jpg)` : ""}"></span>${n}</button>`).join("")}${OFW().map(([k, n, src]) => `<button data-wall="${k}" data-wsrc="${esc(src)}" class="${P.wall === k ? "on" : ""}" aria-label="${esc(n)} (imagem oficial)"><span style="background-image:url(${esc(src)})"></span>${esc(n)}</button>`).join("")}</div>${OFW().length ? `<p class="sub">As imagens são oficiais © Rockstar Games, em alta resolução.</p>` : ""}
     <h3>Som</h3><div class="set-grp"><label class="set-row"><span>Sons do sistema<small>Efeitos sintetizados ao abrir, fechar, notificar</small></span><input type="checkbox" role="switch" data-pref="sound" ${P.sound ? "checked" : ""}></label><label class="set-row set-vol"><span>Volume</span><input type="range" min="0" max="100" step="1" data-pref="vol" value="${Math.round((P.vol ?? 0.6) * 100)}" style="--v:${Math.round((P.vol ?? 0.6) * 100)}%" aria-label="Volume dos sons" ${P.sound ? "" : "disabled"}></label></div>
     <h3>Sistema</h3><div class="set-grp"><label class="set-row"><span>Não perturbe<small>Avisos vão direto para a central, sem som</small></span><input type="checkbox" role="switch" data-pref="dnd" ${P.dnd ? "checked" : ""}></label><label class="set-row"><span>Reduzir movimento<small>Desliga zoom de janelas e efeitos</small></span><input type="checkbox" role="switch" data-pref="still" ${P.still ? "checked" : ""}></label><label class="set-row"><span>Animação de inicialização</span><input type="checkbox" role="switch" data-pref="boot" ${P.boot ? "checked" : ""}></label><div class="set-row"><span>Posição das janelas<small>Cada app reabre onde você deixou</small></span><button class="btn sm" data-forget>Redefinir</button></div><div class="set-row"><span>Tela de bloqueio</span><button class="btn sm" data-lockos>Bloquear agora</button></div></div>
+    ${installHTML()}
     <h3>Atalhos de teclado</h3><div class="set-grp set-keys">${window.LEO_KEYS.map(([k, t]) => `<div class="set-row"><span>${t}</span><kbd>${k}</kbd></div>`).join("")}</div>
     <h3>Seus dados</h3><button class="btn" data-wipe>Apagar meus dados</button>
     <h3>Sobre</h3><p class="set-legal"><b>Projeto de fã não oficial</b>, sem afiliação com a Rockstar Games; direitos, imagens e privacidade estão no aviso legal.</p><button class="btn hot" data-go="about.lnd">Aviso legal completo</button> <button class="btn" data-go="leonidapedia.lnd/fontes">Fontes</button></div>`;
@@ -101,6 +118,7 @@ R.settings = (body) => {
   body.addEventListener("click", (e) => {
     const w = e.target.closest("[data-wall]"); if (w) { P.wall = w.dataset.wall; window.OS.savePrefs(); window.OS.applyWall(); paintOfficial(); render(); }
     const go = e.target.closest("[data-go]"); if (go) OS().browse(go.dataset.go);
+    if (e.target.closest("[data-install]") && window.LEO_INSTALL) { window.LEO_INSTALL.prompt(); window.LEO_INSTALL.userChoice?.finally?.(() => { window.LEO_INSTALL = null; render(); }); }
     if (e.target.closest("[data-forget]")) { st.set("winpos", {}); OS().toast("Posições das janelas redefinidas"); }
     if (e.target.closest("[data-lockos]")) { OS().lock?.(); }
     const wp = e.target.closest("[data-wipe]"); if (wp) { if (wp.dataset.sure) { try { Object.keys(localStorage).filter((k) => k.startsWith("leo:")).forEach((k) => localStorage.removeItem(k)); } catch { /* */ } OS().toast("Dados apagados. Leonida esqueceu você."); render(); } else { wp.dataset.sure = 1; wp.textContent = "Toque de novo para confirmar"; } }
@@ -108,5 +126,6 @@ R.settings = (body) => {
   body.addEventListener("change", (e) => { const k = e.target.dataset.pref; if (!k) return; if (k === "vol") { P.vol = +e.target.value / 100; window.OS.savePrefs(); window.OS.blip("toast"); return; } P[k] = e.target.checked; window.OS.savePrefs(); if (k === "sound") { const v = body.querySelector("[data-pref=vol]"); if (v) v.disabled = !P.sound; if (P.sound) window.OS.blip("toast"); } else window.OS.blip("tick"); });
   body.addEventListener("input", (e) => { if (e.target.dataset.pref === "vol") e.target.style.setProperty("--v", e.target.value + "%"); });
   render();
+  if (arg === "instalar") setTimeout(() => body.querySelector("#set-instalar")?.scrollIntoView({ block: "start" }), 80);
 };
 }

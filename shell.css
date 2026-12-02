@@ -161,3 +161,13 @@
 .br-newtab:hover{background:rgba(255,255,255,.1)}
 .br-newtab svg{width:15px;height:15px}
 @media (max-width:820px){.br-tab{min-width:70px}}
+/* celular: ajustes de toque e encaixe (central de controle, notificações, barra de status) */
+@media (max-width:820px){
+  .cc-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .cc-t,.cc-t:first-child{grid-column:span 3;min-width:0}
+  .cc-t>span:last-child{min-width:0}
+  .cc-s{grid-column:span 2}
+  .tray-clock::after,.tray-sys::after{content:"";position:absolute;inset:-8px -4px}
+  .center-h .btn{min-height:36px}
+}
+@media (hover:none){.ntf-x::before{content:"";position:absolute;inset:-10px}}

@@ -264,7 +264,9 @@ window.APP_RENDER.browser = (body, win, start) => {
     <button data-b="find" aria-label="Procurar na página (Ctrl+F)" title="Procurar na página (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button data-b="hist" aria-label="Histórico" title="Histórico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button><button data-b="fav" aria-label="Favoritar">${ICON.star}</button></div>
     <form class="br-find" hidden><input aria-label="Procurar na página" placeholder="Procurar na página" autocomplete="off" spellcheck="false"><span class="br-fn"></span><button type="button" data-fd="-1" aria-label="Anterior">↑</button><button type="button" data-fd="1" aria-label="Próximo">↓</button><button type="button" data-fd="x" aria-label="Fechar">✕</button></form>
     <div class="br-bm"><div class="br-bms"></div><button type="button" class="br-more" aria-label="Mais favoritos" aria-haspopup="true" title="Mais favoritos" hidden>»</button><div class="br-bmenu" role="menu" hidden></div></div>
-    <div class="br-load"><i></i></div><div class="br-page" tabindex="-1"></div></div>`;
+    <div class="br-load"><i></i></div><div class="br-page" tabindex="-1"></div>
+    <nav class="br-tb" aria-label="Navegação"><button data-b="back" aria-label="Voltar">${ICON.back}</button><button data-b="fwd" aria-label="Avançar">${ICON.fwd}</button><button data-b="fav" aria-label="Favoritar">${ICON.star}</button><button data-b="bms" aria-label="Favoritos e histórico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></button><button data-b="tabs" aria-label="Abas"><span class="br-tbn">1</span></button></nav>
+    <div class="br-sheet" hidden><div class="br-sh"><div class="br-shh"><b></b><button type="button" data-b="shx">OK</button></div><div class="br-shb"></div></div></div></div>`;
   const page = body.querySelector(".br-page"), input = body.querySelector(".br-addr input"), load = body.querySelector(".br-load"), strip = body.querySelector(".br-tabs");
   const bmBar = body.querySelector(".br-bms"), bmMore = body.querySelector(".br-more"), bmMenu = body.querySelector(".br-bmenu");
   /* todos os sites públicos (lista do LeoLinks) + os favoritos do usuário; o que não cabe vai para o menu » */
@@ -288,7 +290,20 @@ window.APP_RENDER.browser = (body, win, start) => {
   if (window.ResizeObserver) new ResizeObserver(() => bmFit()).observe(bmBar);
   bmMore.onclick = (e) => { e.stopPropagation(); bmMenu.hidden = !bmMenu.hidden; bmMore.setAttribute("aria-expanded", !bmMenu.hidden); };
   document.addEventListener("pointerdown", (e) => { if (!bmMenu.hidden && !e.target.closest(".br-bmenu,.br-more")) bmMenu.hidden = true; });
-  const drawTabs = () => { strip.innerHTML = tabs.map((t, i) => `<div class="br-tab ${t === cur ? "on" : ""}" role="tab" aria-selected="${t === cur}" data-tab="${i}" title="${esc(t.title)}">${t.host ? fav(t.host, "fv br-fv") : ""}<span>${esc(t.title)}</span><button data-tx="${i}" aria-label="Fechar aba">${ICON.close}</button></div>`).join("") + `<button class="br-newtab" data-b="newtab" aria-label="Nova aba">${ICON.tab}</button>`; };
+  const sheet = body.querySelector(".br-sheet");
+  const sheetOpen = (kind) => {
+    const h = sheet.querySelector(".br-shh b"), bd = sheet.querySelector(".br-shb");
+    if (kind === "tabs") {
+      h.textContent = tabs.length + (tabs.length === 1 ? " aba" : " abas");
+      bd.innerHTML = `<div class="br-tgrid">${tabs.map((t, i) => `<div class="br-tcard${t === cur ? " on" : ""}" data-tab="${i}" role="button" tabindex="0"><span class="br-tct">${t.host ? fav(t.host, "fv br-fv") : ""}<b>${esc(t.title)}</b></span><small>${esc(t.hist[t.idx] || "")}</small><button type="button" data-tx="${i}" aria-label="Fechar aba">✕</button></div>`).join("")}</div><button type="button" class="br-shnew" data-b="newtab">+ Nova aba</button>`;
+    } else {
+      h.textContent = "Favoritos";
+      bd.innerHTML = `<div class="br-shl">${[...bmBar.children].map((b) => b.outerHTML.replace(' hidden=""', "")).join("")}</div><div class="br-sha"><button type="button" data-b="hist">Histórico</button><button type="button" data-b="find">Procurar na página</button></div>`;
+    }
+    sheet.dataset.k = kind; sheet.hidden = false;
+  };
+  const sheetClose = () => { sheet.hidden = true; };
+  const drawTabs = () => { const tn = body.querySelector(".br-tbn"); if (tn) tn.textContent = tabs.length; if (!sheet.hidden && sheet.dataset.k === "tabs") sheetOpen("tabs"); strip.innerHTML = tabs.map((t, i) => `<div class="br-tab ${t === cur ? "on" : ""}" role="tab" aria-selected="${t === cur}" data-tab="${i}" title="${esc(t.title)}">${t.host ? fav(t.host, "fv br-fv") : ""}<span>${esc(t.title)}</span><button data-tx="${i}" aria-label="Fechar aba">${ICON.close}</button></div>`).join("") + `<button class="br-newtab" data-b="newtab" aria-label="Nova aba">${ICON.tab}</button>`; };
   drawFavs();
   function resolve(raw) {
     const u = String(raw || HOME).trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/^gator\.lnd/, "leoogle.lnd");
@@ -310,9 +325,9 @@ window.APP_RENDER.browser = (body, win, start) => {
     input.value = url;
     cur.title = (r.title || url).split(" · ")[0]; cur.host = s ? host : "";
     win.title((r.title || url) + " — Wavelength");
-    body.querySelector('[data-b="fav"]').classList.toggle("on", favs().some((f) => f.url === url));
-    body.querySelector('[data-b="back"]').disabled = cur.idx <= 0;
-    body.querySelector('[data-b="fwd"]').disabled = cur.idx >= cur.hist.length - 1;
+    body.querySelectorAll('[data-b="fav"]').forEach((x) => x.classList.toggle("on", favs().some((f) => f.url === url)));
+    body.querySelectorAll('[data-b="back"]').forEach((x) => (x.disabled = cur.idx <= 0));
+    body.querySelectorAll('[data-b="fwd"]').forEach((x) => (x.disabled = cur.idx >= cur.hist.length - 1));
     r.after?.(page, nav);
     drawTabs();
     findClose();
@@ -373,10 +388,15 @@ window.APP_RENDER.browser = (body, win, start) => {
   findBar.addEventListener("click", (e) => { const b = e.target.closest("[data-fd]"); if (!b) return; if (b.dataset.fd === "x") findClose(); else findStep(+b.dataset.fd); });
   body.addEventListener("click", (e) => {
     const tx = e.target.closest("[data-tx]"); if (tx) { closeTab(+tx.dataset.tx); return; }
-    const tb = e.target.closest("[data-tab]"); if (tb) { switchTab(+tb.dataset.tab); return; }
+    const tb = e.target.closest("[data-tab]"); if (tb) { sheetClose(); switchTab(+tb.dataset.tab); return; }
+    if (e.target === sheet) { sheetClose(); return; }
     const b = e.target.closest("[data-b]");
     if (b) {
       const k = b.dataset.b;
+      if (k === "tabs") { sheetOpen("tabs"); return; }
+      if (k === "bms") { sheetOpen("bms"); return; }
+      if (k === "shx") { sheetClose(); return; }
+      if (b.closest(".br-sheet")) sheetClose();
       if (k === "newtab") newTab(HOME);
       if (k === "back" && cur.idx > 0) show(cur.hist[--cur.idx]);
       if (k === "fwd" && cur.idx < cur.hist.length - 1) show(cur.hist[++cur.idx]);
@@ -390,7 +410,7 @@ window.APP_RENDER.browser = (body, win, start) => {
     const mp = e.target.closest(".br-page [data-map]");
     if (mp) { const [x, y] = mp.dataset.map.split(",").map(Number); window.OS.open("map", { x, y, z: 14, label: mp.dataset.label || "" }); return; }
     const bm = e.target.closest("[data-bm]");
-    if (bm) { bmMenu.hidden = true; go(bm.dataset.bm); return; }
+    if (bm) { bmMenu.hidden = true; sheetClose(); go(bm.dataset.bm); return; }
     const a = e.target.closest("a[data-href]");
     if (a) { e.preventDefault(); if (e.ctrlKey || e.metaKey || e.shiftKey) newTab(a.dataset.href, false); else go(a.dataset.href); }
   });

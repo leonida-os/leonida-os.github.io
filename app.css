@@ -235,11 +235,6 @@ table{color:inherit;font:inherit}
 [hidden]{display:none!important}
 
 /* opções da tela de bloqueio */
-.lk-opts{margin-top:auto;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;max-width:min(560px,94vw);font-size:12px;color:rgba(255,255,255,.7);position:relative;z-index:2}
-.lk-opts>span{width:100%;text-align:center;letter-spacing:.08em;text-transform:uppercase;font-size:10.5px;opacity:.75}
-.lk-opts button{padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.18);color:#fff;font:600 12.5px Archivo,sans-serif;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.lk-opts button.on{background:rgba(255,255,255,.92);color:#14091f;border-color:transparent}
-.lk-opts .lk-full{margin-left:6px}
 /* boot crackeado */
 .boot-crk{background:#000;padding:16px}
 .crk-logo:not([hidden]){display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;animation:bootin .7s var(--ease) both}
@@ -252,16 +247,9 @@ table{color:inherit;font:inherit}
 .crk-skip{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;margin:0;text-align:center;font:11px ui-monospace,Consolas,monospace;color:#5d5268;letter-spacing:.06em}
 
 /* usuário na tela de bloqueio (estilo macOS) */
-.lk-user{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px;animation:lkin .7s var(--ease) both}
 .lk-av{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.85);box-shadow:0 6px 28px rgba(0,0,0,.5);display:grid;place-items:center;background:#2a1b3a;font:700 34px Archivo,sans-serif;color:#fff;transition:transform .2s var(--ease)}
 .lock:hover .lk-av{transform:scale(1.04)}
-.lk-user b{font:600 17px Archivo,sans-serif;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6);margin-top:4px}
-.lk-user small{font-size:12px;color:rgba(255,255,255,.7)}
-.lk-user~.lk-opts{margin-top:18px}
-.lk-opts .lk-wb{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 3px}
 .lk-mini{width:22px;height:22px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:#2a1b3a;font-size:11px}
-.lk-cred{font-size:10.5px;color:rgba(255,255,255,.55);margin:0 6px;text-decoration:none}.lk-cred:hover{text-decoration:underline}
-@media (max-height:700px){.lk-av{width:64px;height:64px}.lk-user b{font-size:15px}}
 .lock .notes-stack .ntf p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:600px),(max-height:760px){.lock .notes-stack .ntf:nth-child(n+3){display:none}}
 
@@ -278,3 +266,31 @@ table{color:inherit;font:inherit}
 .mac-cal{position:absolute;bottom:calc(46px + env(safe-area-inset-bottom));left:0;right:0;margin:0;text-align:center;font:10.5px ui-monospace,Consolas,monospace;color:#3d3d40;letter-spacing:.1em;text-transform:uppercase}
 .mac-fruit{filter:brightness(0) invert(1);width:clamp(72px,9vw,104px)}
 .mb-fruit{width:16px;height:16px;display:block;filter:brightness(0) invert(1);opacity:.95}
+
+/* tela de bloqueio: usuários lado a lado, barra "Abrir em" e interruptor */
+.lk-users{margin-top:auto;padding-top:28px;display:flex;justify-content:center;align-items:flex-end;gap:22px;position:relative;z-index:2;animation:lkin .7s var(--ease) both}
+.lk-u{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;background:none;border:0;color:#fff;cursor:pointer;opacity:.6;transition:opacity .2s,transform .2s}
+.lk-u .lk-av{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.5);box-shadow:0 6px 18px rgba(0,0,0,.4);transition:width .25s var(--ease),height .25s var(--ease)}
+.lk-u b{font:600 13px Archivo,sans-serif;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.lk-u.on{opacity:1}.lk-u.on .lk-av{width:84px;height:84px;border-color:#fff}.lk-u.on b{font-size:16px}
+.lk-u:hover{opacity:.9}.lk-u:active{transform:scale(.96)}
+.lk-u:focus-visible{outline:none}.lk-u:focus-visible .lk-av{outline:2px solid #fff;outline-offset:3px}
+.lk-hint{margin:8px 0 0;font-size:12px;color:rgba(255,255,255,.72);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.lk-set{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;z-index:2;max-width:100%}
+.lk-lbl{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.lk-seg{display:inline-flex;max-width:100%;padding:3px;border-radius:12px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lk-seg button{flex:1 1 auto;padding:7px 14px;border:0;border-radius:9px;background:none;color:rgba(255,255,255,.82);font:600 12.5px Archivo,sans-serif;white-space:nowrap;cursor:pointer}
+.lk-seg button.on{background:rgba(255,255,255,.94);color:#14091f;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.lk-row{display:flex;align-items:center;gap:14px}
+.lk-sw{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:rgba(255,255,255,.85);font:600 12.5px Archivo,sans-serif;cursor:pointer}
+.lk-sw i{position:relative;width:30px;height:18px;border-radius:9px;background:rgba(255,255,255,.25);transition:background .2s}
+.lk-sw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.lk-sw.on i{background:#34c759}.lk-sw.on i::after{transform:translateX(12px)}
+.lk-cred{font-size:10.5px;color:rgba(255,255,255,.5);text-decoration:none}.lk-cred:hover{text-decoration:underline}
+@media (max-width:380px){.lk-seg button{padding:7px 10px}.lk-users{gap:16px}}
+@media (max-height:700px){.lk-u.on .lk-av{width:68px;height:68px}.lk-u .lk-av{width:48px;height:48px}.lk-users{padding-top:20px}.lk-set{margin-top:12px}.lock .notes-stack .ntf:nth-child(n+2){display:none}}
+@media (max-height:560px){.lock .notes-stack{display:none}.lk-hint{display:none}}
+/* instalado como app: o aparelho já mostra relógio, bateria e wifi; o navegador web mantém os do LEO OS */
+.installed .bar .tray-clock,.installed .bar .tray-sys{display:none}.installed .bar .tray{justify-content:flex-end;gap:6px}
+/* iPhone instalado: a altura "100%" não conta a faixa do indicador de início; usa a altura real da tela */
+html.installed,html.installed body{height:100lvh;min-height:calc(100% + env(safe-area-inset-top))}.installed .os{bottom:auto;height:100lvh;min-height:calc(100% + env(safe-area-inset-top))}
