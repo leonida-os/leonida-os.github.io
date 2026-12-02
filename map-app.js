@@ -10,7 +10,7 @@ const HAS = {}; for (const z of LEVELS) HAS[z] = new Set(T[z]);
 const P = (gx, gy) => [(gx + 16384) / 32, (16384 - gy) / 32];
 const G = (px, py) => [Math.round(px * 32 - 16384), Math.round(16384 - py * 32)];
 const LAND = [175, 175, 655, 800];
-const REG = { "vice-city": [-900, 400], "leonida-keys": [-2900, -6150], grassrivers: [-4455, -3748], "port-gellhorn": [-6243, 3800], ambrosia: [-2884, 3400], "mount-kalaga": [-2789, 7600] };
+const REG = window.LEO_REGC = { "vice-city": [-900, 400], "leonida-keys": [-2900, -6150], grassrivers: [-4455, -3748], "port-gellhorn": [-6243, 3800], ambrosia: [-2884, 3400], "mount-kalaga": [-2789, 7600] };
 const HOODS = [["Ocean Beach", 1728, 739], ["Washington Beach", 1761, 1986], ["Little Cuba", -1191, 113], ["Downtown", -673, -110], ["Salton", -1478, -546], ["La Perle", -938, 1447], ["Balsero", -2246, 587], ["Southside", -1789, -2069], ["Tequesta", -892, -1072], ["Crosstown", -647, 1156], ["Rockridge", -1263, 867], ["Peacock Bay", -1199, -1910], ["Stockyard", -344, 1791], ["Decor District", -240, 2164], ["Leaf Links", 537, 2479], ["Hamlet", -2672, -3045], ["Key Lento", -2576, -6004], ["Goliath", -3738, -1452], ["Bobcat Key", -6807, -1010], ["Draper Island", -7013, 4698], ["Grayson", -5493, 6774], ["Millport", -578, 6415], ["Switchback Point", -2800, 6147], ["Zephyr Islands", -7572, 5766], ["Wild Hog Point", -7238, 3412], ["Belville", -1394, 2841], ["Starlet Motel", -5317, 3472], ["Sundown", -817, 4360], ["Buckskin", -3848, 715], ["Leonard County", -1761, 5858], ["Lummox County", -4143, 6235], ["Kelly County", -5372, 4200], ["Mariana County", -4495, -1823]];
 const ST = { novo: "#ffc861", andamento: "#ff9a3c", resolvido: "#19c9b6" };
 const STN = { novo: "Não iniciado", andamento: "Em andamento", resolvido: "Resolvido" };
@@ -37,7 +37,7 @@ R.map = (body, win, arg) => {
   const PO = window.LEO_POIS || { cats: {}, list: [], nums: [], src: [] }; let poiCat = null;
   const CO = window.LEO_COLLECT || { kinds: [], src: [] }; let colKind = null;
   const colMeta = (k) => CO.kinds.find((x) => x[0] === k);
-  const colLoad = (k) => new Promise((ok) => { if (window.LEO_COL?.[k]) return ok(window.LEO_COL[k]); const sc = document.createElement("script"); sc.src = "collect/" + k + ".js"; sc.onload = () => ok(window.LEO_COL?.[k] || []); sc.onerror = () => ok([]); document.head.appendChild(sc); });
+  const colLoad = window.LEO_COLLOAD;
   const poiSrc = (ix) => (ix || []).map((i) => PO.src[i]).filter(Boolean).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a>`).join(" · ");
   const caseSt = (id) => window.LEO_TRAIL?.status?.(id) || "novo";
   body.innerHTML = `<div class="lmap lmx">
@@ -89,6 +89,7 @@ R.map = (body, win, arg) => {
   }
   function drawLevel(z, frag) {
     const span = 1024 / 2 ** z, size = span * s;
+    if (z < MAXZ && size > 8192) return; /* imagem esticada demais o navegador não desenha: deixa só os níveis próximos */
     const [x0, y0] = toMap(0, 0), [x1, y1] = toMap(W, H);
     for (let ty = Math.max(0, Math.floor(y0 / span)); ty <= Math.floor(y1 / span); ty++) for (let tx = Math.max(0, Math.floor(x0 / span)); tx <= Math.floor(x1 / span); tx++) {
       const k = ty + "_" + tx; if (!HAS[z].has(k)) continue;
@@ -243,7 +244,7 @@ R.map = (body, win, arg) => {
     let I = null; try { I = window.LEO_PLACE_INFO?.info?.(p, i) || null; } catch { I = null; }
     if (!I) return "";
     const b = I.brand, nx = b ? b.items[b.at % b.n] : -1;
-    return `<div class="lmx-pi">${I.rich ? `<p class="lmx-prich">${esc(I.rich.text)}</p>` : ""}<p class="lmx-pgen">${esc(I.gen)}</p>${I.rwTxt ? `<p class="lmx-prw">${esc(I.rwTxt)}</p>` : ""}`
+    return `<div class="lmx-pi">${I.rich ? `<p class="lmx-prich">${esc(I.rich.text).replace(/\b([a-z0-9-]+\.lnd(?:\/[a-z0-9\/-]*[a-z0-9])?)/g, (u) => `<button type="button" class="lmx-lnk" data-go="${u}">${u}</button>`)}</p>` : ""}<p class="lmx-pgen">${esc(I.gen)}</p>${I.rwTxt ? `<p class="lmx-prw">${esc(I.rwTxt)}</p>` : ""}`
       + (b ? `<p class="lmx-pbr"><span>${b.at} de ${b.n} pontos “${esc(b.label)}” no mapa da comunidade</span><button class="lmx-pnx" data-plgo="${nx}" aria-label="Ir para o próximo local ${esc(b.label)}">Próximo →</button></p>` : "")
       + (I.cases.length ? `<div class="lmx-pcs"><b>Casos por perto</b>${I.cases.map((c) => `<button class="lmx-pcase" data-open="${esc(c.id)}"><i style="--c:${ST[caseSt(c.id)]}"></i><em>${esc(c.id)}</em> ${esc(c.title)}<small>${c.exact ? "" : "~"}${fmt(c.d)} un.</small></button>`).join("")}</div>` : "")
       + (I.rich?.src?.length ? `<p class="lmx-psrc">Fontes: ${I.rich.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))}</a>`).join(" · ")}</p>` : "")
@@ -516,7 +517,7 @@ R.map = (body, win, arg) => {
     if (!x) return;
     if (typeof x === "string" && x.startsWith("LCF")) showCase(x);
     else if (typeof x === "string") showRegion(x);
-    else if (typeof x === "object") { if (x.q) { qIn.value = x.q; search(x.q); qIn.focus(); } else if (Number.isFinite(x.x) && Number.isFinite(x.y)) { hit = { x: x.x, y: x.y, label: x.label || "" }; flyG(x.x, x.y, x.z || 8); } }
+    else if (typeof x === "object") { if (x.col) showCol(x.col); else if (x.poi) showPoi(x.poi); else if (x.q) { qIn.value = x.q; search(x.q); qIn.focus(); } else if (Number.isFinite(x.x) && Number.isFinite(x.y)) { hit = { x: x.x, y: x.y, label: x.label || "" }; flyG(x.x, x.y, x.z || 8); } }
   };
   setTimeout(() => go(arg), 60);
   return {

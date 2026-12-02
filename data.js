@@ -54,7 +54,7 @@ window.LEO = {
     { id: "leonida-keys", name: "Leonida Keys", tag: "Gateway to Paradise", tagPt: "Portal do paraíso", county: "Mariana", inspo: "Florida Keys", conf: "OFFICIAL", src: [OIL, WK("leonida-keys")],
       desc: "Uma cadeia de ilhas tropicais onde a vida é fácil, à beira de águas perigosas. É onde Jason trabalha para traficantes e onde Brian mantém seu estaleiro. Segundo guias, o capítulo 1 começa na casa de Jason em Key Lento.",
       places: [["Key Lento", "Inspirada em Key Largo. Casa de Jason no capítulo 1.", "REPORTED"], ["Estaleiro de Brian", "Brian's Boat Works & Marine.", "REPORTED"], ["The Rusty Anchor", "Bar de beira d’água.", "REPORTED"], ["Watson Bay", "Comunidade das Keys.", "REPORTED"], ["Capri e Southwind", "Outras localidades do condado de Mariana.", "REPORTED"], ["Maroon, Corsair e Abismo Key", "Ilhas nomeadas pelos guias.", "REPORTED"]] },
-    { id: "grassrivers", name: "Grassrivers", tag: "Welcome to the Wetlands", tagPt: "Bem-vindo às terras alagadas", county: "—", inspo: "Everglades", conf: "OFFICIAL", src: [OIL, WK("grassrivers")],
+    { id: "grassrivers", name: "Grassrivers", tag: "Welcome to the Wetlands", tagPt: "Bem-vindo às terras alagadas", county: "Mariana", inspo: "Everglades", conf: "OFFICIAL", src: [OIL, WK("grassrivers"), GW("Grassrivers")],
       desc: "O território selvagem de pântano de Leonida, descrito pela Rockstar como a joia indomável da coroa do estado. Os jacarés são a atração mais famosa, mas o texto oficial avisa que há predadores bem mais perigosos.",
       places: [["Mangues", "Canais estreitos e água parada.", "OFFICIAL"], ["Passeios de aerobarco", "Imagem recorrente da região.", "REPORTED"], ["Fauna", "O jogo cataloga 255 animais no total.", "REPORTED"]] },
     { id: "port-gellhorn", name: "Port Gellhorn", tag: "Live Hard", tagPt: "Viva no limite", county: "Kelly", inspo: "Costa do Golfo / “Forgotten Coast”", conf: "OFFICIAL", src: [OIL, WK("port-gellhorn"), GI6],
@@ -63,24 +63,29 @@ window.LEO = {
     { id: "ambrosia", name: "Ambrosia", tag: "Keeping Leonida Sweet", tagPt: "Mantendo Leonida doce", county: "Kelly", inspo: "Clewiston, FL (refinaria de açúcar)", conf: "OFFICIAL", src: [OIL, WK("ambrosia"), GW("Allied_Crystal_Sugar_Refinery")],
       desc: "O coração industrial do estado, de valores à moda antiga. A refinaria de açúcar Allied Crystal fornece os empregos; a gangue de motoqueiros local fornece quase todo o resto.",
       places: [["Allied Crystal", "Refinaria de açúcar e maior empregadora.", "OFFICIAL"], ["Buckskin", "Localidade do condado de Kelly.", "REPORTED"]] },
-    { id: "mount-kalaga", name: "Mount Kalaga", tag: "Wild, Wild Country", tagPt: "Terra selvagem", county: "—", inspo: "Montanhas da Geórgia e da Carolina do Norte", conf: "OFFICIAL", src: [OIL, WK("mount-kalaga"), GI6],
+    { id: "mount-kalaga", name: "Mount Kalaga", tag: "Wild, Wild Country", tagPt: "Terra selvagem", county: "Lummox", inspo: "Montanhas da Geórgia e da Carolina do Norte", conf: "OFFICIAL", src: [OIL, WK("mount-kalaga"), GI6, GW("Mount_Kalaga_National_Park")],
       desc: "Parque nacional na divisa norte do estado. Caça, pesca e trilhas off-road de primeira, segundo o texto oficial.",
       places: [["Mount Kalaga Park", "Parque nacional.", "OFFICIAL"], ["Rio Kalaga", "Área de caça citada em guias.", "GUIDE"]] },
   ],
+  /* Fonte única dos condados. towns: localidades principais (gta.wiki/Leonida); places: outros nomes de área do mapa da
+     comunidade (GTADB) que caem no condado; offMap: localidades sem área própria nesse mapa; inspo: só quando há fonte. Leonidapedia e mapa derivam daqui. */
   counties: [
-    ["Vice-Dale", "Vice City, Vice Beach, Hamlet"], ["Kelly", "Ambrosia, Port Gellhorn, Buckskin"], ["Leonard", "Belville, Waning Sands"], ["Lummox", "Bonanza, Grayson, Millport"], ["Mariana", "Capri, Key Lento, Watson Bay, Southwind"],
+    { name: "Vice-Dale", towns: ["Vice City", "Vice Beach", "Hamlet"], inspo: "Miami-Dade", places: ["Port Vice City", "Vice City International Airport", "Catalan Key", "Gloriana Key", "Tequesta", "Peregrine Bay", "Rialto Islands", "Starfish Island"], src: [GW("Leonida"), WIKI] },
+    { name: "Kelly", towns: ["Ambrosia", "Port Gellhorn", "Buckskin"], inspo: "", places: ["Emerald Springs", "Gellhorn International Raceway", "Wild Hog Point"], src: [GW("Leonida"), WIKI] },
+    { name: "Leonard", towns: ["Belville", "Waning Sands"], inspo: "", places: ["Little Hardin Island"], src: [GW("Leonida"), WIKI] },
+    { name: "Lummox", towns: ["Bonanza", "Grayson", "Millport", "Moreau"], inspo: "", places: [], offMap: ["Bonanza"], src: [GW("Leonida"), WIKI] },
+    { name: "Mariana", towns: ["Capri", "Key Lento", "Watson Bay", "Southwind"], inspo: "", places: ["Maroon Key", "Goose Key"], src: [GW("Leonida"), WIKI] },
   ],
   people: [
-    { id: "lucia", name: "Lucia Caminos", role: "Protagonista", quote: "Lucia's father taught her to fight as soon as she could walk.", bio: "Saiu da Penitenciária de Leonida decidida a ter uma vida melhor. A mãe sonhava com uma boa vida em Liberty City. Primeira protagonista mulher da série principal desde o GTA de 1997, segundo a imprensa.", voice: "Manni L. Perez", hue: 330, conf: "OFFICIAL", src: [OIL, WIKI], status: "Em liberdade" },
-    { id: "jason", name: "Jason Duval", role: "Protagonista", quote: "Jason wants an easy life, but things just keep getting harder.", bio: "Veterano do Exército que trabalha para traficantes nas Keys. Parceiro de Lucia.", voice: "Dylan Rourke", hue: 200, conf: "OFFICIAL", src: [OIL, WIKI], status: "Domicílio em Key Lento" },
-    { id: "cal", name: "Cal Hampton", role: "Amigo de Jason", quote: "What if everything on the internet was true?", bio: "Associado de Brian. Passa o tempo em casa ouvindo as comunicações da Guarda Costeira.", voice: "Bobby Moynihan", hue: 160, conf: "OFFICIAL", src: [OIL, WIKI], status: "Raramente sai de casa" },
-    { id: "boobie", name: "Boobie Ike", role: "Empresário de Vice City", quote: "It's all about heart.", bio: "Lenda local com um império de imóveis, um clube de strip (Jack of Hearts) e um estúdio de gravação.", voice: "Mike Forbs", hue: 45, conf: "OFFICIAL", src: [OIL, GW("Boobie_Ike")], status: "Proprietário" },
-    { id: "drequan", name: "Dre'Quan Priest", role: "Produtor musical", quote: "", bio: "Ex-traficante tentando entrar no mundo da música. Comanda a Only Raw Records ao lado de Boobie.", voice: "Naiqui Macabroad", hue: 280, conf: "OFFICIAL", src: [OIL, WIKI], status: "Only Raw Records" },
-    { id: "dimez", name: "Real Dimez", role: "Dupla de rap (Bae-Luxe e Roxy)", quote: "Viral videos. Viral hooks.", bio: "Amigas de longa data contratadas pela Only Raw Records. A ascensão delas acontece pelos vídeos virais.", voice: "", hue: 300, conf: "OFFICIAL", src: [OIL], status: "Em turnê pelas redes" },
-    { id: "raul", name: "Raul Bautista", role: "Assaltante de bancos", quote: "Experience counts.", bio: "Ladrão de bancos experiente que recruta talentos para golpes arriscados.", voice: "Manny Pérez", hue: 15, conf: "OFFICIAL", src: [OIL, WIKI], status: "Paradeiro desconhecido" },
-    { id: "brian", name: "Brian Heder", role: "Traficante veterano das Keys", quote: "Nothing better than a Mudslide at sunset.", bio: "Mantém um estaleiro nas Keys com a terceira esposa, Lori.", voice: "Stephen Root", hue: 95, conf: "OFFICIAL", src: [OIL, WIKI], status: "Estaleiro nas Keys" },
+    { id: "lucia", name: "Lucia Caminos", role: "Protagonista", quote: "Lucia's father taught her to fight as soon as she could walk.", bio: "Saiu da prisão decidida a fazer as coisas direito desta vez.", voice: "Manni L. Perez", hue: 330, conf: "OFFICIAL", src: [OIL, WIKI], status: "Em liberdade" },
+    { id: "jason", name: "Jason Duval", role: "Protagonista", quote: "Jason wants an easy life, but things just keep getting harder.", bio: "Veterano do Exército que trabalha para traficantes nas Keys.", voice: "Dylan Rourke", hue: 200, conf: "OFFICIAL", src: [OIL, WIKI], status: "Domicílio em Key Lento" },
+    { id: "cal", name: "Cal Hampton", role: "Amigo de Jason", quote: "What if everything on the internet was true?", bio: "Amigo de Jason que vive com o ouvido no rádio da Guarda Costeira.", voice: "Bobby Moynihan", hue: 160, conf: "OFFICIAL", src: [OIL, WIKI], status: "Raramente sai de casa" },
+    { id: "boobie", name: "Boobie Ike", role: "Empresário de Vice City", quote: "It's all about heart.", bio: "Lenda local que transformou o dinheiro das ruas num império.", voice: "Mike Forbs", hue: 45, conf: "OFFICIAL", src: [OIL, GW("Boobie_Ike")], status: "Proprietário" },
+    { id: "drequan", name: "Dre'Quan Priest", role: "Produtor musical", quote: "", bio: "Ex-traficante que comanda a Only Raw Records com Boobie.", voice: "Naiqui Macabroad", hue: 280, conf: "OFFICIAL", src: [OIL, WIKI], status: "Only Raw Records" },
+    { id: "dimez", name: "Real Dimez", role: "Dupla de rap (Bae-Luxe e Roxy)", quote: "Viral videos. Viral hooks.", bio: "Dupla de rap que sobe na base do vídeo viral.", voice: "", hue: 300, conf: "OFFICIAL", src: [OIL], status: "Em turnê pelas redes" },
+    { id: "raul", name: "Raul Bautista", role: "Assaltante de bancos", quote: "Experience counts.", bio: "Ladrão de bancos que recruta talentos para golpes arriscados.", voice: "Manny Pérez", hue: 15, conf: "OFFICIAL", src: [OIL, WIKI], status: "Paradeiro desconhecido" },
+    { id: "brian", name: "Brian Heder", role: "Traficante veterano das Keys", quote: "Nothing better than a Mudslide at sunset.", bio: "Mantém um estaleiro nas Keys com a esposa, Lori.", voice: "Stephen Root", hue: 95, conf: "OFFICIAL", src: [OIL, WIKI], status: "Estaleiro nas Keys" },
   ],
-  minorPeople: [["Lori", "Esposa de Brian", "OFFICIAL"], ["DWNPLY", "Rapper local", "OFFICIAL"], ["Kenton", "Dos tesouros submersos", "REPORTED"], ["Bret", "Caçadas e cartões de alvo", "REPORTED"], ["Moses e Randy", "Encomendas de veículos", "REPORTED"], ["Elenco adicional", "Wikipedia lista outros nomes do elenco; ainda não conferidos em outra fonte", "RUMOR"]],
   stations: [
     ["Cocoteo FM", "Latina", "El Martillo, La Gata", "OFFICIAL"], ["Back Country Radio", "Country", "Delta Dawne e Mud Dog Mike num aerobarco", "OFFICIAL"], ["AfroBank FM", "Africana", "Burna, Palmsy", "OFFICIAL"], ["The Chamber 106.6", "—", "", "OFFICIAL"], ["Flash FM", "Pop", "Robyn, Alex Consani", "OFFICIAL"], ["Dirty South Classics", "Rap sulista", "Trick Daddy, Trina", "OFFICIAL"],
     ["Emotion 98.3", "Soft rock", "Doug Van Dyke", "REPORTED"], ["Honey FM", "R&B", "Chilli, T-Boz", "REPORTED"], ["Gloriana Blues Radio", "Blues", "Buddy Guy, Keith Richards", "REPORTED"], ["Stockyard FM", "—", "PinkPantheress, The Dare", "REPORTED"], ["Radio On-U", "Dub", "Adrian Sherwood", "REPORTED"], ["Symphony FM", "Clássica", "Yuja", "REPORTED"], ["CircoLoco Records Radio", "Dance", "", "REPORTED"], ["V-Rock", "Rock", "", "REPORTED"], ["Vice City FM", "—", "", "REPORTED"], ["Vice City Rap Radio", "Rap", "", "REPORTED"], ["Kaleidoscope FM", "—", "", "REPORTED"], ["La Ola", "—", "", "REPORTED"], ["Leonida Jazz Radio", "Jazz", "", "REPORTED"], ["WorldWide FM", "—", "", "REPORTED"], ["The Wipe", "Talk", "", "REPORTED"], ["WKTT Talk Radio", "Talk", "", "REPORTED"],
@@ -97,7 +102,6 @@ window.LEO = {
     ["Veículos", "Vapid, Bravado, Benefactor, Grotti, Declassé, Truffade; 557 veículos, 277 modelos-base", "REPORTED", PYX],
     ["Times", "Vice City Narcos, Vice City Mambas, Flamingos, Manatees", "REPORTED", [GW("Vice_City_(HD_Universe)"), PYX]],
   ],
-  collect: [["Veículos", 557], ["Animais", 255], ["Armas", 196], ["Flamingos de cocaína", 125], ["Arte de rua Ahol", 112], ["Registros WAiNK", 108], ["Acrobacias", 397], ["Cartas colecionáveis", 480], ["Descobertas subaquáticas", 33], ["Meditações", 18], ["Espécies de peixe", 35], ["Corridas", 40]],
   gameplay: [
     ["Dois protagonistas", "Alterne entre Jason e Lucia. Há um sistema de relacionamento entre os dois.", "REPORTED", WIKI],
     ["Perfil criminal e calor", "Reputação acompanha o que você faz; a polícia procura pela descrição e pelo veículo.", "REPORTED", WIKI],
@@ -108,9 +112,11 @@ window.LEO = {
     ["Gangues", "9 gangues e 39 operações.", "REPORTED", PYX100],
     ["Pós-história", "61 códigos liberados depois da campanha.", "REPORTED", PYX100],
   ],
-  inspirations: [["Leonida", "Flórida"], ["Vice City", "Miami"], ["Vice-Dale", "Miami-Dade"], ["Ocean Beach", "Miami Beach / Ocean Drive"], ["Little Cuba", "Little Havana"], ["PortViceCity", "PortMiami"], ["Leonida Keys", "Florida Keys"], ["Key Lento", "Key Largo"], ["Grassrivers", "Everglades"], ["Port Gellhorn", "“Forgotten Coast” do Golfo"], ["Ambrosia / Allied Crystal", "Clewiston e a U.S. Sugar"], ["Mount Kalaga", "Montanhas do sul dos Apalaches"]],
+  inspirations: [["Leonida", "Flórida"], ["Vice City", "Miami"], ["Ocean Beach", "Miami Beach / Ocean Drive"], ["Little Cuba", "Little Havana"], ["PortViceCity", "PortMiami"], ["Leonida Keys", "Florida Keys"], ["Key Lento", "Key Largo"], ["Grassrivers", "Everglades"], ["Port Gellhorn", "“Forgotten Coast” do Golfo"], ["Ambrosia / Allied Crystal", "Clewiston e a U.S. Sugar"], ["Mount Kalaga", "Montanhas do sul dos Apalaches"]],
 };
 
+/* inspirações dos condados vêm de LEO.counties */
+LEO.inspirations.splice(2, 0, ...LEO.counties.filter((c) => c.inspo).map((c) => [c.name, c.inspo]));
 LEO.news = []; LEO.clout = []; LEO.lockNotes = [];
 
 }

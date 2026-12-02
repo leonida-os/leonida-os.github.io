@@ -26,8 +26,6 @@ const MD = () => window.LEO_MEDIA;
 const scene = (id, W = 400, H = 260, opt = {}) => (!opt.svg && MD()?.regions?.[id] ? MD().img("regions", id, { w: W, h: H, alt: opt.alt }) : svgScene(id, W, H));
 const avatar = (p, W = 150, H = 200, opt = {}) => (!opt.svg && p && MD()?.people?.[p.id] ? MD().img("people", p.id, { w: W, h: H, alt: opt.alt }) : svgAvatar(p, W, H));
 window.LEO_ART = { scene, avatar, svgScene, svgAvatar };
-const R = (id) => L.regions.find((r) => r.id === id);
-const P = (id) => L.people.find((p) => p.id === id);
 const fmtDate = (d) => new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" });
 const flat = (s) => String(s).replace(/<[^>]+>/g, " ");
 
@@ -119,36 +117,12 @@ const pages = {
     <h2>Regiões</h2><div class="pd-grid">${L.regions.map((r) => A("leonidapedia.lnd/regioes/" + r.id, `<span class="art">${scene(r.id, 300, 120)}</span><div><b>${r.name}</b><span>${esc(r.tag)} · inspirada em ${esc(r.inspo)}</span></div>`, "pd-card")).join("")}</div>
     <h2>Personagens</h2><div class="pd-grid">${L.people.map((p) => A("leonidapedia.lnd/personagens/" + p.id, `<span class="art">${avatar(p, 300, 120)}</span><div><b>${esc(p.name)}</b><span>${esc(p.role)}</span></div>`, "pd-card")).join("")}</div>
     <h2>Últimos acontecimentos</h2>${timelineHtml(L.timeline.slice(-4).reverse())}<p>${A("leonidapedia.lnd/linha-do-tempo", "Linha do tempo completa →")}</p>`),
-  jogo: () => pd("Grand Theft Auto VI", `<h1>Grand Theft Auto VI</h1><p class="from">Ficha técnica conferida em 1 de dezembro de 2026.</p><div class="scroll"><table class="pd-table"><thead><tr><th>Item</th><th>Informação</th><th>Selo</th><th>Fonte</th></tr></thead><tbody>${L.release.map(([k, v, c, s]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td><td>${badge(c)}</td><td class="pd-src">${srcs(s)}</td></tr>`).join("")}</tbody></table></div>
-    <h2>Premissa</h2><p>Jason Duval e Lucia Caminos sabem que o jogo está armado contra eles. Quando um golpe fácil dá errado, os dois vão parar no lado mais sombrio do lugar mais ensolarado dos Estados Unidos, no meio de uma conspiração criminosa que atravessa Leonida. ${badge("OFFICIAL")}</p>${srcLine(L.sources.R)}
-    <h2>Edições</h2><p>A edição Standard custa US$ 79,99 e a Ultimate, US$ 99,99. O pacote Vintage Vice City (bônus de compra antecipada até 20/11/2026) traz um Vapid Stanier 1955, uma garagem em Shore Court perto de Ocean Beach e roupas clássicas de Vice City. ${badge("REPORTED")}</p>${srcLine(["https://dotesports.com/gta/guides/gta-6-editions-pre-order-bonuses"])}
-    <h2>Por que não há sites no celular do jogo?</h2><p>${esc(L.noBrowser.text)} ${badge(L.noBrowser.conf)}</p>${srcLine(L.noBrowser.src)}`),
   "linha-do-tempo": () => pd("Linha do tempo", `<h1>Linha do tempo</h1><p class="from">Do primeiro trailer ao lançamento.</p>${timelineHtml(L.timeline)}`),
-  regioes: (id) => {
-    if (id) { const r = R(id); if (!r) return null;
-      const hero = fig("regions", r.id);
-      return pd(r.name, `<h1>${r.name}</h1><p class="from">Região de Leonida</p>${hero}<aside class="infobox"><div class="ib-h" style="background:#3a1450">${r.name}</div>${hero ? "" : `<div class="ib-art">${scene(r.id, 290, 150)}</div>`}<table><tr><th>Lema oficial</th><td><i>${esc(r.tag)}</i></td></tr><tr><th>Tradução</th><td>${esc(r.tagPt)}</td></tr><tr><th>Condado</th><td>${esc(r.county)}</td></tr><tr><th>Inspiração</th><td>${esc(r.inspo)}</td></tr><tr><th>Selo</th><td>${badge(r.conf)}</td></tr></table></aside>
-      <p>${esc(r.desc)}</p>${srcLine(r.src)}
-      <h2>Lugares conhecidos</h2><div class="scroll"><table class="pd-table"><thead><tr><th>Lugar</th><th>Nota</th><th>Selo</th></tr></thead><tbody>${r.places.map(([n, d, c]) => `<tr><td><b>${esc(n)}</b></td><td>${esc(d)}</td><td>${badge(c)}</td></tr>`).join("")}</tbody></table></div>
-      ${r.districts ? `<h2>Bairros citados por wikis de fãs</h2><p>${esc(r.districts)}. ${badge("REPORTED")}</p>${srcLine("https://gta.wiki/w/Vice_City_(HD_Universe)")}` : ""}
-      <h2>Ver também</h2><ul><li>${A("leoogle.lnd/local/" + r.id, "Boatos e mistérios nesta região")}</li><li>${A("leonidapedia.lnd/regioes", "Todas as regiões")}</li><li>${A("leonidapedia.lnd/galeria", "Galeria de imagens oficiais")}</li></ul>`); }
-    return pd("Regiões", `<h1>Regiões de Leonida</h1><p>A Rockstar apresentou seis regiões na seção “Only in Leonida”. ${badge("OFFICIAL")}</p>${srcLine(L.sources.OIL)}<div class="pd-grid">${L.regions.map((r) => A("leonidapedia.lnd/regioes/" + r.id, `<span class="art">${scene(r.id, 300, 120)}</span><div><b>${r.name}</b><span><i>${esc(r.tag)}</i>. ${esc(r.desc.slice(0, 110))}…</span></div>`, "pd-card")).join("")}</div>`);
-  },
-  personagens: (id) => {
-    if (id) { const p = P(id); if (!p) return null;
-      const hero = fig("people", p.id);
-      return pd(p.name, `<h1>${esc(p.name)}</h1><p class="from">${esc(p.role)}</p>${hero}<aside class="infobox"><div class="ib-h" style="background:hsl(${p.hue} 55% 35%)">${esc(p.name)}</div>${hero ? "" : `<div class="ib-art" style="height:200px">${avatar(p, 290, 200)}</div>`}<table><tr><th>Papel</th><td>${esc(p.role)}</td></tr>${p.voice ? `<tr><th>Voz</th><td>${esc(p.voice)} ${badge("REPORTED")}</td></tr>` : ""}<tr><th>Selo</th><td>${badge(p.conf)}</td></tr></table></aside>
-      ${p.quote ? `<blockquote class="pd-quote">“${esc(p.quote)}”</blockquote>` : ""}<p>${esc(p.bio)}</p>${srcLine(p.src)}${hero ? "" : "<p>A imagem é uma silhueta ilustrativa.</p>"}<h2>Ver também</h2><ul><li>${A("leonidapedia.lnd/personagens", "Todos os personagens")}</li><li>${A("leonidapedia.lnd/galeria", "Galeria de imagens oficiais")}</li></ul>`); }
-    return pd("Personagens", `<h1>Personagens</h1><p>Apresentados pela Rockstar em “Only in Leonida”. Citações no original em inglês. ${badge("OFFICIAL")}</p><div class="pd-grid">${L.people.map((p) => A("leonidapedia.lnd/personagens/" + p.id, `<span class="art">${avatar(p, 300, 120)}</span><div><b>${esc(p.name)}</b><span>${esc(p.role)}${p.quote ? ` · “${esc(p.quote)}”` : ""}</span></div>`, "pd-card")).join("")}</div>
-      <h2>Outros nomes</h2><div class="scroll"><table class="pd-table"><tbody>${L.minorPeople.map(([n, d, c]) => `<tr><td><b>${esc(n)}</b></td><td>${esc(d)}</td><td>${badge(c)}</td></tr>`).join("")}</tbody></table></div>`);
-  },
-  condados: () => pd("Condados", `<h1>Condados de Leonida</h1><p>Leonida tem cinco condados, segundo wikis que documentam o jogo lançado. ${badge("REPORTED")}</p><div class="scroll"><table class="pd-table"><thead><tr><th>Condado</th><th>Localidades</th></tr></thead><tbody>${L.counties.map(([c, t]) => `<tr><td><b>${c}</b></td><td>${esc(t)}</td></tr>`).join("")}</tbody></table></div>${srcLine(["https://gta.wiki/w/Leonida", L.sources.WIKI])}<p>Também citados: Penitenciária de Leonida, Lake Leonida, Catalan Bay, Gambit Bay e as ilhas Dalton, Hyde, Frampton, Zephyr e Featherstone. ${badge("REPORTED")}</p>`),
   inspiracoes: () => pd("Inspirações reais", `<h1>Inspirações no mundo real</h1><p>Leonida é a versão da Rockstar para a Flórida, com toques da Geórgia e da Carolina do Norte no norte. ${badge("REPORTED")}</p><div class="scroll"><table class="pd-table"><thead><tr><th>Em Leonida</th><th>No mundo real</th></tr></thead><tbody>${L.inspirations.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div>${srcLine(["https://www.gtabase.com/articles/gta-6/how-gta-6-s-leonida-compares-to-real-life-florida-locations", L.sources.WIKI])}<p>Segundo a imprensa, Orlando, os parques temáticos e a costa espacial ficaram de fora. ${badge("REPORTED")}</p>`),
-  radio: () => pd("Rádio", `<h1>Rádio em Leonida</h1><p>Seis estações foram anunciadas pela Rockstar antes do lançamento. Wikis de fãs contam entre 21 e 24 estações no jogo, incluindo duas de entrevistas. A trilha é de Justice, com música adicional de Overmono. Podcasts podem ser ouvidos fora do carro pela primeira vez na série.</p><div class="scroll"><table class="pd-table"><thead><tr><th>Estação</th><th>Gênero</th><th>Apresentação</th><th>Selo</th></tr></thead><tbody>${L.stations.map(([n, g, h, c]) => `<tr><td><b>${esc(n)}</b></td><td>${esc(g)}</td><td>${esc(h)}</td><td>${badge(c)}</td></tr>`).join("")}</tbody></table></div>${srcLine(["https://gta.wiki/w/Radio_Stations_in_GTA_VI", L.sources.WIKI])}<p>Estações secretas citadas: The Vault, The Sniper of La Perle e Thrillbilly Mud Club. ${badge("REPORTED")}</p>`),
   marcas: () => pd("Marcas e apps", `<h1>Marcas, empresas e apps</h1><h2>Apps do celular</h2><div class="scroll"><table class="pd-table"><tbody>${L.apps.map(([n, d, c, s]) => `<tr><td><b>${esc(n)}</b></td><td>${esc(d)}</td><td>${badge(c)}</td><td class="pd-src">${srcs(s)}</td></tr>`).join("")}</tbody></table></div><div class="pd-note">${esc(L.noBrowser.text)} ${badge(L.noBrowser.conf)} ${srcs(L.noBrowser.src)}</div><p>Domínios registrados antes do lançamento sugeriam paródias de apps de mensagem, transporte e governo. ${badge("RUMOR")} ${srcs("https://www.techradar.com/gaming/grand-theft-auto-6-leak-seemingly-reveals-parodies-of-real-life-websites-and-apps-with-names-like-rydeme-and-what-up")}</p>
     <h2>Marcas vistas no jogo</h2><div class="scroll"><table class="pd-table"><tbody>${L.brands.map(([n, d, c, s]) => `<tr><th>${esc(n)}</th><td>${esc(d)}</td><td>${badge(c)}</td><td class="pd-src">${srcs(s)}</td></tr>`).join("")}</tbody></table></div>`),
   jogabilidade: () => pd("Jogabilidade", `<h1>Jogabilidade</h1><p>Resumo dos sistemas descritos pela imprensa e por guias depois do lançamento.</p><div class="scroll"><table class="pd-table"><tbody>${L.gameplay.map(([n, d, c, s]) => `<tr><th>${esc(n)}</th><td>${esc(d)}</td><td>${badge(c)}</td><td class="pd-src">${srcs(s)}</td></tr>`).join("")}</tbody></table></div><p>Acompanhe seu progresso na página ${A("leonidapedia.lnd/colecionaveis", "Rumo aos 100%")} do LEO OS.</p>`),
-  colecionaveis: () => pd("Colecionáveis", `<h1>Colecionáveis e banco de progresso</h1><p>O guia de 100% da PowerPyx lista cerca de 3.000 entradas no banco de progresso. ${badge("REPORTED")}</p>${srcLine([L.sources.PYX, L.sources.PYX100])}<div class="pd-stats">${L.collect.map(([n, v]) => `<div><b>${v.toLocaleString("pt-BR")}</b><span>${esc(n)}</span></div>`).join("")}</div><h2>Metas de 100%</h2><div class="scroll"><table class="pd-table"><thead><tr><th>ID</th><th>Meta</th><th>Exigido</th><th>Total</th></tr></thead><tbody>${C.targets.map((t) => `<tr><td>${t.id}</td><td>${esc(t.title)}</td><td>${t.target.toLocaleString("pt-BR")}</td><td>${t.total ? t.total.toLocaleString("pt-BR") : "—"}</td></tr>`).join("")}</tbody></table></div><p>Marque seu avanço nas ${A("clubeplatina.lnd/metas", "metas de 100% do Clube Platina")}.</p>`),
+  colecionaveis: () => pd("Colecionáveis", `<h1>Colecionáveis e banco de progresso</h1><p>O guia de 100% da PowerPyx lista cerca de 3.000 entradas no banco de progresso. ${badge("REPORTED")}</p>${srcLine([L.sources.PYX, L.sources.PYX100])}<div class="pd-stats">${C.targets.filter((t) => t.total).sort((a, b) => b.total - a.total).slice(0, 12).map((t) => `<div><b>${t.total.toLocaleString("pt-BR")}</b><span>${esc(t.title)}</span></div>`).join("")}</div><h2>Metas de 100%</h2><div class="scroll"><table class="pd-table"><thead><tr><th>ID</th><th>Meta</th><th>Exigido</th><th>Total</th></tr></thead><tbody>${C.targets.map((t) => `<tr><td>${t.id}</td><td>${esc(t.title)}</td><td>${t.target.toLocaleString("pt-BR")}</td><td>${t.total ? t.total.toLocaleString("pt-BR") : "—"}</td></tr>`).join("")}</tbody></table></div><p>Marque seu avanço nas ${A("clubeplatina.lnd/metas", "metas de 100% do Clube Platina")}.</p>`),
   fontes: () => { const all = new Set(); const add = (s) => (Array.isArray(s) ? s : [s]).forEach((u) => u && all.add(u)); L.release.forEach((r) => add(r[3])); L.timeline.forEach((t) => add(t.src)); L.regions.forEach((r) => add(r.src)); L.people.forEach((p) => add(p.src)); L.apps.forEach((a) => add(a[3])); L.brands.forEach((b) => add(b[3])); L.gameplay.forEach((g) => add(g[3])); C.cases.forEach((c) => add(c.src)); L.news.forEach((n) => add(n.src));
     return pd("Fontes", `<h1>Fontes</h1><p>${all.size} endereços consultados. Os links abrem fora do LEO OS.</p><ol>${[...all].sort().map((u) => `<li style="overflow-wrap:anywhere">${X(u, esc(u.replace(/^https?:\/\/(www\.)?/, "")))}</li>`).join("")}</ol>`); },
   galeria: () => { const M = MD(); if (!M) return null; const G = M.gallery;
@@ -156,7 +130,7 @@ const pages = {
       <div class="md-gal">${G.map((x, i) => `<button class="md-th" data-md-i="${i}" aria-label="Ampliar: ${esc(x.caption_pt)}"><img src="${esc(x.src)}" alt="${esc(x.caption_pt)}" loading="lazy" decoding="async" width="320" height="180"><span>${esc(x.caption_pt)}</span></button>`).join("")}</div>
       <h2>Personagens</h2><div class="md-gal md-gal-sm">${L.people.map((p) => A("leonidapedia.lnd/personagens/" + p.id, `${avatar(p, 320, 180)}<span>${esc(p.name)}</span>`, "md-th")).join("")}</div>
       <h2>Regiões</h2><div class="md-gal md-gal-sm">${L.regions.map((r) => A("leonidapedia.lnd/regioes/" + r.id, `${scene(r.id, 320, 180)}<span>${esc(r.name)}</span>`, "md-th")).join("")}</div>
-      <p class="pd-src">${esc(M.credit)}. Grand Theft Auto VI e todo o material relacionado pertencem à Rockstar Games e à Take-Two Interactive. LEO OS é um projeto de fã não oficial.</p>`);
+      <p class="pd-src">${esc(M.credit)}. ${A("about.lnd", "Aviso legal")}.</p>`);
     pg.after = (page) => {
       let i = 0;
       const dlg = document.createElement("dialog");
@@ -192,9 +166,7 @@ const pages = {
 <h2>Atalhos que ajudam no meio do jogo</h2>
 <ul>
 <li><b>Tela cheia</b>: o LEO OS abre em tela cheia para você mergulhar em Leonida. Esc sai; para voltar, use a central de controle (ou F11). Na tela de bloqueio, em “Ao entrar”, você liga ou desliga a tela cheia e escolhe o que abrir: área de trabalho, Leoogle, Maps ou Platina.</li>
-<li><b>Ctrl+K</b> (ou a lupa da barra superior): procura apps, sites, mistérios e qualquer lugar do mapa pelo nome.</li>
-<li><b>Ctrl+F</b> (ou a lupa do navegador): procura uma palavra na página aberta.</li>
-<li><b>Alt+T</b> abre aba, <b>Alt+X</b> fecha, <b>Alt+Shift+T</b> reabre a última. Os atalhos com Ctrl (Ctrl+T, Ctrl+W) são do seu navegador de verdade: Ctrl+W fecha o LEO OS inteiro.</li>
+<li><b>Teclado</b> (a mesma lista dos Ajustes): ${(window.LEO_KEYS || []).map(([k, t]) => `<kbd>${k}</kbd> ${t}`).join("; ")}. As lupas da barra superior e do navegador fazem o mesmo que Ctrl K e Ctrl F. Ctrl+T e Ctrl+W são do seu navegador de verdade: Ctrl+W fecha o LEO OS inteiro.</li>
 <li>O ícone de relógio do navegador mostra o histórico. As abas reabrem onde você parou.</li>
 <li>No <b>${A("leoogle.lnd/maps", "Leoogle Maps")}</b>, os pinos marcam onde cada mistério começa. Uma borda tracejada indica posição aproximada.</li>
 <li>No site <b>${A("clubeplatina.lnd", "Clube Platina")}</b>, você marca troféus e coleções conforme avança.</li>
@@ -208,9 +180,7 @@ const pages = {
 <li>No celular, toque num app. A barrinha no rodapé volta para o início.</li>
 </ul>
 <h2>De onde vem tudo isso</h2>
-<p>Os autores dos sites (fóruns, blogueiros, anunciantes) são personagens de fã. O conteúdo que eles contam vem de guias publicados e aparece no rodapé de cada página, com o link da fonte. Links com ↗ saem de Leonida.</p>
-<h2>Seus dados</h2>
-<p>Notas, favoritos, histórico e progresso ficam salvos só neste navegador.</p>`),
+<p>Os autores dos sites são personagens de fã, cada pista traz a fonte no rodapé e links com ↗ saem de Leonida. Direitos, fontes e privacidade: ${A("about.lnd", "Sobre o LEO OS")}.</p>`),
 };
 window.LEO_PEDIA = { pages, pd, srcLine, timelineHtml, extra: [], ART, reg, renderArt, spoil, lk, W, norm, slugify, REFT, catUrl, index, fig, scene, avatar, fmtDate, flat };
 function timelineHtml(list) { return `<ol class="pd-tl">${list.map((t) => `<li><time>${fmtDate(t.date)}</time><b>${esc(t.title)}</b> ${badge(t.conf)}<p>${esc(t.text)}</p><span class="pd-src">${srcs(t.src)}</span></li>`).join("")}</ol>`; }
@@ -230,8 +200,8 @@ site("leonidapedia.lnd", {
       { url: "leonidapedia.lnd/radio", title: "Rádio em Leonida", text: L.stations.map((s) => s.join(" ")).join(" ") + " Justice Overmono trilha" },
       { url: "leonidapedia.lnd/marcas", title: "Marcas, empresas e apps", text: L.apps.map((a) => a[0] + " " + a[1]).join(" ") + L.brands.map((b) => b[0] + " " + b[1]).join(" ") },
       { url: "leonidapedia.lnd/jogabilidade", title: "Jogabilidade de GTA VI", text: L.gameplay.map((g) => g[0] + " " + g[1]).join(" ") },
-      { url: "leonidapedia.lnd/colecionaveis", title: "Colecionáveis e 100%", text: L.collect.map((c) => c[0]).join(" ") + C.targets.map((t) => t.title).join(" ") },
-      { url: "leonidapedia.lnd/condados", title: "Condados de Leonida", text: L.counties.map((c) => c.join(" ")).join(" ") },
+      { url: "leonidapedia.lnd/colecionaveis", title: "Colecionáveis e 100%", text: C.targets.map((t) => t.title).join(" ") },
+      { url: "leonidapedia.lnd/condados", title: "Condados de Leonida", text: L.counties.map((c) => [c.name, ...c.towns].join(" ")).join(" ") },
       { url: "leonidapedia.lnd/inspiracoes", title: "Inspirações reais de Leonida", text: L.inspirations.map((c) => c.join(" ")).join(" ") }];
     if (window.LEO_MEDIA) out.push({ url: "leonidapedia.lnd/galeria", title: "Galeria oficial · Leonidapedia", text: "galeria imagens fotos capturas screenshots oficiais Rockstar " + window.LEO_MEDIA.gallery.map((g) => g.caption_pt).join(" ") });
     L.regions.forEach((r) => out.push({ url: "leonidapedia.lnd/regioes/" + r.id, title: r.name + " · Leonidapedia", text: [r.tag, r.tagPt, r.desc, r.inspo, r.districts || "", ...r.places.map((p) => p[0] + " " + p[1])].join(" ") }));

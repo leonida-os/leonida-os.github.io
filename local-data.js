@@ -2,7 +2,7 @@
 window.LEO_LOCAL_DATA = {
  "regions": {
   "Vice City": {
-   "intro": "Sede de Vice-Dale County, Vice City é a cidade grande de Leonida: Downtown, Little Cuba e, do outro lado da baía, a orla de Ocean Beach em Vice Beach. A prefeitura a vende como 'a capital do sol e da diversão da América', e o lema da casa é 'Everything in Excess'. Os subúrbios de Leonard County, ao norte (Belville, Waning Sands), entram aqui no nosso giro.",
+   "intro": "Nosso giro cobre Downtown, Little Cuba e a orla de Ocean Beach, em Vice Beach, e sobe até os subúrbios de Leonard County, ao norte (Belville, Waning Sands). Ficha da região: leonidapedia.lnd/regioes/vice-city.",
    "ask": "No balcão, o papo é sempre o mesmo: hotel fechado que não fica fechado, fumaça cor-de-rosa saindo de garagem e gente fantasiada correndo da polícia de madrugada.",
    "src": [
     [
@@ -20,7 +20,7 @@ window.LEO_LOCAL_DATA = {
    ]
   },
   "Leonida Keys": {
-   "intro": "Cordão de ilhas tropicais no sul de Mariana County, com Key Lento como cidade principal e ilhotas como Corsair Key, Maroon Key e Goose Key. 'Gateway to Paradise', diz a placa na entrada: traje casual, bar cheio e algumas das águas mais bonitas e perigosas do país.",
+   "intro": "Key Lento é a cidade principal; o giro passa também por Corsair Key, Maroon Key e Goose Key. Ficha da região: leonidapedia.lnd/regioes/leonida-keys.",
    "ask": "Entre uma cerveja e outra no cais, o assunto é o que dorme no fundo do mar, e quem anda sumindo de Key Lento sem dar tchau.",
    "src": [
     [
@@ -34,7 +34,7 @@ window.LEO_LOCAL_DATA = {
    ]
   },
   "Grassrivers": {
-   "intro": "Pantanal alagado e cheio de vida no sul do estado, inteiramente dentro de Mariana County, ao norte dos Keys, com Watson Bay e Pelican Valley entre suas comunidades. O folheto de turismo chama a região de 'a joia indomável da coroa de Leonida' e avisa que os manguezais escondem predadores piores que jacaré e descobertas bem mais esquisitas.",
+   "intro": "O giro passa por Watson Bay e Pelican Valley, ao norte dos Keys. Ficha da região: leonidapedia.lnd/regioes/grassrivers.",
    "ask": "Na beira do brejo, todo mundo conhece alguém que viu um bicho grande demais pra ser jacaré.",
    "src": [
     [
@@ -52,7 +52,7 @@ window.LEO_LOCAL_DATA = {
    ]
   },
   "Port Gellhorn": {
-   "intro": "Grande área litorânea no lado oeste de Leonida, em Kelly County, ligada ao porto de Draper Island pela Bocamar Bridge. 'Live Hard': é uma costa esquecida de motéis baratos e atrações fechadas, movida a cerveja de malte, analgésico e energético de posto.",
+   "intro": "Lado oeste do estado, ligado ao porto de Draper Island pela Bocamar Bridge. Ficha da região: leonidapedia.lnd/regioes/port-gellhorn.",
    "ask": "Por aqui se cochicha sobre cartaz de desaparecido que ninguém tira da parede e uma casa que só recebe visita de madrugada.",
    "src": [
     [
@@ -66,7 +66,7 @@ window.LEO_LOCAL_DATA = {
    ]
   },
   "Ambrosia": {
-   "intro": "Cidade de Kelly County na margem sudoeste do Lake Leonida, A refinaria da Allied Crystal é a maior empregadora, e o slogan resume: 'Keeping Leonida Sweet', com a refinaria dando o emprego e uma gangue de motoqueiros local fornecendo quase todo o resto.",
+   "intro": "Na margem sudoeste do Lake Leonida. Ficha da região: leonidapedia.lnd/regioes/ambrosia.",
    "ask": "Entre o cheiro de melado e o ronco das motos, o povo comenta sobre fazenda que colhe o que não devia e água doce que brilha à noite.",
    "src": [
     [
@@ -84,7 +84,7 @@ window.LEO_LOCAL_DATA = {
    ]
   },
   "Mount Kalaga": {
-   "intro": "O Mount Kalaga National Park fica em Lummox County, colado à fronteira norte do estado: florestas, cânions, rios, lagos e as únicas montanhas de verdade de Leonida. 'Wild, Wild Country', como diz o folheto: espaço para respirar, caça, pesca, trilhas off-road e uns místicos e paranoicos vivendo longe do governo.",
+   "intro": "Florestas, cânions, rios, lagos e as únicas montanhas de verdade de Leonida, com uns místicos e paranoicos vivendo longe do governo. Ficha da região: leonidapedia.lnd/regioes/mount-kalaga.",
    "ask": "Lá em cima, o papo é sobre ilha de onde ninguém volta, cabana trancada à beira do lago e vidente de estrada que fala demais.",
    "src": [
     [

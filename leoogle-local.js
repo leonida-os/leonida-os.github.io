@@ -35,7 +35,7 @@
     const info = D().regions[r.name] || {}, list = inRegion(r.name), all = [...list, ...statewide()];
     const order = (a) => a.sort((p, q) => ({ going: 0, new: 1, done: 2 })[state(p)[0]] - ({ going: 0, new: 1, done: 2 })[state(q)[0]]);
     const td = todo(all);
-    const card = `<aside class="lb-kp lgl-kp"><div class="lb-kp-b"><p class="lgl-kick">Notícias locais</p><h2>${esc(r.name)}</h2><p class="lb-kp-s">“${esc(r.tag)}”</p>${info.intro ? `<p>${esc(info.intro)}</p>` : ""}${info.ask ? `<p class="lgl-ask">${esc(info.ask)}</p>` : ""}
+    const card = `<aside class="lb-kp lgl-kp"><div class="lb-kp-b"><p class="lgl-kick">Notícias locais</p><h2>${esc(r.name)}</h2><p class="lb-kp-s">“${esc(r.tag)}”</p>${info.intro ? `<p>${esc(info.intro).replace(/\b([a-z0-9-]+\.lnd(?:\/[a-z0-9\/-]*[a-z0-9])?)/g, (u) => A(u, u))}</p>` : ""}${info.ask ? `<p class="lgl-ask">${esc(info.ask)}</p>` : ""}
       <p><button type="button" class="lb-pl-b" data-lgl-map>Abrir ${esc(r.name)} no mapa</button></p>${(info.src || []).length ? `<p class="lb-kp-src">Fontes: ${info.src.map(([n, u]) => X(u, esc(n))).join(" · ")}</p>` : ""}</div></aside>`;
     const tdHtml = td.length ? `<section class="lb-box lgl-todo"><h3>Para conferir no jogo · ${td.length}</h3><p class="lgl-hint">Perguntas que você já viu e que só se respondem olhando o lugar. Passou por lá? Abra e responda.</p><ol>${td.map((t) => `<li><span>${esc(t.q)}</span><small>${esc(t.m.name)}</small>${A(t.at, "Responder →", "lb-pl-b")}</li>`).join("")}</ol></section>` : "";
     const body = `<p class="lb-count">${list.length} boato${list.length === 1 ? "" : "s"} em ${esc(r.name)}${statewide().length ? ` e ${statewide().length} que correm por toda Leonida` : ""}</p>

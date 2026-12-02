@@ -954,6 +954,8 @@ function unlock() {
   ac(); blip(firstUnlock ? "boot" : "unlock");
   const first = firstUnlock; firstUnlock = false;
   if (prefs.full) goFull(true);
+  /* iPhone: o Safari não deixa site nenhum em tela cheia; instalado na Tela de Início, abre sem barras */
+  if (first && prefs.full && !document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen && !navigator.standalone && window.top === window) { let tip = false; try { tip = !!localStorage.getItem("leo:iosTip"); localStorage.setItem("leo:iosTip", "1"); } catch { /* */ } if (!tip) setTimeout(() => toast("Tela cheia no iPhone: toque em Compartilhar → Adicionar à Tela de Início e abra o LEO OS por lá."), 1200); }
   if (first && prefs.start) setTimeout(() => openApp("browser", prefs.start), 650);
   setTimeout(() => l.remove(), reduced() ? 0 : 560);
   if (!first) return;
@@ -1002,30 +1004,10 @@ function lockScreen() {
   setTimeout(() => l.focus({ preventScroll: true }), 50);
 }
 function boot() {
-  /* BIOS de laptop de segunda mão, sistema "ativado" pelo Cal (só humor; nada de spoiler) */
-  const ok = (t, r = "OK", c = "g") => `${t.padEnd(38, ".")} <i class="${c}">${r}</i>`;
-  /* [linha, ms até a próxima]: técnico passa rápido, piada fica tempo de ler */
-  const post = [
-    ["<b>PALMETTO SYSTEMS BIOS v2.6.1</b>  (C) Palmetto Systems, Vice City", 200],
-    ["Laptop recondicionado · nº de série raspado", 320],
-    ["", 60],
-    [ok("CPU Palmetto P9 @ 4.2 GHz"), 70], [ok("Memória 16384 MB"), 70], [ok("Disco LEONIDA-SSD 1 TB"), 70],
-    [ok("Wi-Fi", "rede do vizinho", "y"), 320],
-    [ok("Ativação do LEO OS", "FALHOU", "r"), 480],
-    ["&gt; executando cal_patch.exe <span class=\"crk-dots\"></span>", 700],
-    [ok("Ativação do LEO OS", "CRACKEADA ✓", "g"), 480],
-    [ok("Telemetria do governo", "DESLIGADA", "g"), 220],
-    [ok("Webcam", "fita adesiva detectada", "y"), 220],
-    [ok("Rádio da Guarda Costeira", "escutando", "y"), 220],
-    [ok("Atualizações automáticas", "nunca", "r"), 220],
-    ["", 60],
-    ["Projeto de fã, não oficial · dados com fonte · mapa GTADB (CC BY 4.0)", 380],
-  ];
-  const pre = $("#bootpost"), logo = $(".crk-logo"), log = $("#bootlog"); let i = 0, t1 = 0, t2 = 0;
+  const logo = $(".crk-logo"), log = $("#bootlog"); let i = 0, t1 = 0, t2 = 0;
   const fast = !prefs.boot || reduced();
   const LOGO = 2600, total = LOGO;
-  const showLogo = () => { pre.hidden = true; logo.hidden = false; const ls = ["montando LeoNet…", "carregando Leoogle…", "abrindo Leonida…"]; let j = 0; log.textContent = ls[0]; t2 = setInterval(() => { log.textContent = ls[Math.min(++j, ls.length - 1)]; }, LOGO / 3); };
-  const next = () => { if (i < post.length) { pre.innerHTML += post[i][0] + "\n"; t1 = setTimeout(next, post[i++][1]); } else showLogo(); };
+  const showLogo = () => { logo.hidden = false; const ls = ["montando LeoNet…", "carregando Leoogle…", "abrindo Leonida…"]; let j = 0; log.textContent = ls[0]; t2 = setInterval(() => { log.textContent = ls[Math.min(++j, ls.length - 1)]; }, LOGO / 3); };
   showLogo();
   const done = () => { clearTimeout(t1); clearInterval(t2); const b = $("#boot"); if (!b) return; b.classList.add("gone"); setTimeout(() => b.remove(), 600); };
   $("#boot").addEventListener("click", done);

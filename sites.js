@@ -83,7 +83,7 @@ window.LEO_HERE = {
   set: (id) => { try { if (id) localStorage.setItem("leo:here", id); else localStorage.removeItem("leo:here"); } catch { /* */ } },
 };
 function mapsPage(q) {
-  const arg = q.get("c") || q.get("r") || (q.get("q") ? { q: q.get("q") } : q.get("x") ? { x: +q.get("x"), y: +q.get("y"), z: +q.get("z") || 14, label: q.get("l") || "" } : null) || (window.LEO_HERE.get() || null);
+  const arg = q.get("c") || q.get("r") || (q.get("col") ? { col: q.get("col") } : q.get("poi") ? { poi: q.get("poi") } : null) || (q.get("q") ? { q: q.get("q") } : q.get("x") ? { x: +q.get("x"), y: +q.get("y"), z: +q.get("z") || 14, label: q.get("l") || "" } : null) || (window.LEO_HERE.get() || null);
   const t = q.get("l") || q.get("q") || "";
   return { title: (t ? t + " · " : "") + "Leoogle Maps", cls: "lgm-page", html: '<div class="lgm"></div>',
     after(page) { const el = page.querySelector(".lgm"); const api = window.APP_RENDER.map(el, null, arg) || {}; page._mapApi = api; page._cleanup = () => { api.destroy?.(); page._mapApi = null; }; } };
@@ -104,14 +104,13 @@ site("leoogle.lnd", {
     if (path[0] === "maps") return mapsPage(q);
     if (path[0] === "novidades" && window.LEO_UPD) return window.LEO_UPD.page(lbLogo, lbForm);
     if (path[0] === "local" && window.LEO_LOCAL_PAGE) return window.LEO_LOCAL_PAGE(path[1] || "", lbLogo, lbForm);
-    const dir = DIRECTORY.slice(0, 12).map((d) => `<li>${A(d.url, `${fav(d.url.split("/")[0], "fv lb-fv")}<span>${esc(d.name)}</span>`)}</li>`).join("");
     return { title: "Leoogle", cls: "lb-page", html: `<div class="lb lb-home">
       <nav class="lb-top">${A("leoogle.lnd/novidades", "Novidades")}${A("leoogle.lnd/busca?q=Vice%20City&t=img", "Imagens")}${A("leoogle.lnd/maps", "Maps")}${A("leolinks.lnd", "Todos os sites")}${A("about.lnd", "Sobre")}</nav>
       <div class="lb-hero">${lbLogo()}${lbForm("", true)}
       <div class="lb-btns"><button type="button" class="lb-b" data-lb-go>Pesquisa Leoogle</button><button type="button" class="lb-b" data-lb-lucky>Estou com sorte</button></div>
       ${(() => { const h = window.LEO_HERE.get(), r = (LEO.regions || []).find((x) => x.id === h); return r ? `<p class="lb-here"><span class="lb-pin" aria-hidden="true"></span>Você está em <b>${esc(r.name)}</b> · ${A("leoogle.lnd/local/" + r.id, "o que corre por aqui")} · ${A("leoogle.lnd/maps?r=" + r.id, "mapa da região")}</p>` : ""; })()}<p class="lb-pop">${window.LEO_HERE.get() ? "Mudou de lugar?" : "Onde você está no jogo?"} ${(LEO.regions || []).map((r) => A("leoogle.lnd/local/" + r.id, esc(r.name), r.id === window.LEO_HERE.get() ? "on" : "")).join("")}</p>${window.LEO_UPD ? `<p class="lb-upd">Novidades da semana: ${A("leoogle.lnd/novidades", esc(window.LEO_UPD.latest().t) + " →")}</p>` : ""}</div>
       ${(() => { const t = window.LEO_TODAY?.(); if (!t) return ""; const c = (k, x, lbl) => x ? A(x.arg, `<small>${lbl}</small><b>${esc(x.head)}</b><span>${esc(x.text)}</span>`, "lb-td lb-td-" + k) : ""; return `<section class="lb-today" aria-label="Hoje em Leonida"><h2>Hoje em Leonida</h2><div>${c("r", t.rumor, "Boato do dia" + (t.rumor?.where ? " · " + esc(t.rumor.where) : ""))}${c("p", t.person, "Quem é")}${c("n", t.num, "Em números")}</div></section>`; })()}
-      <section class="lb-tiles" aria-label="Sites da LeoNet"><ul>${dir}</ul></section>
+      <section class="lb-tiles" aria-label="Sites da LeoNet"><ul>${(window.LEO_PUBLIC || []).map(([u, n]) => `<li>${A(u, `${fav(u.split("/")[0], "fv lb-fv")}<span>${esc(n)}</span>`)}</li>`).join("")}</ul></section>
       <footer class="lb-foot"><span>Leonida</span><span>${A("about.lnd", "Projeto de fã não oficial")} · sem afiliação com a Rockstar Games · ${A("leonidapedia.lnd/fontes", "Fontes")}</span></footer></div>`,
       after(page, nav) {
         const f = page.querySelector(".lb-q");
@@ -121,6 +120,10 @@ site("leoogle.lnd", {
   },
 });
 const DIRECTORY = [
+  { url: "leoogle.lnd", name: "Leoogle", desc: "O buscador da LeoNet. Diga onde você está e veja o que corre por lá." },
+  { url: "leoogle.lnd/maps", name: "Leoogle Maps", desc: "Lojas, serviços, colecionáveis e os lugares dos mistérios." },
+  { url: "agora.lnd", name: "Agora", desc: "O que fazer onde você está, com o que ainda falta." },
+  { url: "wavelength.lnd/historico", name: "Histórico", desc: "Os sites por onde você já passou." },
   { url: "leonidapedia.lnd", name: "Leonidapedia", desc: "A enciclopédia de Leonida. Tudo o que se sabe, com selo de confiança e fonte." },
   { url: "leonidapedia.lnd/fontes", name: "Fontes", desc: "Todas as referências usadas neste sistema." },
   { url: "about.lnd", name: "Sobre o LEO OS", desc: "O que é este projeto e de onde vêm os dados." },
@@ -138,7 +141,7 @@ site("about.lnd", {
       ["mapa", "Mapa e lugares", `<p>O mapa e a lista de lugares usam a reconstrução de fãs ${X(GTADB, "GTA VI Map Tiles &amp; Landmarks Data — GTADB.ORG &amp; GTA VI Mapping Community")}, licença ${X("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0")}, recortada e reagrupada. Nomes e posições podem diferir do jogo.</p>`],
       ["selos", "Selos de confiança", `<dl class="ab-dl"><dt>${badge("OFFICIAL")}</dt><dd>Material publicado pela própria Rockstar.</dd><dt>${badge("REPORTED")}</dt><dd>Imprensa, wikis e guias de referência.</dd><dt>${badge("RUMOR")}</dt><dd>Não confirmado. Aparece marcado como tal.</dd></dl>`],
       ["privacidade", "Privacidade", `<p>Notas, favoritos e progresso ficam salvos só no seu navegador. Nenhum dado é enviado a servidor algum.</p>`],
-      ["sites", "Sites da LeoNet", `<ul class="ab-sites">${DIRECTORY.map((d) => `<li>${A(d.url, `${fav(d.url.split("/")[0], "fv ab-fv")}<b>${esc(d.name)}</b><span>${esc(d.desc)}</span>`)}</li>`).join("")}</ul>`],
+      ["sites", "Sites da LeoNet", `<p>A lista de todos os sites fica no ${A("leolinks.lnd", "LeoLinks")}.</p>`],
     ];
     return { title: "Sobre o LEO OS", cls: "ab-page", html: `<div class="ab">
       <header class="ab-head"><span class="ab-mark">LEO<i>/</i>OS</span><nav>${A("leoogle.lnd", "Leoogle")}${A("leonidapedia.lnd", "Leonidapedia")}${A("leonidapedia.lnd/fontes", "Fontes")}</nav></header>
@@ -250,7 +253,7 @@ window.LEO_SITES = SITES;
 window.LEO_SITE = site;
 window.LEO_UTIL = { mapsUrl, A, X, badge, srcs, paras, ad, slug, st, allPages, dir: DIRECTORY, fav, favOf, siteName, tmap, places, where, mapBtn, norm, GTADB };
 const HOME = "leoogle.lnd";
-const BOOKMARKS = [["leoogle.lnd", "Leoogle"], ["leoogle.lnd/maps", "Leoogle Maps"], ["leolinks.lnd", "LeoLinks"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["leonidaoculta.lnd", "Leonida Oculta"]];
+const BOOKMARKS = [["leoogle.lnd", "Leoogle"], ["agora.lnd", "Agora"], ["leoogle.lnd/maps", "Leoogle Maps"], ["leolinks.lnd", "LeoLinks"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["leonidaoculta.lnd", "Leonida Oculta"]];
 window.APP_RENDER = window.APP_RENDER || {};
 window.APP_RENDER.browser = (body, win, start) => {
   const tabs = []; let cur = null;
@@ -278,7 +281,7 @@ window.APP_RENDER.browser = (body, win, start) => {
   const drawFavs = () => {
     const seen = new Set(), list = [];
     for (const [u, n] of [...BOOKMARKS, ...(window.LEO_PUBLIC || []), ["leolinks.lnd", "LeoLinks"]]) if (!seen.has(u)) { seen.add(u); list.push([u, n, ""]); }
-    for (const f of favs()) if (!seen.has(f.url)) { seen.add(f.url); list.push([f.url, f.title.split(" · ")[0].slice(0, 22), "★ "]); }
+    for (const f of favs()) if (!seen.has(f.url) && window.LEO_SITES?.[String(f.url).split(/[/?#]/)[0]]) { seen.add(f.url); list.push([f.url, f.title.split(" · ")[0].slice(0, 22), "★ "]); }
     bmBar.innerHTML = list.map(([u, n, s]) => `<button type="button" data-bm="${esc(u)}" title="${esc(u)}">${s ? s : fav(u.split("/")[0], "fv br-fv")}${esc(n)}</button>`).join("");
     bmMenu.hidden = true; requestAnimationFrame(bmFit);
   };

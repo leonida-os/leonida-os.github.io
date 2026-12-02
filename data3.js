@@ -34,6 +34,14 @@ const srcLine = (s) => `<p class="pd-src">Fonte: ${srcs(s)}</p>`;
 const T = (head, rows, first = true) => `<div class="scroll"><table class="pd-table pdg-t${head ? " pdg-stack" : ""}">${head ? `<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead>` : ""}<tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 && first ? `<th>${esc(c)}</th>` : `<td${head && head[i] ? ` data-l="${esc(head[i].replace(/&amp;/g, "&"))}"` : ""}>${esc(c)}</td>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
 const stats = (arr) => `<div class="pd-stats">${arr.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>`;
 const back = () => `<p class="pdg-back">${A(G, "← Guia do jogador")}</p>`;
+/* Números do 100%: fonte única em LEO_CASES.targets (cases.js). Metas de troféu: contadores de LEO_PLAT (plat.js). */
+const TG = (id) => (window.LEO_CASES?.targets || []).find((t) => t.id === id) || {};
+const num = (v) => (v == null ? "?" : Number(v).toLocaleString("pt-BR"));
+const usd = (v) => "US$ " + num(v);
+const CNT = "clubeplatina.lnd/contadores";
+const cntLink = (txt = "metas nos contadores") => A(CNT, txt);
+/* meta de troféu de um contador do Guia da Platina; "all" = total, "100%" = meta do checklist */
+const tGoal = (cid, trophy) => { const c = (window.LEO_PLAT?.counters || []).find((x) => x.id === cid); const g = c && c.goals.find((x) => x[1] === trophy); if (!g) return null; const t = TG(c.key); return g[0] === "all" ? (c.all ? (LISTS[c.all] ? LISTS[c.all]().length : null) : t.total) : g[0] === "100%" ? t.target : g[0]; };
 
 /* ---------- 1. missões da história ---------- */
 const CH = [
@@ -61,33 +69,12 @@ const missoes = () => P.pd("Missões da história", `${back()}<h1>Missões da hi
   <p>Troféus de cada capítulo: ${A("leonidapedia.lnd/colecionaveis", "Colecionáveis e 100%")} e o Guia do site ${A("clubeplatina.lnd", "Clube Platina")}.</p>`);
 
 /* ---------- 2. contatos ---------- */
-/* [contato, missões, quem joga, capítulo, conta p/ Strangers & Freaks] */
-const SF = [
-  ["Dr. Merle (No Flushers)", "1 · The Final Flush", "—", "Qualquer", "Sim"],
-  ["Freddie", "1 · Retest Freddie's Defenses", "—", "Qualquer", "Sim"],
-  ["Dodos Rising (manifestantes)", "4 · Bring Out the Chimp; Sisters of the Sea; Twin Flames; Dodo Rise", "—", "Qualquer", "Não informado"],
-  ["Scarlet", "1 · Scarlet Sun", "—", "Qualquer", "Não informado"],
-  ["Shirley", "2 · Get Shirley's Rum; Steal the Scooter (as duas perdíveis)", "—", "Só no 1", "Não"],
-  ["Kenton", "3 · Search the Dive Sites; Check in with Kenton; Maritime Dispute (Cap. 3)", "—", "1", "Não (tem troféu próprio)"],
-  ["Cal", "1 · Catch a Bigger Fish", "—", "1", "Não"],
-  ["Kirk (Skunk Ape)", "3 · Skunk Apeology 101; Search for Tree Effigies; Advanced Skunk Apeonomics (duas à noite)", "—", "1", "Sim"],
-  ["Kyle", "3 · Check Out McKittrick Farm; Collect Chemicals for Kyle; Buddy?", "—", "2", "Sim"],
-  ["Alvan", "2 · Gellhorn's Missing Tourists; Missing Person", "—", "2", "Sim"],
-  ["Moses", "2 · Steal Vehicles for Moses; Collect Moses' Gift", "—", "2", "Não"],
-  ["Bret Vogel", "2 · Veteran Hunted; Bret's Target Decks (15 baralhos de alvos)", "Jason (Veteran Hunted)", "2", "Não (tem troféu próprio)"],
-  ["Billy", "5 · Thrillbillies; Twist Wrist, Smash, Grab; Mall Rats; The Impaler; Hometown Heroes", "—", "2", "Não (tem troféu próprio)"],
-  ["Wyman", "1 · Find Cars for Wyman (exclusivo da Ultimate Edition)", "—", "2", "Não informado"],
-  ["Yago", "4 · Join a Street Race; Bumper to Bumper; Race Against Yago (perdível); Brother to Brother", "Jason (2 delas)", "3", "Sim"],
-  ["Andy", "5 · Climbing the Cellerichain; Pay the Cellerica Fee; Peach!; Read the Label; Puff Puff Pass", "Lucia", "3", "Não (tem troféu próprio)"],
-  ["Yasmani", "7 · Jewelry Jobs; ATM Jobs; Payday Loan Jobs; Steal the Gold Blammer; Bank Jobs; That's Where the Money Is…; Tail the Security Van", "—", "3", "Não"],
-  ["Randy", "5 · Randy's Wish List; Dale Mamba; Mansion Thrax; Delivery Day; Collect the Tempesta", "—", "3", "Não (tem troféu próprio)"],
-  ["Tyrone", "2 · Take Out Kitty Litter; Spin On This", "Jason", "3", "Não (tem troféu próprio)"],
-  ["Dunk", "1 · Dunk's Robbery Tips", "—", "3", "Não informado"],
-  ["Papa Audacity", "6 · The Unknown Stuntman; Trial by Tire; Quit Your Job, Sell Your House; AudaCity Stunts; Catching a Whale; The Audacity", "—", "3", "Sim"],
-  ["Eddie Acosta", "1 · Attend Eddie Acosta's Party", "—", "4", "Não"],
-  ["Pilot Pete", "5 · The Last Mile (2 partes); Pete's Deliveries (2 partes); Deliver Packages", "Jason", "4", "Sim"],
-  ["Shayna", "1 · Pick up Shayna (com prazo, perdível)", "Lucia", "4", "Não"],
-];
+/* Linhas de estranhos e contatos: fonte única em plat.js (LEO_PLAT.strands). Aqui só se monta a tabela.
+   [contato, missões, quem joga, capítulo, conta p/ Strangers & Freaks] */
+const WHO3 = { J: "Jason", L: "Lucia", 2: "Jason e Lucia" };
+const strands = () => (window.LEO_PLAT?.strands || []).slice().sort((a, b) => a.ch - b.ch);
+const SF = () => strands().map((x) => [x.name, `${x.missions.length} · ${x.missions.join("; ")}${x.note ? " (" + x.note.replace(/\.$/, "") + ")" : ""}`, x.whoTxt || WHO3[x.who] || "—", String(x.ch), (x.counts ? "Sim" : x.counts === false ? "Não" : "Não informado") + (x.trophy && !x.counts ? " (tem troféu próprio)" : "")]);
+const counting = () => strands().filter((x) => x.counts);
 const FENCE = [
   ["Brian", "South Key Lento", "Cap. 1 (“Lab Fees”); some depois do Cap. 1", "Muito baixo", "Muito baixo", "Muito baixo"],
   ["Donnie", "South Key Lento", "Cap. 1; some depois de “Swamped”", "Baixo", "Muito baixo", "Muito baixo"],
@@ -97,39 +84,39 @@ const FENCE = [
   ["Yasmani", "Vice City, Little Cuba", "Cap. 3; fica após a história", "Médio", "Alto", "Alto"],
   ["Randy", "Vice City, Balsero", "Cap. 3 (“Clonin' Keys, Makin' Gs”); fica", "Só carros de luxo com rastreador avançado", "—", "—"],
 ];
-const contatos = () => P.pd("Contatos e personagens secundários", `${back()}<h1>Contatos e personagens secundários</h1><p class="from">Quem passa trabalho, em que capítulo aparece e se conta para o troféu Strangers &amp; Freaks (8 linhas de missões). ${badge("REPORTED")}</p>
-  ${stats([["8", "linhas que contam, segundo a PowerPyx"], [String(SF.length), "contatos com missões"], ["7", "receptadores (fences)"]])}
-  <div class="pd-note">As oito linhas que a PowerPyx marca como válidas para <b>Strangers &amp; Freaks</b> são: Dr. Merle, Freddie, Kirk, Kyle, Alvan, Yago, Papa Audacity e Pilot Pete. Nenhuma missão perdível conta para troféus. Depois de cada missão, o contato demora um tempo para ligar de novo: jogue outras coisas em vez de dormir em sequência.</div>
-  <h2>Missões de estranhos e contatos</h2>${T(["Contato", "Missões", "Personagem", "Cap.", "Strangers &amp; Freaks"], SF)}
+const contatos = () => { const sf = SF(), ok = counting(); return P.pd("Contatos e personagens secundários", `${back()}<h1>Contatos e personagens secundários</h1><p class="from">Quem passa trabalho, em que capítulo aparece e se conta para o troféu Strangers &amp; Freaks. ${badge("REPORTED")}</p>
+  ${stats([[String(ok.length), "linhas que contam"], [String(sf.length), "contatos com missões"], [String(FENCE.length), "receptadores (fences)"]])}
+  <div class="pd-note">As linhas que contam para <b>Strangers &amp; Freaks</b> são: ${esc(ok.map((x) => x.name.replace(/ \(.*\)$/, "")).join(", "))}. Marque o avanço no ${A("clubeplatina.lnd/estranhos", "Clube Platina")}. Nenhuma missão perdível conta para troféus. Depois de cada missão, o contato demora um tempo para ligar de novo: jogue outras coisas em vez de dormir em sequência.</div>
+  <h2>Missões de estranhos e contatos</h2>${T(["Contato", "Missões", "Personagem", "Cap.", "Strangers &amp; Freaks"], sf)}
   <p>“—” = a fonte não restringe o personagem. Os nomes das missões ficam no original em inglês.</p>${srcLine(PX_SF)}
   <h2>Receptadores (fences)</h2><p>Compram drogas, joias e notas marcadas roubadas. Ficam no mapa com ícone verde e mudam conforme a história. Depois do Yasmani (Cap. 3), dá para deixar a mercadoria na garagem e escolher quem compra.</p>
   ${T(["Receptador", "Onde", "Quando", "Drogas", "Joias", "Notas marcadas"], FENCE)}${srcLine(PX_FENCE)}
-  <p>Mais personagens: ${A("leonidapedia.lnd/personagens", "elenco principal")} · ${A(G + "/dinheiro", "como cada contato rende dinheiro")}</p>`);
+  <p>Mais personagens: ${A("leonidapedia.lnd/personagens", "elenco principal")} · ${A(G + "/dinheiro", "como cada contato rende dinheiro")}</p>`); };
 
 /* ---------- 3. dinheiro ---------- */
 const MONEY = [
   ["Cap. 1", "Avançar na história", "Juntar dinheiro no Cap. 1 é inútil: você perde o saldo no fim do capítulo.", "—"],
   ["Cap. 1", "Assaltar lojas (mirar no caixa)", "Rende pouco, mas está disponível desde o começo.", "Baixo"],
-  ["Cap. 1", "Operações de gangue", "Ícones amarelos; 39 no mapa. Melhor dinheiro do começo, segundo a PowerPyx.", "Não informado"],
-  ["Cap. 1", "Corridas", "Têm taxa de inscrição e aluguel, mas vencer dá lucro. 40 corridas únicas.", "Não informado"],
+  ["Cap. 1", "Operações de gangue", `Ícones amarelos; ${num(TG("P03").total)} no mapa. Melhor dinheiro do começo.`, "Não informado"],
+  ["Cap. 1", "Corridas", `Têm taxa de inscrição e aluguel, mas vencer dá lucro. ${num(TG("P22").total)} corridas únicas.`, "Não informado"],
   ["Cap. 2", "Vender carros ao Moses", "Só carros sem rastreador; pagam “US$ 1.000+”. Espera de ~2 min entre vendas.", "US$ 1.000+"],
   ["Cap. 3", "Joalherias (Smash 'n' Grab)", "Liberadas por Yasmani's Jewelry Jobs. Abra o cofre dos fundos.", "US$ 10.000–25.000"],
   ["Cap. 3", "Carros com rastreador na Pay 'n' Spray", "Um carro bom rende cerca de US$ 4.000+.", "~US$ 4.000"],
-  ["Cap. 3", "Superesportivos para o Randy", "Lista de 18 carros em Vice City; exige o Key Cloner (“Clonin' Keys, Makin' Gs”).", "US$ 30.000+ em perfeito estado"],
+  ["Cap. 3", "Superesportivos para o Randy", "Lista de carros de luxo em Vice City; exige o Key Cloner (“Clonin' Keys, Makin' Gs”).", "US$ 30.000+ em perfeito estado"],
   ["Fim do Cap. 3", "Pagamento da história", "Você recebe automaticamente.", "US$ 120.000"],
   ["Fim do Cap. 4", "Cofres de banco grandes", "Via “That's Where The Money Is…”. Dão 4 estrelas na hora. Fuja de moto rápida e troque de veículo.", "Até US$ 205.000"],
   ["Cap. 4+", "Dicas de carro-forte do Yasmani", "Depois de roubar 2 Payday Loans, ele vende dicas por US$ 10.000.", "Custo: US$ 10.000"],
 ];
-const dinheiro = () => P.pd("Guia de dinheiro", `${back()}<h1>Guia de dinheiro</h1><p class="from">Do mais cedo ao mais lucrativo, com os valores publicados pela PowerPyx. ${badge("REPORTED")}</p>
+const dinheiro = () => { const gs = garSale(); return P.pd("Guia de dinheiro", `${back()}<h1>Guia de dinheiro</h1><p class="from">Do mais cedo ao mais lucrativo, com os valores publicados pela PowerPyx. ${badge("REPORTED")}</p>
   ${stats([["US$ 1.000+", "por carro vendido ao Moses (Cap. 2)"], ["US$ 10–25 mil", "por joalheria (Cap. 3)"], ["US$ 205 mil", "teto de um cofre de banco"]])}
   ${T(["Quando", "Método", "Como", "Quanto"], MONEY)}${srcLine([PX_MONEY, PX_TIPS])}
   <h2>Não jogue dinheiro fora</h2><ul>
   <li>Depois de liberar o app <b>BuckMe</b>, deposite tudo: compras saem do banco mesmo com zero no bolso, e itens acima de US$ 1.000 só se pagam pelo app. ${badge("REPORTED")}</li>
   <li>Dinheiro posto na <b>poupança da família</b> (“Save for the Future”) some para sempre, inclusive depois da história. Investir só serve para aumentar o limite da conta. A meta máxima custa US$ 2 milhões. ${badge("REPORTED")}</li>
   <li>Ser preso (Busted) pode custar o dinheiro do bolso; o do banco fica. ${badge("REPORTED")}</li>
-  <li>Os troféus de dinheiro pedem US$ 100.000 gastos em lojas (Treat Yo Self), US$ 250.000 lavados em notas marcadas (Dime on the Dollar) e US$ 160.000 em garagens (Little Boxes). ${badge("REPORTED")}</li></ul>
+  <li>Os troféus de dinheiro pedem ${usd(tGoal("spend", "Treat Yo Self"))} gastos em lojas (Treat Yo Self), ${usd(tGoal("marked", "Dime on the Dollar"))} lavados em notas marcadas (Dime on the Dollar) e ${usd(gs.sum)} nas ${gs.n} garagens à venda (Little Boxes). ${badge("REPORTED")}</li></ul>
   ${srcLine([PX_TIPS, PX_MONEY, "https://www.vice.com/en/article/gta-6-wanted-system-explained/", PX])}
-  <p>Onde vender o que roubou: ${A(G + "/contatos", "receptadores")}.</p>`);
+  <p>Onde vender o que roubou: ${A(G + "/contatos", "receptadores")}. Seu avanço nessas metas: ${cntLink("contadores do Clube Platina")}.</p>`); };
 
 /* ---------- 4. atributos ---------- */
 const STAT = [
@@ -157,18 +144,6 @@ const atributos = () => P.pd("Habilidades e atributos", `${back()}<h1>Habilidade
   <details class="pdg-spoil"><summary><b>Perfil e finais</b><span>spoiler leve</span></summary><p>Segundo a PowerPyx, alguns finais exigem um perfil específico. A sugestão do guia é manter Professional primeiro e só depois partir para a bagunça.</p></details>${srcLine(PX_PROF)}`);
 
 /* ---------- 5. atividades ---------- */
-const ACT = [
-  ["Corridas", "40 únicas em 6 séries", "Vença 20 (troféu) · 30 para o 100%", PX_RACE],
-  ["Drones Top Fun", "14 locais · 42 provas", "Uma vitória por local (troféu) · todas no 100%", PX_DRONE],
-  ["Estandes de tiro", "2 estandes · 12 desafios · 42 ouros", "Ouro em tudo (The Shootist)", PX_RANGE],
-  ["Meditação", "10 pontos · 18 sessões", "Todas (troféu) · 15 no 100%", PX_MED],
-  ["Pesca e peixes", "35 espécies", "Estudar nadando já conta", PX_FISH],
-  ["Golfe", "5 campos (3 de minigolfe)", "2 minigolfes no 100%", PX_GOLF],
-  ["Sinuca", "7 oponentes · 17 mesas", "5 oponentes no 100%", PX_POOL],
-  ["Fliperama e videogame", "4 jogos", "Zerar 1 (Stick Fiddler) · abrir os 4 no 100%", PX_ARC],
-  ["Acrobacias", "397: 130 saltos, 202 sob pontes, 40 voos de faca, 25 base jumps", "250 (troféu) · 300 no 100%", PX],
-  ["Desafios", "80", "50 (troféu) · 70 no 100%", PX_CHAL],
-];
 const RACES = [
   ["Hit 'N Run VC", "9", "Vice City: Salton, La Perle, Ocean Beach, Gloriana Key", "Missão opcional “Join a Street Race”, após “Dealer's Choice” (Cap. 3)"],
   ["Animal Crackers", "8", "Condados de Lummox e Mariana: Grayson, Redshaw's, Ranchers, Big Pine", "Explorando"],
@@ -183,9 +158,26 @@ const RANGE = [["Griffin Shooting Range", "Noroeste de Vice City", "6 desafios �
 const GOLF = [["King Gator Adventure Golf", "Minigolfe", "Buckskin Swamp (Vice-Dale)"], ["Frontier Adventure Golf", "Minigolfe", "Waning Sands (Leonard)"], ["Dino Golf Challenge", "Minigolfe", "Frogswater (Kelly)"], ["Leaf Links Golf Challenge", "Campo completo", "Leaf Links, Vice Beach"], ["Mount Hailes Golf Challenge", "Campo completo", "Mount Hailes Club, Waning Sands"]];
 const POOL = [["The Rusty Anchor", "Key Lento (Mariana); o oponente nem sempre está lá"], ["Skeeter's", "Hamlet, borda sul (Vice-Dale)"], ["Zotico's", "Balsero, Vice City"], ["The Thirsty Wolf", "Belville (Leonard)"], ["Jacob's Tavern", "Millport (Lummox), ao lado da Pay 'n' Spray"], ["Delights Cabaret", "Port Gellhorn (Kelly); se perder até o fim do Cap. 2, volte quando reabrir"], ["Kowaachobee Cafe & Bar", "Buckskin Swamp (Kelly)"]];
 const ARC = [["Tenebrae Lux", "Console JoySystem em casa; indisponível no Cap. 2"], ["Street Trash III", "Console JoySystem em casa; indisponível no Cap. 2"], ["Time Jackers Rewind", "Console JoySystem em casa; indisponível no Cap. 2"], ["Bang For Your Buck", "Máquinas de fliperama, como a da Bargain World em Port Gellhorn"]];
+/* [atividade, quantidade, meta, fonte]: números lidos das metas e dos contadores, nunca copiados */
+const ACT = () => {
+  const all = (id) => (TG(id).target === TG(id).total ? "todas" : num(TG(id).target));
+  return [
+    ["Corridas", `${num(TG("P22").total)} únicas em ${RACES.length} séries`, `Vença ${num(tGoal("races", "Earn Cash, Not Kudos"))} (troféu) · ${num(TG("P22").target)} para o 100%`, PX_RACE],
+    ["Drones Top Fun", `${DRONE.length} locais · ${num(TG("P29").total)} provas`, `Uma vitória por local (troféu) · ${all("P29")} no 100%`, PX_DRONE],
+    ["Estandes de tiro", `${RANGE.length} estandes · 12 desafios · ${num(TG("P24").total)} ouros`, "Ouro em tudo (The Shootist)", PX_RANGE],
+    ["Meditação", `${MED.length} pontos · ${num(TG("P21").total)} sessões`, `Todas (troféu) · ${num(TG("P21").target)} no 100%`, PX_MED],
+    ["Pesca e peixes", "35 espécies", "Estudar nadando já conta", PX_FISH],
+    ["Golfe", `${GOLF.length} campos (${GOLF.filter((g) => g[1] === "Minigolfe").length} de minigolfe)`, `${num(TG("P27").target)} minigolfes no 100%`, PX_GOLF],
+    ["Sinuca", `${num(TG("P26").total)} oponentes · 17 mesas`, `${num(TG("P26").target)} oponentes no 100%`, PX_POOL],
+    ["Fliperama e videogame", `${num(TG("P25").total)} jogos`, `Zerar 1 (Stick Fiddler) · abrir ${TG("P25").target === TG("P25").total ? "todos" : num(TG("P25").target)} no 100%`, PX_ARC],
+    ["Acrobacias", `${num(TG("P30").total)} de quatro tipos (detalhe nos contadores)`, `${num(tGoal("stunts", "Cunning Stunts"))} (troféu) · ${num(TG("P30").target)} no 100%`, PX],
+    ["Desafios", num(TG("P31").total), `${num(tGoal("chal", "One Last Thing"))} (troféu) · ${num(TG("P31").target)} no 100%`, PX_CHAL],
+  ];
+};
 const atividades = () => P.pd("Atividades", `${back()}<h1>Atividades</h1><p class="from">Contagens, onde ficam e quanto cada uma pede para troféus e 100%. ${badge("REPORTED")}</p>
-  ${stats([["40", "corridas"], ["42", "provas de drone"], ["12", "desafios de tiro"], ["18", "meditações"], ["35", "peixes"], ["80", "desafios"]])}
-  ${`<div class="scroll"><table class="pd-table pdg-t"><thead><tr><th>Atividade</th><th>Quantidade</th><th>Meta</th><th>Fonte</th></tr></thead><tbody>${ACT.map(([a, b, c, s]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td><td>${esc(c)}</td><td class="pd-src">${srcs(s)}</td></tr>`).join("")}</tbody></table></div>`}
+  ${stats([[num(TG("P22").total), "corridas"], [num(TG("P29").total), "provas de drone"], ["12", "desafios de tiro"], [num(TG("P21").total), "meditações"], ["35", "peixes"], [num(TG("P31").total), "desafios"]])}
+  ${`<div class="scroll"><table class="pd-table pdg-t"><thead><tr><th>Atividade</th><th>Quantidade</th><th>Meta</th><th>Fonte</th></tr></thead><tbody>${ACT().map(([a, b, c, s]) => `<tr><th>${esc(a)}</th><td>${esc(b)}</td><td>${esc(c)}</td><td class="pd-src">${srcs(s)}</td></tr>`).join("")}</tbody></table></div>`}
+  <p>Para registrar o seu avanço em cada meta, use os ${cntLink("contadores do Clube Platina")}.</p>
   <div class="pd-note">Alguns guias resumem como “12 estandes de tiro”. O guia detalhado da PowerPyx esclarece: são <b>2 estandes</b> com 12 desafios no total. O passe (waiver) custa US$ 5 e alugar a arma, US$ 10 por desafio.</div>
   <h2>Corridas</h2><p>Cada corrida cobra inscrição e aluguel do veículo; vencer dá lucro.</p>${T(["Série", "Provas", "Onde", "Como liberar"], RACES)}${srcLine(PX_RACE)}
   <h2>Estandes de tiro</h2>${T(["Estande", "Onde", "Desafios"], RANGE)}${srcLine(PX_RANGE)}
@@ -203,13 +195,18 @@ const GAR = [
   ["Port Gellhorn Station Garage", "História · “Daily Driver” (Cap. 2)", "Grátis", "1"], ["Thompson Court Garage", "História · Cap. 4", "Grátis", "2"], ["NE 15th Street Garage", "História · Cap. 5", "Grátis", "2"], ["Pegassi Residences Garage", "História · Cap. 5", "Grátis", "3"],
   ["Mcclane Garage", "Achado: interaja com o portão", "Grátis", "1 (deduzido)"], ["Southside Storage", "Prêmio: todos os murais 1010", "Grátis", "1"], ["Domestic Timbers", "Prêmio: fim das missões do Randy", "Grátis", "1"],
 ];
-const lojas = () => P.pd("Lojas, garagens e propriedades", `${back()}<h1>Lojas, garagens e propriedades</h1><p class="from">Quantas lojas de cada tipo existem e todas as garagens do jogo. ${badge("REPORTED")}</p>
+/* garagens à venda: quantas e quanto custam todas, contadas na lista acima */
+const garSale = () => { const f = GAR.filter((g) => g[1] === "Compra"); return { n: f.length, sum: f.reduce((a, g) => a + (+g[2].replace(/\D/g, "") || 0), 0) }; };
+const garSlots = () => GAR.reduce((a, g) => a + (parseInt(g[3], 10) || 0), 0);
+window.LEO_GUIDE = { garages: GAR, droneSites: DRONE };
+const LISTS = { garagesForSale: () => GAR.filter((g) => g[1] === "Compra"), droneSites: () => DRONE, garages: () => GAR };
+const lojas = () => { const gs = garSale(), sl = garSlots(); return P.pd("Lojas, garagens e propriedades", `${back()}<h1>Lojas, garagens e propriedades</h1><p class="from">Quantas lojas de cada tipo existem e todas as garagens do jogo. ${badge("REPORTED")}</p>
   <h2>Lojas</h2>${T(["Tipo", "Quantas", "Dica"], SHOPS)}<p>A PowerPyx também mapeia lojas de conveniência, fast-food, cafés, lojas de bebida, bares e ambulantes, sem contagem publicada.</p>${srcLine([PX, PX_TIPS])}
-  <h2>Garagens</h2>${stats([["15", "garagens"], ["8", "à venda: US$ 160.000 no total"], ["21", "vagas (19 + 2 na rua)"]])}
-  <p>As oito à venda ficam no app <b>Vice City Real Estate</b>, liberado logo depois de “Daily Driver” (Cap. 2). Comprar todas dá o troféu Little Boxes. Os nomes das missões que liberam as garagens de história podem ser spoiler; veja na fonte.</p>
+  <h2>Garagens</h2>${stats([[String(GAR.length), "garagens"], [String(gs.n), `à venda: ${usd(gs.sum)} no total`], [String(sl + 2), `vagas (${sl} + 2 na rua)`]])}
+  <p>As garagens à venda ficam no app <b>Vice City Real Estate</b>, liberado logo depois de “Daily Driver” (Cap. 2). Comprar todas dá o troféu Little Boxes. Os nomes das missões que liberam as garagens de história podem ser spoiler; veja na fonte.</p>
   ${T(["Garagem", "Como conseguir", "Preço", "Vagas"], GAR)}${srcLine(PX_GAR)}
-  <h2>Veículo pessoal</h2><ul><li>A partir do Cap. 2, registre um carro roubado como veículo pessoal e chame-o pelo app <b>Scooter Bros</b>. O troféu On the Spot pede 10 veículos registrados, e para isso você precisa de vagas livres. ${badge("REPORTED")}</li></ul>${srcLine([PX_TIPS, PX])}
-  <h2>Casas</h2><p>Não há um sistema de compra de casas confirmado: os esconderijos vêm da história. ${badge("REPORTED")}</p>${srcLine("https://gtabase.com/gta-6/properties/")}`);
+  <h2>Veículo pessoal</h2><ul><li>A partir do Cap. 2, registre um carro roubado como veículo pessoal e chame-o pelo app <b>Scooter Bros</b>. O troféu On the Spot pede ${num(tGoal("scooter", "On the Spot"))} veículos registrados, e para isso você precisa de vagas livres. ${badge("REPORTED")}</li></ul>${srcLine([PX_TIPS, PX])}
+  <h2>Casas</h2><p>Não há um sistema de compra de casas confirmado: os esconderijos vêm da história. ${badge("REPORTED")}</p>${srcLine("https://gtabase.com/gta-6/properties/")}`); };
 
 /* ---------- 7. dicas para iniciantes ---------- */
 const TIPS = [
@@ -217,7 +214,7 @@ const TIPS = [
   ["Deslocamento", [["Táxi e RydeMe", "Olhe para o motorista (L2/LT) e segure Triângulo/Y para pagar US$ 100 e pular a viagem. RydeMe chega depois do Cap. 2; o preço sobe com a distância."], ["Piloto automático", "Marque um ponto, segure baixo, aperte Options, segure Círculo/B; R2/RT acelera."], ["Combustível", "Todo veículo gasta, inclusive aviões e helicópteros. Sem combustível no ar? Roube outro: eles reaparecem nos mesmos lugares."], ["Desfazer a névoa do mapa", "Chame um táxi até um avião e voe; o mapa inteiro leva de 2 a 3 horas."]]],
   ["Polícia", [["Moto esportiva", "Costure o trânsito e saia da área de busca."], ["4 estrelas ou mais", "Siga os trilhos no sudoeste de Vice City ou o túnel de trem ao norte de Ambrosia e derrube os helicópteros. Depois, pinte o carro na Pay 'n' Spray."], ["Disfarce", "Bandana, óculos ou boné pela roda de itens atrapalham o reconhecimento. Ícones vermelhos no canto superior direito mostram os crimes registrados."], ["Abaixar no carro", "Segure Círculo dirigindo para se abaixar atrás do volante."]]],
   ["Combate e saúde", [["Colete", "Recarregue na Ammu-Nation e equipe pela roda de itens."], ["Cura", "Zombix (L1+Quadrado / LB+X) recupera meia vida; Adrenaline (L1+Triângulo / LB+Y) recupera mais."], ["Porta do carro", "Dirigindo, Quadrado/X bate a porta em quem estiver perto; de moto, chuta."], ["Acessibilidade", "Combate acessível e dano reduzido ao veículo ficam em Configurações > Jogabilidade. Mudam bastante o equilíbrio: use só se travar ou para limpar colecionáveis."]]],
-  ["Coleção e progresso", [["Registrar veículos", "Segure cima no direcional em vez de abrir o app WAiNK."], ["Estudar animais", "Olhe pelo binóculo e segure R1/RB. O 100% pede 100 dos 255 animais."], ["Consertar o carro de graça", "Salve manualmente e recarregue. No Cap. 1, isso também leva de volta para casa."], ["Sem cheats", "Cheats desativam troféus e o salvamento. O jogo tem 15 saves manuais e 1 automático."]]],
+  ["Coleção e progresso", [["Registrar veículos", "Segure cima no direcional em vez de abrir o app WAiNK."], ["Estudar animais", `Olhe pelo binóculo e segure R1/RB. O 100% pede ${num(TG("P35").target)} dos ${num(TG("P35").total)} animais.`], ["Consertar o carro de graça", "Salve manualmente e recarregue. No Cap. 1, isso também leva de volta para casa."], ["Sem cheats", "Cheats desativam troféus e o salvamento. O jogo tem 15 saves manuais e 1 automático."]]],
   ["Conforto", [["Noite escura", "Durma até de manhã e ajuste o brilho em Configurações > Tela > Calibração de brilho."], ["Roupas", "Passe o cursor sobre o ícone da loja para ver a marca e o que ela vende."]]],
 ];
 const dicas = () => P.pd("Dicas para iniciantes", `${back()}<h1>Dicas para iniciantes</h1><p class="from">Atalhos e hábitos que poupam horas, tirados de guias publicados. Comandos no padrão PlayStation / Xbox. ${badge("REPORTED")}</p>
@@ -232,18 +229,18 @@ const SUB = {
   dinheiro: ["Dinheiro", "Do assalto de loja ao cofre de US$ 205 mil", dinheiro],
   atributos: ["Habilidades e atributos", "Força, Cardio, Foco e perfil criminal", atributos],
   atividades: ["Atividades", "Corridas, drones, tiro, meditação, golfe, sinuca, pesca", atividades],
-  lojas: ["Lojas e garagens", "Quantas lojas existem e as 15 garagens com preço", lojas],
+  lojas: ["Lojas e garagens", `Quantas lojas existem e as ${GAR.length} garagens com preço`, lojas],
   dicas: ["Dicas para iniciantes", "Atalhos de mapa, polícia, cura e coleção", dicas],
 };
 /* itens para o filtro do índice e para a busca */
-const ITEMS = [
+const ITEMS = () => [
   ...CH.map(([c, t, l]) => ({ t: c + (t ? " · " + t : ""), d: l.length + " entradas (abra a página para ver os nomes)", u: "missoes" })),
-  ...SF.map((r) => ({ t: r[0], d: r[1] + " · Cap. " + r[3] + " · S&F: " + r[4], u: "contatos" })),
+  ...SF().map((r) => ({ t: r[0], d: r[1] + " · Cap. " + r[3] + " · S&F: " + r[4], u: "contatos" })),
   ...FENCE.map((r) => ({ t: r[0] + " (receptador)", d: r[1] + " · " + r[2], u: "contatos" })),
   ...MONEY.map((r) => ({ t: r[1], d: r[0] + " · " + r[3], u: "dinheiro" })),
   ...STAT.map((r) => ({ t: r[0], d: r[2], u: "atributos" })),
   ...PROF.map((r) => ({ t: "Perfil " + r[0], d: r[1], u: "atributos" })),
-  ...ACT.map((r) => ({ t: r[0], d: r[1] + " · " + r[2], u: "atividades" })),
+  ...ACT().map((r) => ({ t: r[0], d: r[1] + " · " + r[2], u: "atividades" })),
   ...RACES.map((r) => ({ t: "Corrida: " + r[0], d: r[1] + " provas · " + r[2], u: "atividades" })),
   ...MED.map((r) => ({ t: "Meditação: " + r[0], d: r[1], u: "atividades" })),
   ...DRONE.map((r) => ({ t: "Drone: " + r, d: "Top Fun, 3 provas", u: "atividades" })),
@@ -260,12 +257,12 @@ const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(DIA, "");
 const indice = () => ({ ...P.pd("Guia do jogador", `<h1>Guia do jogador</h1><p class="from">Tudo o que ajuda a jogar Leonida de verdade: missões, contatos, dinheiro, atributos, atividades, lojas e dicas. Cada dado tem fonte; os nomes de missões ficam escondidos para evitar spoiler.</p>
   <div class="pdg-filter"><label for="pdg-q">Procurar no guia</label><input id="pdg-q" type="search" placeholder="Ex.: Kenton, golfe, garagem, foco, Moses" autocomplete="off"><p class="pdg-count" aria-live="polite"></p><ul class="pdg-res"></ul></div>
   <div class="pdg-cards">${Object.entries(SUB).map(([k, [t, d]]) => A(G + "/" + k, `<b>${esc(t)}</b><span>${esc(d)}</span>`, "pdg-card")).join("")}</div>
-  <h2>Em números</h2>${stats([[String(nMis), "entradas de missão (GTABase)"], [String(SF.length), "contatos com missões"], ["15", "garagens"], ["40", "corridas únicas"], ["~200 h", "para a platina (PowerPyx)"]])}
+  <h2>Em números</h2>${stats([[String(nMis), "entradas de missão (GTABase)"], [String(SF().length), "contatos com missões"], [String(GAR.length), "garagens"], [num(TG("P22").total), "corridas únicas"], ["~200 h", "para a platina (PowerPyx)"]])}
   <p>Para troféus e o checklist de 100%, use o Guia do site ${A("clubeplatina.lnd", "Clube Platina")} e a página ${A("leonidapedia.lnd/colecionaveis", "Colecionáveis")}.</p>${srcLine([PX, PX_100, GB_MIS])}`),
   after(page) {
     const q = page.querySelector("#pdg-q"), ul = page.querySelector(".pdg-res"), cnt = page.querySelector(".pdg-count");
     if (!q || !ul) return;
-    const idx = ITEMS.map((it) => ({ it, n: norm(it.t + " " + it.d + " " + SUB[it.u][0]) }));
+    const idx = ITEMS().map((it) => ({ it, n: norm(it.t + " " + it.d + " " + SUB[it.u][0]) }));
     const run = () => {
       const terms = norm(q.value).split(/\s+/).filter(Boolean);
       if (!terms.length) { ul.innerHTML = ""; cnt.textContent = ""; return; }
@@ -290,10 +287,10 @@ const KW = {
   dicas: "dicas iniciantes truques tips tricks começar polícia fast travel táxi combustível",
 };
 P.extra.push({ url: G, title: "Guia do jogador · Leonidapedia", text: "guia do jogador como jogar ajuda detonado " + Object.values(KW).join(" ") });
-Object.entries(SUB).forEach(([k, [t, d]]) => P.extra.push({ url: G + "/" + k, title: t + " · Guia do jogador", text: d + " " + KW[k] + " " + ITEMS.filter((i) => i.u === k).map((i) => i.t + " " + (k === "missoes" ? "" : i.d)).join(" ") }));
+/* texto calculado na hora da busca: contatos e atividades dependem de plat.js, que carrega depois */
+Object.entries(SUB).forEach(([k, [t, d]]) => P.extra.push({ url: G + "/" + k, title: t + " · Guia do jogador", get text() { return d + " " + KW[k] + " " + ITEMS().filter((i) => i.u === k).map((i) => i.t + " " + (k === "missoes" ? "" : i.d)).join(" "); } }));
 /* entradas finas para quem procura um nome exato */
-SF.forEach((r) => P.extra.push({ url: G + "/contatos", title: r[0] + " · contato", text: `${r[0]} missões ${r[1]} capítulo ${r[3]} Strangers & Freaks ${r[4]}` }));
-[["Garagens: preços e vagas", "lojas", "garagem garage Vice City Real Estate Little Boxes " + GAR.map((g) => g[0]).join(" ")], ["Meditação: os 10 pontos", "atividades", "meditar meditation Positive Mental Attitude " + MED.map((m) => m[0] + " " + m[1]).join(" ")], ["Drones Top Fun: 14 locais", "atividades", "drone race corrida " + DRONE.join(" ")], ["Perfil criminal", "atributos", "Professional Hardened Violent Psycho Irredeemable polícia"]]
+[["Garagens: preços e vagas", "lojas", "garagem garage Vice City Real Estate Little Boxes " + GAR.map((g) => g[0]).join(" ")], [`Meditação: os ${MED.length} pontos`, "atividades", "meditar meditation Positive Mental Attitude " + MED.map((m) => m[0] + " " + m[1]).join(" ")], [`Drones Top Fun: ${DRONE.length} locais`, "atividades", "drone race corrida " + DRONE.join(" ")], ["Perfil criminal", "atributos", "Professional Hardened Violent Psycho Irredeemable polícia"]]
   .forEach(([t, k, x]) => P.extra.push({ url: G + "/" + k, title: t, text: x }));
 }
 }

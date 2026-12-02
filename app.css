@@ -242,9 +242,6 @@ table{color:inherit;font:inherit}
 .lk-opts .lk-full{margin-left:6px}
 /* boot crackeado */
 .boot-crk{background:#000;padding:16px}
-.crk-post{position:absolute;inset:0;margin:0;padding:clamp(16px,4vw,44px);font:clamp(11px,1.5vw,14px)/1.6 ui-monospace,Consolas,"Courier New",monospace;color:#bdb3c9;white-space:pre-wrap;overflow:hidden;text-align:left}
-.crk-post b{color:#fff}.crk-post i{font-style:normal;font-weight:700}
-.crk-post .g{color:#4cff7a}.crk-post .y{color:#ffd24a}.crk-post .r{color:#ff4d6d}
 .crk-logo:not([hidden]){display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;animation:bootin .7s var(--ease) both}
 .crk-logo .boot-mark{filter:drop-shadow(0 8px 40px rgba(255,61,127,.35))}
 .crk-tag{margin:14px 0 0;font:600 13px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:#8d7f9c}
@@ -270,7 +267,6 @@ table{color:inherit;font:inherit}
 
 .crk-dots::after{content:"";animation:crkdots .9s steps(4) forwards}
 @keyframes crkdots{0%{content:""}25%{content:"▓"}50%{content:"▓▓▓"}75%{content:"▓▓▓▓▓"}100%{content:"▓▓▓▓▓▓▓ 100%"}}
-.crk-post{animation:none}
 
 /* boot estilo MacBook: fruta branca, barra fina */
 .boot-crk{background:#000}

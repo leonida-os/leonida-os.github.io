@@ -37,7 +37,7 @@ add("vice-city", [["Vice Beach e Washington Beach", "Outras praias citadas por g
 add("leonida-keys", [["Leonida Bay e Straits", "Águas entre as ilhas."]]);
 add("grassrivers", [["Tola Bay", "Baía da região."], ["Paradise Garage", "Perto de Watson Bay."]]);
 add("port-gellhorn", [["Borrachero Sound", "Enseada próxima."], ["Crude Islands", "Ilhas ao largo."], ["Gellhorn International Raceway", "Autódromo ao sul."]]);
-const kal = L.regions.find((x) => x.id === "mount-kalaga"); if (kal) { kal.county = "Lummox"; add("mount-kalaga", [["Divisa com Gloriana", "Fronteira norte, a versão do jogo para a divisa Flórida–Geórgia (Game Informer)."]]); }
+add("mount-kalaga", [["Divisa com Gloriana", "Fronteira norte, a versão do jogo para a divisa Flórida–Geórgia (Game Informer)."]]);
 
 /* tabelas */
 const T = (rows, head) => `<div class="scroll"><table class="pd-table">${head ? `<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead>` : ""}<tbody>${rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${badge(r[2])}</td><td class="pd-src">${srcs(r[3])}</td></tr>`).join("")}</tbody></table></div>`;

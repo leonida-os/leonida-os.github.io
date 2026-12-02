@@ -1,4 +1,4 @@
-/* Guia da Platina: próximo passo, plano por capítulo, troféus, contadores, Strangers & Freaks, metas de 100% e backup.
+/* Guia da Platina: próximo passo, plano por capítulo, troféus, contadores (com as metas de 100%), Strangers & Freaks e backup.
    Dados em plat.js (window.LEO_PLAT). Chaves: leo:trophies, leo:roadmap, leo:progress (compatíveis com a versão anterior) e leo:plat (capítulo e linhas de estranhos). */
 {
 const esc = window.esc;
@@ -15,8 +15,8 @@ const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } 
 const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(new RegExp("[\\u0300-\\u036f]", "g"), "").replace(/[^a-z0-9]+/g, "-");
 const fmt = (v, money) => (money ? "US$ " : "") + Number(v || 0).toLocaleString("pt-BR");
 const ext = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t || host(u))} ↗</a>`;
-const ALIAS = { roteiro: "agora", colecao: "contadores" };
-const TABS = [["agora", "Agora"], ["capitulos", "Capítulos"], ["trofeus", "Troféus"], ["contadores", "Contadores"], ["estranhos", "Estranhos"], ["metas", "Metas de 100%"], ["backup", "Backup"]];
+const ALIAS = { roteiro: "agora", colecao: "contadores", metas: "contadores" };
+const TABS = [["agora", "Próximo passo"], ["capitulos", "Capítulos"], ["trofeus", "Troféus"], ["contadores", "Contadores e 100%"], ["estranhos", "Estranhos"], ["backup", "Backup"]];
 
 /* Confete leve em canvas, sem biblioteca. Respeita "reduzir movimento". */
 function confetti(host, big) {
@@ -53,15 +53,32 @@ R.progress = (body, win, arg) => {
   const byName = Object.fromEntries(T.map((t) => [t.name, t]));
   const plat = T.find((t) => t.type === "platinum");
   const base = T.filter((t) => t.type !== "platinum");
-  const CN = Object.fromEntries((P.counters || []).map((c) => [c.id, c]));
+  /* Contadores: o total e a meta de 100% vêm de LEO_CASES.targets pela key (fonte única); listas (garagens, drones) de LEO_GUIDE (data3.js).
+     Cada meta do checklist aparece uma vez: com o contador do Guia da Platina quando existe, senão com um contador simples. */
+  const GUIDE = window.LEO_GUIDE || {};
+  const LIST = { garagesForSale: () => (GUIDE.garages || []).filter((g) => g[1] === "Compra"), droneSites: () => GUIDE.droneSites || [], garages: () => GUIDE.garages || [] };
+  const listN = (k) => (LIST[k] ? LIST[k]().length : 0) || null;
+  const TGT = Object.fromEntries((C.targets || []).map((t) => [t.id, t]));
+  const resolve = (c) => {
+    const t = TGT[c.key], total = t ? t.total ?? null : c.all ? listN(c.all) : null;
+    const val = (x) => (x === "all" ? total : x === "100%" ? t?.target : x);
+    const goals = (c.goals || []).map((g) => [val(g[0]), g[1]]).filter((g) => g[0] > 0);
+    if (t) goals.push([t.target, "100%"]);
+    return { ...c, t, max: total ?? c.max ?? null, goals: goals.sort((a, b) => a[0] - b[0]) };
+  };
+  const byKey = Object.fromEntries((P.counters || []).map((c) => [c.key, c]));
+  const ALLC = [...(C.targets || []).map((t) => resolve(byKey[t.id] || { id: t.id, key: t.id, name: t.title, money: t.target > 1000, goals: [] })), ...(P.counters || []).filter((c) => !TGT[c.key]).map(resolve)];
+  const CN = Object.fromEntries(ALLC.map((c) => [c.id, c]));
+  const nS = (P.strands || []).filter((s) => s.counts).length;
   const save = () => { st.set("trophies", got); st.set("roadmap", road); st.set("progress", prog); st.set("plat", me); };
   const nGot = () => base.filter((t) => got[t.id]).length;
   const pct = () => (base.length ? Math.round((nGot() / base.length) * 100) : 0);
   const strandsDone = () => (P.strands || []).filter((s) => s.counts && me.strands[s.id]).length;
+  const mapMarks = (ks) => { let v = []; try { v = JSON.parse(localStorage.getItem("leo:poiv") || "[]"); } catch { /* */ } return v.filter((x) => ks.some((k) => x.startsWith("c:" + k + ":"))).length; };
   const cval = (c) => (c.id === "strands" ? strandsDone() : +prog[c.key] || 0);
   /* ratio de progresso de um troféu pelos contadores ligados (primeiro objetivo que cita o troféu) */
   function tRatio(t) {
-    if (t.name === "Strangers & Freaks") return strandsDone() / 8;
+    if (t.name === "Strangers & Freaks") return nS ? strandsDone() / nS : null;
     let best = null;
     for (const id of t.cnt || []) { const c = CN[id]; if (!c) continue; const g = c.goals.find((x) => x[1] === t.name); if (g) best = Math.min(1, cval(c) / g[0]); }
     return best;
@@ -72,7 +89,7 @@ R.progress = (body, win, arg) => {
     const storyLeft = Math.max(0, (6 - me.ch) / 5);
     const tg = (C.targets || []).filter((t) => t.target > 0);
     const ckLeft = tg.length ? 1 - tg.reduce((a, t) => a + Math.min(1, (+prog[t.id] || 0) / t.target), 0) / tg.length : 1;
-    const sfLeft = 1 - strandsDone() / 8;
+    const sfLeft = nS ? 1 - strandsDone() / nS : 0;
     const lo = st0[0] * storyLeft + ck[0] * ckLeft + sf[0] * sfLeft, hi = st0[1] * storyLeft + ck[1] * ckLeft + sf[1] * sfLeft;
     return [Math.round(lo), Math.round(hi)];
   }
@@ -124,7 +141,7 @@ R.progress = (body, win, arg) => {
       <div class="pl-stats">
         <div><b>${nGot()}/${base.length}</b><span>troféus</span></div>
         <div><b>${tgDone}/${tg.length}</b><span>metas de 100%</span></div>
-        <div><b>${strandsDone()}/8</b><span>linhas de estranhos</span></div>
+        <div><b>${strandsDone()}/${nS}</b><span>linhas de estranhos</span></div>
         <div><b>${lo === hi ? `~${lo}` : `${lo}–${hi}`} h</b><span>restantes (estimativa)</span></div>
       </div>
       <p class="pl-fine">Horas: soma das fases da PowerPyx (história 60–80 h, checklist ~100 h, estranhos ~10 h), descontando o que você já registrou.</p>
@@ -155,13 +172,14 @@ R.progress = (body, win, arg) => {
   function cMini(c, t) {
     const v = cval(c);
     const g = c.goals.find((x) => x[1] === t.name) || c.goals[0];
+    if (!g) return "";
     return `<div class="pl-mc"><span>${esc(c.name)}</span><b>${fmt(v, c.money)} / ${fmt(g[0], c.money)}</b>${c.id === "strands" ? "" : c.money ? `<input type="number" inputmode="numeric" min="0" step="1000" value="${v}" data-set="${c.id}" aria-label="${esc(c.name)}">` : `<button class="btn" data-inc="${c.id}" data-s="-1" aria-label="Menos">−</button><button class="btn" data-inc="${c.id}" data-s="1" aria-label="Mais">+</button>`}</div>`;
   }
   function row(t) {
     const ok = !!got[t.id], o = F.open === t.id, r = tRatio(t);
     return `<div class="pt-tr pl-tr ${ok ? "ok" : ""} ${o ? "open" : ""}"><button class="pt-chk" data-got="${t.id}" aria-pressed="${ok}" aria-label="${ok ? "Desmarcar" : "Marcar"} ${esc(t.name)}" style="--c:${TYPE[t.type]?.[1] || "#ccc"}">${ok ? "✓" : ""}</button>
       <button class="pt-tb" data-open="${t.id}" aria-expanded="${o}"><b>${esc(t.name)}${t.missable ? ` <em class="pt-m">perdível</em>` : ""}${t.who ? ` <em class="pl-who">${esc(WHO[t.who])}</em>` : ""}</b><small>${esc(TYPE[t.type]?.[0] || "")} · ${esc(CAT[t.category] || "")} · ${esc(CHN(t.ch))}${t.desc_en ? " · " + esc(t.desc_en) : ""}</small>${r != null && !ok ? `<span class="pl-bar sm"><i style="--w:${Math.round(r * 100)}%"></i></span>` : ""}</button>
-      ${o ? `<div class="pt-tip"><div class="pl-meta">${meta(t)}</div><p>${esc(t.pt || "Sem dica publicada ainda.")}</p>${t.steps.length ? `<ol class="pl-steps">${t.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}${t.cnt.length ? `<div class="pl-mcs">${t.cnt.map((id) => (id === "strands" ? { id: "strands", name: "Linhas que contam", goals: [[8, t.name]] } : CN[id])).filter(Boolean).map((c) => cMini(c, t)).join("")}</div>` : ""}<div class="pl-act">${links(t)}${t.name === "Strangers & Freaks" ? `<button class="pl-lk" data-tab="estranhos">Ver as 8 linhas</button>` : ""}</div>${t.src ? `<p class="pt-src">Fonte: ${ext(t.src)}</p>` : ""}</div>` : ""}</div>`;
+      ${o ? `<div class="pt-tip"><div class="pl-meta">${meta(t)}</div><p>${esc(t.pt || "Sem dica publicada ainda.")}</p>${t.steps.length ? `<ol class="pl-steps">${t.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>` : ""}${t.cnt.length ? `<div class="pl-mcs">${t.cnt.map((id) => (id === "strands" ? { id: "strands", name: "Linhas que contam", goals: [[nS, t.name]] } : CN[id])).filter(Boolean).map((c) => cMini(c, t)).join("")}</div>` : ""}<div class="pl-act">${links(t)}${t.name === "Strangers & Freaks" ? `<button class="pl-lk" data-tab="estranhos">Ver as ${nS} linhas</button>` : ""}</div>${t.src ? `<p class="pt-src">Fonte: ${ext(t.src)}</p>` : ""}</div>` : ""}</div>`;
   }
   function trofeus() {
     const L = base.filter((t) => (F.type === "todos" || t.type === F.type) && (F.cat === "todas" || t.category === F.cat) && (!F.miss || t.missable) && (!F.hide || !got[t.id]) && (!F.now || t.ch <= me.ch) && (!F.q || (t.name + " " + t.desc_en + " " + t.pt).toLowerCase().includes(F.q.toLowerCase())));
@@ -173,26 +191,38 @@ R.progress = (body, win, arg) => {
       <p class="pt-hint">Toque no nome para ver o passo a passo. Toque no círculo para marcar como obtido.</p>
       <div class="pt-list">${L.map(row).join("") || `<p class="sub">Nenhum troféu com esses filtros.</p>`}</div>${plat ? `<div class="pt-plat ${got[plat.id] ? "ok" : ""}"><b>${esc(plat.name)}</b><span>${esc(plat.desc_en || "Obtenha todos os troféus.")}</span></div>` : ""}`;
   }
-  function contadores() {
-    return `<p class="pt-hint">Cada contador mostra a meta do troféu e a do 100%. Os valores são os mesmos da aba Metas de 100%.</p>
-      <div class="pl-cnts">${(P.counters || []).map((c) => { const v = cval(c), top = Math.max(...c.goals.map((g) => g[0])), w = Math.min(100, (v / top) * 100); return `<div class="pl-cn ${v >= top ? "ok" : ""}"><div class="pl-cnh"><b>${esc(c.name)}</b><span>${fmt(v, c.money)}${c.max && !c.money ? ` de ${c.max}` : ""}</span></div>
+  function card(c) {
+    const v = cval(c), top = Math.max(1, ...c.goals.map((g) => g[0])), w = Math.min(100, (v / top) * 100);
+    return `<div class="pl-cn ${v >= top ? "ok" : ""}" id="pl-c-${esc(c.id)}"><div class="pl-cnh"><b>${esc(c.name)}</b><span>${fmt(v, c.money)}${c.max && !c.money ? ` de ${fmt(c.max)}` : ""}</span></div>
         <div class="pl-track"><i style="--w:${w}%"></i>${c.goals.map((g) => `<em class="pl-tick ${v >= g[0] ? "ok" : ""}" style="left:${Math.min(100, (g[0] / top) * 100)}%"></em>`).join("")}</div>
-        <div class="pl-goals">${c.goals.map((g) => { const tr = byName[g[1]]; return `<span class="${v >= g[0] ? "ok" : ""}">${v >= g[0] ? "✓" : "○"} ${fmt(g[0], c.money)} · ${tr ? `<button class="pl-gl" data-jump="${tr.id}">${esc(g[1])}</button>` : esc(g[1] === "100%" ? "100%" : g[1])}${tr && v >= g[0] && !got[tr.id] ? ` <button class="pl-ready" data-got="${tr.id}">marcar troféu</button>` : ""}</span>`; }).join("")}</div>
-        <div class="pl-ctl">${c.money ? `<input type="number" inputmode="numeric" min="0" step="1000" value="${v}" data-set="${c.id}" aria-label="${esc(c.name)} em dólares">` : `<button class="btn" data-inc="${c.id}" data-s="-10" aria-label="Menos 10">−10</button><button class="btn" data-inc="${c.id}" data-s="-1" aria-label="Menos">−</button><input type="number" inputmode="numeric" min="0" max="${c.max}" value="${v}" data-set="${c.id}" aria-label="${esc(c.name)}"><button class="btn" data-inc="${c.id}" data-s="1" aria-label="Mais">+</button><button class="btn" data-inc="${c.id}" data-s="10" aria-label="Mais 10">+10</button>`}</div></div>`; }).join("")}</div>
-      <h3 class="pt-h">Totais de referência</h3><div class="pt-col">${(P.collectibles || []).map((c) => `<div><b>${esc(c.name)}${c.count ? ` <i>${c.count}</i>` : ""}</b><p>${esc(c.pt || "")}</p>${c.src ? ext(c.src) : ""}</div>`).join("")}</div>`;
+        <div class="pl-goals">${c.goals.map((g) => { const tr = byName[g[1]]; return `<span class="${v >= g[0] ? "ok" : ""}">${v >= g[0] ? "✓" : "○"} ${fmt(g[0], c.money)} · ${tr ? `<button class="pl-gl" data-jump="${tr.id}">${esc(g[1])}</button>` : esc(g[1])}${tr && v >= g[0] && !got[tr.id] ? ` <button class="pl-ready" data-got="${tr.id}">marcar troféu</button>` : ""}</span>`; }).join("")}</div>
+        <div class="pl-ctl">${c.money ? `<input type="number" inputmode="numeric" min="0" step="1000" value="${v}" data-set="${c.id}" aria-label="${esc(c.name)} em dólares">` : `<button class="btn" data-inc="${c.id}" data-s="-10" aria-label="Menos 10">−10</button><button class="btn" data-inc="${c.id}" data-s="-1" aria-label="Menos">−</button><input type="number" inputmode="numeric" min="0"${c.max ? ` max="${c.max}"` : ""} value="${v}" data-set="${c.id}" aria-label="${esc(c.name)}"><button class="btn" data-inc="${c.id}" data-s="1" aria-label="Mais">+</button><button class="btn" data-inc="${c.id}" data-s="10" aria-label="Mais 10">+10</button>`}${c.col ? `<a href="#" class="pl-onmap" data-href="leoogle.lnd/maps?col=${c.col[0]}">⌖ onde ficam (${mapMarks(c.col)} marcados no mapa)</a>` : ""}</div></div>`;
+  }
+  function colTotal(c) {
+    if (c.key) { const t = TGT[c.key]; return t ? [t.total, t.target] : [null, null]; }
+    return [c.all ? listN(c.all) : null, null];
+  }
+  function colExtra(c) {
+    if (c.all !== "garages") return "";
+    const f = LIST.garagesForSale(); if (!f.length) return "";
+    const sum = f.reduce((a, g) => a + (+String(g[2]).replace(/\D/g, "") || 0), 0);
+    return ` ${f.length} estão à venda, ${fmt(sum, true)} no total.`;
+  }
+  function contadores() {
+    const tg = (C.targets || []).filter((t) => t.target > 0), done = tg.filter((t) => (+prog[t.id] || 0) >= t.target).length;
+    const groups = [...new Set(ALLC.map((c) => (c.t ? c.t.group : "Metas só de troféus")))];
+    return `<p class="pt-hint">Cada meta aparece uma vez: o contador mostra o objetivo do troféu e o do 100%. Metas do checklist de 100% (${ext("https://www.powerpyx.com/gta-6-100-completion-checklist/", "powerpyx.com")}): ${done} de ${tg.length} completas.</p>
+      ${groups.map((g) => `<h3 class="pt-h">${esc(g)}</h3><div class="pl-cnts">${ALLC.filter((c) => (c.t ? c.t.group : "Metas só de troféus") === g).map(card).join("")}</div>`).join("")}
+      <h3 class="pt-h">Totais de referência</h3><div class="pt-col">${(P.collectibles || []).map((c) => { const [n, goal] = colTotal(c); return `<div><b>${esc(c.name)}${n ? ` <i>${fmt(n)}</i>` : ""}</b><p>${esc(c.pt || "")}${esc(colExtra(c))}${goal ? ` O 100% pede ${esc(fmt(goal))}.` : ""}</p>${c.src ? ext(c.src) : ""}${c.href ? `<a href="#" data-href="${esc(c.href)}">Ver a lista</a>` : ""}</div>`; }).join("")}</div>`;
   }
   function estranhos() {
     const n = strandsDone(), sf = byName["Strangers & Freaks"];
-    return `<div class="pl-sfh"><div><b>${n}/8</b><span>linhas que contam para Strangers & Freaks</span></div><div class="pl-bar"><i style="--w:${(n / 8) * 100}%"></i></div>${sf && n >= 8 && !got[sf.id] ? `<button class="btn hot" data-got="${sf.id}">Marcar Strangers & Freaks</button>` : ""}</div>
+    return `<div class="pl-sfh"><div><b>${n}/${nS}</b><span>linhas que contam para Strangers & Freaks</span></div><div class="pl-bar"><i style="--w:${nS ? (n / nS) * 100 : 0}%"></i></div>${sf && nS && n >= nS && !got[sf.id] ? `<button class="btn hot" data-got="${sf.id}">Marcar Strangers & Freaks</button>` : ""}</div>
       <p class="pt-hint">Marque a linha quando concluir todas as missões dela. O jogo não mostra quais linhas contam; esta lista é a das fontes abaixo.</p>
-      <div class="pl-sfs">${(P.strands || []).map((s) => { const ok = !!me.strands[s.id], lock = s.ch > me.ch; return `<div class="pl-sf ${ok ? "ok" : ""} ${lock ? "pl-locked" : ""}"><button class="pt-chk" data-strand="${s.id}" aria-pressed="${ok}" aria-label="${ok ? "Desmarcar" : "Marcar"} ${esc(s.name)}" style="--c:#9fd8ff">${ok ? "✓" : ""}</button><div><b>${esc(s.name)}</b><div class="pl-meta"><span>${esc(CHN(s.ch))} em diante</span>${s.who ? `<span>${esc(WHO[s.who])}</span>` : ""}${lock ? `<span class="pl-lockt">ainda não liberada</span>` : ""}</div>
+      <div class="pl-sfs">${(P.strands || []).filter((s) => s.counts).map((s) => { const ok = !!me.strands[s.id], lock = s.ch > me.ch; return `<div class="pl-sf ${ok ? "ok" : ""} ${lock ? "pl-locked" : ""}"><button class="pt-chk" data-strand="${s.id}" aria-pressed="${ok}" aria-label="${ok ? "Desmarcar" : "Marcar"} ${esc(s.name)}" style="--c:#9fd8ff">${ok ? "✓" : ""}</button><div><b>${esc(s.name)}</b><div class="pl-meta"><span>${esc(CHN(s.ch))} em diante</span>${s.who ? `<span>${esc(WHO[s.who])}</span>` : ""}${lock ? `<span class="pl-lockt">ainda não liberada</span>` : ""}</div>
         <ol class="pl-steps">${s.missions.map((m) => `<li>${esc(m)}</li>`).join("")}</ol>${s.note ? `<p class="pl-note">${esc(s.note)}</p>` : ""}<div class="pl-act">${links(s)}</div></div></div>`; }).join("")}</div>
-      <div class="pl-alert soft"><p><b>Não contam:</b> ${esc((P.notCounting || []).join(", "))}.</p><p><b>Sem confirmação nas fontes:</b> ${esc((P.unlabeled || []).join(", "))}. Não conte com elas.</p></div>
+      <div class="pl-alert soft"><p><b>Não contam:</b> ${esc((P.strands || []).filter((s) => s.counts === false).map((s) => s.name).join(", "))}.</p><p><b>Sem confirmação nas fontes:</b> ${esc((P.strands || []).filter((s) => s.counts == null).map((s) => s.name).join(", "))}. Não conte com elas.</p><p>Missões de cada contato: ${`<a href="#" data-href="leonidapedia.lnd/guia/contatos">Guia do jogador, Contatos</a>`}.</p></div>
       <p class="pt-src">Fontes: ${(P.strandSrc || []).map((u) => ext(u)).join(" · ")}</p>`;
-  }
-  function metas() {
-    const groups = [...new Set(C.targets.map((t) => t.group))];
-    return `<p class="pt-hint">As 35 metas do checklist de 100% da PowerPyx (${ext("https://www.powerpyx.com/gta-6-100-completion-checklist/", "powerpyx.com")}). Use + e − para registrar o seu avanço.</p>${groups.map((g) => `<h3 class="pt-h">${esc(g)}</h3><div class="pg-list">${C.targets.filter((t) => t.group === g).map((t) => { const v = +prog[t.id] || 0, big = t.target > 1000, ok = v >= t.target; return `<div class="pg-row ${ok ? "ok" : ""}"><div class="pg-l"><b>${esc(t.title)}</b><small>${fmt(v, big)} / ${fmt(t.target, big)}${t.total && t.total !== t.target ? ` (de ${t.total})` : ""}</small><div class="pg-bar"><i style="width:${Math.min(100, (v / t.target) * 100)}%"></i></div></div><div class="pg-b">${big ? `<input class="pl-in" type="number" inputmode="numeric" min="0" step="1000" value="${v}" data-tset="${t.id}" aria-label="${esc(t.title)}">` : `<button class="btn" data-d="${t.id}" data-s="-1" aria-label="Menos">−</button><button class="btn" data-d="${t.id}" data-s="1" aria-label="Mais">+</button>`}<button class="btn ${ok ? "hot" : ""}" data-d="${t.id}" data-s="max">${ok ? "✓" : "Feito"}</button></div></div>`; }).join("")}</div>`).join("")}`;
   }
   function backup() {
     return `<p class="pt-hint">Tudo fica salvo só neste aparelho. Copie o código para guardar ou levar para outro aparelho, e cole aqui para restaurar.</p>
@@ -204,7 +234,7 @@ R.progress = (body, win, arg) => {
 
   function render(keep) {
     const y = keep ? body.querySelector(".pt")?.scrollTop || 0 : 0;
-    body.innerHTML = `<div class="pt pl">${head()}<div class="pt-body">${{ agora, capitulos, trofeus, contadores, estranhos, metas, backup }[F.tab]()}</div></div>`;
+    body.innerHTML = `<div class="pt pl">${head()}<div class="pt-body">${{ agora, capitulos, trofeus, contadores, estranhos, backup }[F.tab]()}</div></div>`;
     const el = body.querySelector(".pt"); el.scrollTop = y; const nav = body.querySelector(".pl-tabs"), on = nav?.querySelector(".on"); if (on && on.offsetLeft + on.offsetWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - 14;
     if (F.q && F.tab === "trofeus") { const q = body.querySelector(".pt-q"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
   }
@@ -243,13 +273,12 @@ R.progress = (body, win, arg) => {
     const tb = t.closest("[data-tab]"); if (tb) { F.tab = tb.dataset.tab; F.msg = ""; render(); return; }
     const ch = t.closest("[data-ch]"); if (ch) { me.ch = +ch.dataset.ch; save(); window.OS.blip?.("tick"); render(true); return; }
     const g = t.closest("[data-got]"); if (g) { toggle(g.dataset.got); return; }
-    const sd = t.closest("[data-strand]"); if (sd) { const id = sd.dataset.strand; me.strands[id] = !me.strands[id]; if (!me.strands[id]) delete me.strands[id]; save(); window.OS.blip?.("tick"); render(true); if (me.strands[id] && strandsDone() === 8) { fx(false); window.OS.toast?.("8 linhas: marque Strangers & Freaks"); } return; }
+    const sd = t.closest("[data-strand]"); if (sd) { const id = sd.dataset.strand; me.strands[id] = !me.strands[id]; if (!me.strands[id]) delete me.strands[id]; save(); window.OS.blip?.("tick"); render(true); if (me.strands[id] && strandsDone() === nS) { fx(false); window.OS.toast?.(`${nS} linhas: marque Strangers & Freaks`); } return; }
     const cs = t.closest("[data-case]"); if (cs) { window.OS.open("cases", cs.dataset.case); return; }
     const mp = t.closest("[data-map]"); if (mp) { window.OS.open("map", mp.dataset.map); return; }
     const jp = t.closest("[data-jump]"); if (jp) { F.tab = "trofeus"; F.open = jp.dataset.jump; F.q = ""; F.type = "todos"; F.cat = "todas"; F.hide = false; F.miss = false; F.now = false; render(); body.querySelector(".pl-tr.open")?.scrollIntoView({ block: "center" }); return; }
     const inc = t.closest("[data-inc]"); if (inc) { const c = CN[inc.dataset.inc]; if (c) setCounter(c, cval(c) + +inc.dataset.s); return; }
     const o = t.closest("[data-open]"); if (o && o.closest(".pt")) { F.open = F.open === o.dataset.open ? null : o.dataset.open; render(true); return; }
-    const d = t.closest("[data-d]"); if (d) { const x = C.targets.find((y) => y.id === d.dataset.d); const v = +prog[x.id] || 0; prog[x.id] = d.dataset.s === "max" ? (v >= x.target ? 0 : x.target) : Math.max(0, Math.min(x.total || x.target * 10, v + +d.dataset.s)); const hit = v < x.target && prog[x.id] >= x.target; save(); window.OS.blip?.("tick"); render(true); if (hit) fx(false); return; }
     if (t.closest("[data-copy]")) { const ta = body.querySelector(".pl-code"); const txt = ta.value; const ok = () => window.OS.toast?.("Código copiado"); if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(ok, () => { ta.select(); try { document.execCommand("copy"); ok(); } catch { /* */ } }); else { ta.select(); try { document.execCommand("copy"); ok(); } catch { /* */ } } return; }
     if (t.closest("[data-import]")) { doImport(body.querySelector(".pl-imp").value); return; }
     if (t.closest("[data-reset]")) { if (confirm("Apagar troféus, contadores, metas e linhas marcadas neste aparelho?")) { got = {}; road = {}; prog = {}; me = { ch: 1, strands: {} }; save(); F.msg = "Progresso apagado."; render(true); } }
@@ -258,7 +287,6 @@ R.progress = (body, win, arg) => {
     const t = e.target;
     if (t.dataset.road != null) { road[t.dataset.road] = t.checked; if (!t.checked) delete road[t.dataset.road]; save(); render(true); return; }
     if (t.dataset.set) { const c = CN[t.dataset.set]; if (c) setCounter(c, t.value); return; }
-    if (t.dataset.tset) { const x = C.targets.find((y) => y.id === t.dataset.tset); if (x) { const v = Math.max(0, Math.round(+t.value || 0)); const hit = (+prog[x.id] || 0) < x.target && v >= x.target; prog[x.id] = v; save(); render(true); if (hit) fx(false); } return; }
     if (t.dataset.f === "type") F.type = t.value; if (t.dataset.f === "cat") F.cat = t.value; if (t.dataset.f === "miss") F.miss = t.checked; if (t.dataset.f === "hide") F.hide = t.checked; if (t.dataset.f === "now") F.now = t.checked;
     if (t.dataset.f) render(true);
   });

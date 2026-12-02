@@ -13,15 +13,40 @@ const VC = [470, 430, 590, 520]; /* recorte de Vice City + Vice Beach */
 const pad2 = (n) => String(n).padStart(2, "0");
 const placeLine = `Lugares e coordenadas: ${X(GTADB, "GTA VI Landmarks Data — GTADB.ORG")} (CC BY 4.0), reconstrução de fãs que pode diferir do jogo.`;
 const fanNote = (brand) => `Site de fã não oficial. ${brand} é uma marca do universo de Grand Theft Auto, © Rockstar Games. Nada é vendido aqui.`;
-/* junta marcações duplicadas (posto + loja do mesmo posto, por exemplo) a menos de 60 unidades */
-function chain(re, not) {
-  const cat = (window.LEO_POIS?.list || []).filter((p) => p[4] != null).map((p) => { const [b, d] = String(p[2] || "").split(/,s*/); return [p[1], b || "", d || "", p[4], p[5], p[0], 0]; });
-  const list = cat.concat(places()).filter((p) => re.test(p[0]) && !(not && not.test(p[0])));
-  const out = [];
-  for (const p of list) { const d = out.find((o) => Math.hypot(o.p[3] - p[3], o.p[4] - p[4]) < 60); if (d) { d.n++; d.tags.add(p[5]); d.in = d.in || !!p[6]; } else out.push({ p, n: 1, tags: new Set([p[5]]), in: !!p[6] }); }
-  return out;
+/* pontos de uma marca no LEO_POIS ([cat,nome,área,nota,x,y,[fontes],aprox]) + visitas na mesma chave do Leoogle Maps */
+const POIV = "leo:poiv";
+const readV = () => { try { return new Set(JSON.parse(localStorage.getItem(POIV) || "[]")); } catch { return new Set(); } };
+const poiKey = (p) => p[0] + ":" + p[1];
+/* condado: o nome ou a área quando citam um; senão, o condado que as outras linhas do LEO_POIS dão para a mesma área */
+let ctyIdx = null;
+const areaToks = (s) => String(s || "").split(/[,()/]/).map((t) => t.trim()).filter((t) => t && !/County$/.test(t));
+const CTY_RE = /([A-Z][a-z]+(?:-[A-Z][a-z]+)? County)/;
+function countyOf(p) {
+  const m = String(p[1] + " " + p[2]).match(CTY_RE); if (m) return m[1];
+  if (!ctyIdx) {
+    ctyIdx = {};
+    for (const q of window.LEO_POIS?.list || []) { const c = String(q[2]).match(CTY_RE); if (c) for (const t of areaToks(q[2])) { const o = (ctyIdx[t] = ctyIdx[t] || {}); o[c[1]] = (o[c[1]] || 0) + 1; } }
+  }
+  for (const t of areaToks(p[2])) { const o = ctyIdx[t]; if (o) return Object.entries(o).sort((a, b) => b[1] - a[1])[0][0]; }
+  return "Leonida";
 }
-const pts = (list) => list.map((o, i) => ({ x: o.p[3], y: o.p[4], label: o.p[0] + " · " + where(o.p), n: i + 1 }));
+/* agrupa [p, i] por condado, condado com mais pontos primeiro */
+const byCounty = (st) => { const g = {}; st.forEach((p, i) => (g[countyOf(p)] = g[countyOf(p)] || []).push([p, i])); return Object.entries(g).sort((a, b) => b[1].length - a[1].length); };
+const poiSrcs = (st) => { const P = window.LEO_POIS || { src: [] }; return [...new Set(st.flatMap((p) => p[6] || []))].map((i) => P.src[i]).filter(Boolean).map(([n, u]) => X(u, esc(n))).join(" · "); };
+const poiMap = (st, title, cls) => { const on = st.map((p, i) => [p, i]).filter(([p]) => p[4] != null); return on.length ? tmap(on.map(([p, i]) => ({ x: p[4], y: p[5], label: title(p), n: i + 1 })), { cls, ratio: 3 / 4, pad: 12 }) : ""; };
+const visBtn = (p, cls, attr, vis) => `<button type="button" class="${cls}" ${attr}="${esc(poiKey(p))}" aria-pressed="${vis.has(poiKey(p))}">${vis.has(poiKey(p)) ? "✓ Visitei" : "Marcar visita"}</button>`;
+const goBtn = (p, cls, label) => (p[4] != null ? `<button type="button" class="${cls}" data-map="${p[4]},${p[5]}" data-label="${esc(label)}">Ver no mapa ›</button>` : "");
+const progBar = (cls, n, t, what) => `<div class="${cls}"><b>${n}/${t}</b> ${what}<i style="--p:${t ? (n / t) * 100 : 0}%"></i></div>`;
+function wireVisits(page, attr, st, card, prog) {
+  page.querySelectorAll(`[${attr}]`).forEach((btn) => (btn.onclick = () => {
+    const k = btn.getAttribute(attr), v = readV();
+    if (v.has(k)) v.delete(k); else v.add(k);
+    try { localStorage.setItem(POIV, JSON.stringify([...v])); } catch { /* sem storage */ }
+    const on = v.has(k); btn.setAttribute("aria-pressed", on); btn.textContent = on ? "✓ Visitei" : "Marcar visita"; btn.closest(card)?.classList.toggle("v", on);
+    const n = st.filter((p) => v.has(poiKey(p))).length, pr = page.querySelector(prog);
+    if (pr) { pr.querySelector("b").textContent = n + "/" + st.length; pr.querySelector("i").style.setProperty("--p", (st.length ? (n / st.length) * 100 : 0) + "%"); }
+  }));
+}
 /* filtro genérico por data-k em botões [data-f] */
 function wireFilter(page, root, attr = "data-k") {
   root.addEventListener("click", (e) => {
@@ -35,78 +60,65 @@ function wireFilter(page, root, attr = "data-k") {
 /* ======================================================================
    XERO GAS · xero.lnd — posto de estrada anos 90: azul-marinho, vermelho, amarelo
    ====================================================================== */
+const xeroList = () => (window.LEO_POIS?.list || []).filter((p) => (p[0] === "gas" && /^Xero Gas/.test(p[1])) || (p[0] === "other" && /^Xero Car Wash/.test(p[1])));
+const xeroWash = (p) => /Car Wash/.test(p[1]);
+const xeroTitle = (p) => p[1].replace(/^Xero (Gas( Station)?|Car Wash)\s*(-\s*)?/, "").replace(/^\((.*)\)$/, "$1") || String(p[2]).split(/[,(]/)[0].trim() || "Leonida";
 site("xero.lnd", {
   name: "Xero Gas",
   fav: { bg: "#0b1f4d", fg: "#ffcc00", t: "X", font: "'Barlow Condensed',Archivo,sans-serif" },
-  pages: () => [{ url: "xero.lnd", title: "Xero Gas: postos em Leonida", text: "Xero posto gasolina combustível postos " + chain(/^Xero Gas/).map((o) => where(o.p)).join(" ") }],
+  pages: () => [{ url: "xero.lnd", title: "Xero Gas: postos em Leonida", text: "Xero posto gasolina combustível postos lava-rápido car wash condado " + xeroList().map((p) => p[2]).join(" ") }],
   render() {
-    const st = chain(/^Xero Gas/);
-    const ds = [...new Set(st.map((o) => o.p[2] || "Leonida"))];
-    const card = (o, i) => `<li class="xr-st" data-k="${esc(o.p[2] || "Leonida")}"><span class="xr-no">${pad2(i + 1)}</span><div><b>${esc(o.p[1] || o.p[2] || "Leonida")}</b><span>${esc(o.p[1] ? o.p[2] : "Distrito de " + (o.p[2] || "Leonida"))}</span><small>x ${o.p[3]} · y ${o.p[4]}${o.n > 1 ? ` · ${o.n} marcações no mapa` : ""}${o.in ? " · interior acessível" : ""}</small></div>${mapBtn(o.p, "xr-go", "Ver no mapa")}</li>`;
-    return { title: "Xero Gas · postos em Leonida", cls: "xr-page", html: `<div class="xr">
+    const st = xeroList(), vis = readV();
+    const gas = st.filter((p) => !xeroWash(p)).length, wash = st.length - gas;
+    const nv = st.filter((p) => vis.has(poiKey(p))).length;
+    const card = ([p, i]) => `<article class="xr-c${vis.has(poiKey(p)) ? " v" : ""}"><span class="xr-no">${pad2(i + 1)}</span><div class="xr-ct"><b>${esc(xeroTitle(p))}</b><span>${esc(p[2] || "Leonida")}${p[7] ? " · local aproximado" : ""}</span>${xeroWash(p) ? `<em class="xr-tag">Lava-rápido</em>` : `<em class="xr-tag gas">Posto</em>`}</div><div class="xr-acts">${visBtn(p, "xr-v", "data-xrv", vis)}${goBtn(p, "xr-go2", "Xero · " + xeroTitle(p))}</div></article>`;
+    return { title: "Xero Gas · postos em Leonida", cls: "xr-page", html: `<div class="xr xr2">
       <header class="xr-head"><span class="xr-logo">XERO<i></i><i></i><i></i></span><nav><a href="#" data-xr="postos">Postos</a><a href="#" data-xr="mapa">Mapa</a><a href="#" data-xr="sobre">Sobre</a></nav></header>
-      <section class="xr-hero"><div class="xr-hero-t"><p class="xr-kick">Localizador de postos</p><h1>Tem Xero no caminho.</h1><p>${st.length} postos Xero marcados no mapa de fãs de Leonida, de Vice City a Southwind. Escolha um e abra direto no mapa.</p><a href="#" class="xr-cta" data-xr="postos">Encontrar um posto</a></div>
-      <div class="xr-pylon" aria-hidden="true"><div class="xr-sign"><b>XERO</b><span>GAS</span></div><div class="xr-board"><em>${st.length}</em><span>postos no mapa</span></div><i class="xr-pole"></i></div></section>
+      <section class="xr-hero"><div class="xr-hero-t"><p class="xr-kick">Localizador de postos</p><h1>Tem Xero no caminho.</h1><p>${gas} postos Xero${wash ? ` e ${wash} lava-rápidos` : ""} de Leonida, de Vice City a Millport. Marque os que você já parou e abra qualquer um direto no mapa.</p>
+        ${progBar("xr-prog", nv, st.length, "pontos Xero visitados")}<a href="#" class="xr-cta" data-xr="postos">Encontrar um posto</a></div>
+      <div class="xr-pylon" aria-hidden="true"><div class="xr-sign"><b>XERO</b><span>GAS</span></div><div class="xr-board"><em>${gas}</em><span>postos</span></div><i class="xr-pole"></i></div></section>
       <div class="xr-stripes" aria-hidden="true"><i></i><i></i><i></i></div>
-      <section class="xr-find" id="xr-postos"><div class="xr-col"><h2>Postos <small>${st.length}</small></h2>
-      <div class="xr-chips" role="group" aria-label="Filtrar por distrito"><button data-f="*" class="on" aria-pressed="true">Todos</button>${ds.map((d) => `<button data-f="${esc(d)}" aria-pressed="false">${esc(d)}</button>`).join("")}</div>
-      <ol class="xr-list">${st.map(card).join("")}</ol></div>
-      <div class="xr-col xr-mapcol" id="xr-mapa"><h2>No mapa</h2>${tmap(pts(st), { box: LAND, cls: "xr-tm" })}<p class="xr-fine">Toque num número para abrir o posto no Leoogle Maps.</p></div></section>
-      <section class="xr-about" id="xr-sobre"><h2>Sobre a Xero</h2><p>A Xero é uma empresa de combustíveis do universo HD de Grand Theft Auto. Segundo a GTA Wiki, ela tem vários postos acessíveis espalhados pelo estado de Leonida. ${badge("REPORTED")}</p><p class="xr-src">Fonte: ${srcs(WIKI.xero)}</p><p class="xr-src">${placeLine}</p></section>
-      <footer class="xr-foot"><span class="xr-logo sm">XERO<i></i><i></i><i></i></span><p>${fanNote("Xero")}</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
+      <div class="xr-grid"><section class="xr-mapc" id="xr-mapa"><h2>No mapa</h2>${poiMap(st, (p) => "Xero · " + xeroTitle(p), "xr-tm2")}<p class="xr-fine">Toque num número para abrir no Leoogle Maps.</p></section>
+      <section class="xr-cols" id="xr-postos"><h2>Postos <small>${st.length}</small></h2>${byCounty(st).map(([c, rows]) => `<h3 class="xr-county">${esc(c)} <small>${rows.length}</small></h3>${rows.map(card).join("")}`).join("")}</section></div>
+      <section class="xr-about" id="xr-sobre"><h2>Sobre a Xero</h2><p>A Xero é uma rede de combustíveis com postos espalhados por Leonida, das avenidas de Vice City às estradas do interior. Algumas unidades da marca também lavam o carro. ${badge("REPORTED")}</p></section>
+      <footer class="xr-foot"><span class="xr-logo sm">XERO<i></i><i></i><i></i></span><p>Endereços: ${poiSrcs(st)}</p><p>Marca: ${srcs(WIKI.xero)}</p><p>${fanNote("Xero")}</p><p>${A("leoogle.lnd/maps", "Leoogle Maps")} · ${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
       after(page) {
-        wireFilter(page, page.querySelector(".xr-chips"));
+        wireVisits(page, "data-xrv", st, ".xr-c", ".xr-prog");
         page.querySelector(".xr").addEventListener("click", (e) => { const a = e.target.closest("[data-xr]"); if (!a) return; e.preventDefault(); page.querySelector("#xr-" + a.dataset.xr)?.scrollIntoView({ behavior: "smooth" }); });
       } };
   },
 });
 
 /* ======================================================================
-   BEAN MACHINE · beanmachine.lnd — cafeteria: papel creme, café, caramelo
-   ====================================================================== */
-site("beanmachine.lnd", {
-  name: "Bean Machine",
-  fav: { bg: "#3b2417", fg: "#f3e2c7", t: "B", font: "Fraunces,Georgia,serif" },
-  pages: () => [{ url: "beanmachine.lnd", title: "Bean Machine: cafés em Vice City", text: "Bean Machine café cafeteria coffee Ocean Beach Washington Beach Crosstown Shorefront An Extended Look" }],
-  render() {
-    const st = chain(/^Bean Machine$/);
-    const ring = "BEAN MACHINE · CAFÉ · VICE CITY · LEONIDA · ";
-    return { title: "Bean Machine · Vice City", cls: "bm-page", html: `<div class="bm">
-      <header class="bm-head"><span class="bm-logo">Bean <i>Machine</i></span><nav>${A("beanmachine.lnd", "Lojas")}<a href="#" data-bm="tela">Na tela</a></nav></header>
-      <section class="bm-hero"><div class="bm-hero-t"><p class="bm-kick">Cafeteria · Vice City</p><h1>Um café em cada canto da cidade<span>.</span></h1><p>${st.length} endereços Bean Machine no mapa de fãs: ${st.map((o) => esc(o.p[1])).join(", ").replace(/, ([^,]*)$/, " e $1")}.</p></div>
-      <div class="bm-seal" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="bm-c" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"/></defs><text><textPath href="#bm-c">${ring}${ring.slice(0, 12)}</textPath></text></svg><b>B<i>M</i></b></div></section>
-      <section class="bm-stores"><h2>Nossas lojas</h2><div class="bm-grid">${st.map((o, i) => `<article class="bm-card"><span class="bm-n">Nº ${i + 1}</span><h3>${esc(o.p[1])}</h3><p>${esc(o.p[2])}</p><p class="bm-c">x ${o.p[3]} · y ${o.p[4]}${o.in ? " · interior acessível" : ""}</p>${mapBtn(o.p, "bm-go", "Como chegar")}</article>`).join("")}</div>
-      ${tmap(pts(st), { box: VC, cls: "bm-tm" })}<p class="bm-fine">${placeLine}</p></section>
-      <section class="bm-tela" id="bm-tela"><h2>Na tela</h2><blockquote>Segundo a GTA Wiki, a Bean Machine é uma rede de cafeterias do universo HD de GTA, e uma loja dela na Shorefront Avenue aparece em <i>An Extended Look</i>, a apresentação de GTA VI. ${badge("REPORTED")}</blockquote><p class="bm-fine">Fonte: ${srcs(WIKI.bean)}</p></section>
-      <footer class="bm-foot"><span class="bm-logo sm">Bean <i>Machine</i></span><p>${fanNote("Bean Machine")}</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
-      after(page) { page.querySelector("[data-bm]").onclick = (e) => { e.preventDefault(); page.querySelector("#bm-tela").scrollIntoView({ behavior: "smooth" }); }; } };
-  },
-});
-
-/* ======================================================================
    FLEECA · fleeca.lnd — banco digital: branco, verde-esmeralda, cartão 3D
    ====================================================================== */
+const fleecaList = () => (window.LEO_POIS?.list || []).filter((p) => p[0] === "bank" && /^Fleeca/.test(p[1]));
+const fleecaTitle = (p) => p[1].replace(/^Fleeca\s*(-\s*)?/, "") || String(p[2]).split(/[,(]/)[0].trim() || "Leonida";
 site("fleeca.lnd", {
   name: "Fleeca",
   fav: { bg: "#00a86b", fg: "#fff", t: "f", font: "'DM Sans',Archivo,sans-serif" },
-  pages: () => [{ url: "fleeca.lnd", title: "Fleeca: agências em Leonida", text: "Fleeca banco agência agências cartão Fleeca Field estádio Vice City Mambas Raul Bautista assalto Ocean Beach Tequesta Hamlet Key Lento" }],
+  pages: () => [{ url: "fleeca.lnd", title: "Fleeca: agências em Leonida", text: "Fleeca banco agência agências cartão assalto roubo Fleeca Field estádio Vice City Mambas Raul Bautista " + fleecaList().map((p) => p[2]).join(" ") }],
   render() {
-    const ag = chain(/^Fleeca/, /Field/);
+    const ag = fleecaList(), vis = readV();
+    const nv = ag.filter((p) => vis.has(poiKey(p))).length;
     const field = places().find((p) => p[0] === "Fleeca Field");
     const mm = M(), raul = mm && mm.people.raul;
-    return { title: "Fleeca · agências", cls: "fl-page", html: `<div class="fl">
-      <header class="fl-head"><span class="fl-logo">fleeca<i></i></span><nav><a href="#" data-fl="ag">Agências</a><a href="#" data-fl="campo">Fleeca Field</a><a href="#" data-fl="midia">Na mídia</a></nav></header>
-      <section class="fl-hero"><div><p class="fl-pill">Banco · Leonida</p><h1>Seu banco está mais perto do que parece.</h1><p>${ag.length} agências Fleeca marcadas no mapa de fãs, de Vice Beach às Keys.</p><a href="#" class="fl-cta" data-fl="ag">Ver agências</a></div>
+    const card = ([p, i]) => `<article class="fl-c${vis.has(poiKey(p)) ? " v" : ""}"><span class="fl-i">${i + 1}</span><div class="fl-ct"><b>${esc(fleecaTitle(p))}</b><span>${esc(p[2] || "Leonida")}${p[7] ? " · local aproximado" : ""}</span>${/roubo/i.test(p[3]) ? `<em>Dá para assaltar</em>` : ""}</div><div class="fl-acts">${visBtn(p, "fl-v", "data-flv", vis)}${goBtn(p, "fl-go2", "Fleeca · " + fleecaTitle(p))}</div></article>`;
+    return { title: "Fleeca · agências", cls: "fl-page", html: `<div class="fl fl2">
+      <header class="fl-head"><span class="fl-logo">fleeca<i></i></span><nav><a href="#" data-fl="ag">Agências</a>${field ? `<a href="#" data-fl="campo">Fleeca Field</a>` : ""}<a href="#" data-fl="midia">Na mídia</a></nav></header>
+      <section class="fl-hero"><div><p class="fl-pill">Banco · Leonida</p><h1>Seu banco está mais perto do que parece.</h1><p>${ag.length} agências Fleeca em Leonida, de Vice Beach às Keys. Marque as que você já conhece e abra qualquer uma no mapa.</p>
+        ${progBar("fl-prog", nv, ag.length, "agências visitadas")}<a href="#" class="fl-cta" data-fl="ag">Ver agências</a></div>
       <div class="fl-card-wrap"><div class="fl-card" aria-hidden="true"><span class="fl-logo">fleeca<i></i></span><i class="fl-chip"></i><span class="fl-num">•••• •••• •••• LNDA</span><span class="fl-name">LEONIDA</span></div></div></section>
-      <section class="fl-ag" id="fl-ag"><div class="fl-sh"><h2>Agências</h2><span>${ag.length} no mapa</span></div>
-      <div class="fl-split"><ul class="fl-list">${ag.map((o, i) => `<li><span class="fl-i">${i + 1}</span><div><b>${esc(o.p[1] || o.p[2])}</b><span>${esc(o.p[1] ? o.p[2] : "Leonida")} · ${esc(o.p[0])}</span></div>${o.in ? `<em>Interior acessível</em>` : ""}${mapBtn(o.p, "fl-go", "Mapa")}</li>`).join("")}</ul>
-      ${tmap(pts(ag), { cls: "fl-tm", ratio: 0.8, pad: 18 })}</div><p class="fl-fine">${placeLine}</p></section>
-      ${field ? `<section class="fl-field" id="fl-campo"><div><p class="fl-pill dk">Naming rights</p><h2>Fleeca Field</h2><p>Estádio em Rockridge, Vice City. É a casa do Vice City Mambas, segundo guias, e leva o nome do banco, segundo a GTA Wiki. ${badge("REPORTED")}</p><p class="fl-fine">Fontes: ${srcs([WIKI.fleeca, "https://wikily.gg/gta-6/vice-city"])}</p>${mapBtn(field, "fl-go lt", "Ver o estádio no mapa")}</div><span class="fl-big" aria-hidden="true">FIELD</span></section>` : ""}
+      <section class="fl-ag" id="fl-ag"><div class="fl-sh"><h2>Agências</h2><span>${ag.length} em Leonida</span></div>
+      <div class="fl-grid"><div class="fl-mapc">${poiMap(ag, (p) => "Fleeca · " + fleecaTitle(p), "fl-tm2")}<p class="fl-fine">Toque num número para abrir no Leoogle Maps.</p></div>
+      <div class="fl-cols">${byCounty(ag).map(([c, rows]) => `<h3 class="fl-county">${esc(c)} <small>${rows.length}</small></h3><div class="fl-box">${rows.map(card).join("")}</div>`).join("")}</div></div></section>
+      ${field ? `<section class="fl-field" id="fl-campo"><div><p class="fl-pill dk">Naming rights</p><h2>Fleeca Field</h2><p>O estádio de Rockridge, em Vice City, leva o nome do banco e é a casa do Vice City Mambas. ${badge("REPORTED")}</p>${mapBtn(field, "fl-go lt", "Ver o estádio no mapa")}</div><span class="fl-big" aria-hidden="true">FIELD</span></section>` : ""}
       <section class="fl-midia" id="fl-midia"><h2>Na mídia</h2><div class="fl-news">
-      <article>${raul ? `<figure>${mm.img("people", "raul", { cls: "fl-img" })}<figcaption>${mm.creditLine(raul)}</figcaption></figure>` : ""}<div><h3>Agência de Ocean Beach é assaltada</h3><p>Em <i>An Extended Look</i>, Raul Bautista aparece assaltando uma agência Fleeca em Ocean Beach, segundo a GTA Wiki. ${badge("REPORTED")}</p></div></article>
-      <article><div><h3>Cartões Fleeca no Trailer 1</h3><p>Anúncios de cartões de crédito Fleeca aparecem no primeiro trailer, segundo a mesma fonte. ${badge("REPORTED")}</p></div></article></div><p class="fl-fine">Fonte: ${srcs(WIKI.fleeca)}</p></section>
-      <footer class="fl-foot"><span class="fl-logo">fleeca<i></i></span><p>${fanNote("Fleeca")} Este site não pede nem guarda dados bancários.</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
+      <article>${raul ? `<figure>${mm.img("people", "raul", { cls: "fl-img" })}<figcaption>${mm.creditLine(raul)}</figcaption></figure>` : ""}<div><h3>Agência de Ocean Beach é assaltada</h3><p>Em <i>An Extended Look</i>, Raul Bautista aparece assaltando uma agência Fleeca em Ocean Beach. ${badge("REPORTED")}</p></div></article>
+      <article><div><h3>Cartões Fleeca no Trailer 1</h3><p>Anúncios de cartões de crédito Fleeca aparecem no primeiro trailer. ${badge("REPORTED")}</p></div></article></div></section>
+      <footer class="fl-foot"><span class="fl-logo">fleeca<i></i></span><p>Endereços: ${poiSrcs(ag)}</p><p>Marca, estádio e mídia: ${srcs([WIKI.fleeca, "https://wikily.gg/gta-6/vice-city"])}</p>${field ? `<p>${placeLine}</p>` : ""}<p>${fanNote("Fleeca")} Este site não pede nem guarda dados bancários.</p><p>${A("leoogle.lnd/maps", "Leoogle Maps")} · ${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
       after(page) {
+        wireVisits(page, "data-flv", ag, ".fl-c", ".fl-prog");
         page.querySelector(".fl").addEventListener("click", (e) => { const a = e.target.closest("[data-fl]"); if (!a) return; e.preventDefault(); page.querySelector("#fl-" + a.dataset.fl)?.scrollIntoView({ behavior: "smooth" }); });
         const w = page.querySelector(".fl-card-wrap"), c = page.querySelector(".fl-card");
         if (w && matchMedia("(hover:hover)").matches) { w.addEventListener("pointermove", (e) => { const r = w.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5; c.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 18}deg)`; c.style.setProperty("--gx", (x + 0.5) * 100 + "%"); }); w.addEventListener("pointerleave", () => { c.style.transform = ""; }); }
@@ -291,7 +303,6 @@ U.dir.push(
   { url: "clubeplatina.lnd", name: "Clube Platina", desc: "Os 55 troféus de GTA VI, colecionáveis e o seu progresso." },
   { url: "xero.lnd", name: "Xero Gas", desc: "Localizador dos postos Xero de Leonida." },
   { url: "fleeca.lnd", name: "Fleeca", desc: "Agências do banco Fleeca e o estádio Fleeca Field." },
-  { url: "beanmachine.lnd", name: "Bean Machine", desc: "As cafeterias Bean Machine de Vice City." },
   { url: "ammunation.lnd", name: "Ammu-Nation", desc: "As lojas Ammu-Nation no mapa de Leonida." },
 );
 }
