@@ -13,11 +13,11 @@ const SRC = {
   marb: [["Dexerto", "https://www.dexerto.com/wikis/gta-6/easter-eggs/marbelle-hotel--silent-hill-easter-egg/"], ["VGC", "https://www.videogameschronicle.com/guide/gta-6-marbelle-hotel-location-and-safe-code-how-to-find-the-silent-hill-easter-egg/"], ["DualShockers", "https://www.dualshockers.com/gta-6-silent-hill-reference/"]],
   farol: [["GTA BOOM", "https://www.gtaboom.com/gta-6-ghost-lighthouse-cursed-knife-ghost-ship-guide-6682"], ["Dexerto", "https://www.dexerto.com/wikis/gta-6/easter-eggs/ghost-ship/"], ["GTA6BUGS", "https://gta6bugs.com/easter-eggs/st-lucia-lighthouse-ghosts-cursed-knife"], ["VGC", "https://www.videogameschronicle.com/guide/gta-6-cursed-knife-ghost-ship-easter-egg-walkthrough/"]],
   kirk: [["GTABase: Search for the Skunk Ape", "https://www.gtabase.com/gta-6/strangers/search-for-the-skunk-ape"], ["GTABase: Search for Tree Effigies", "https://www.gtabase.com/gta-6/strangers/search-for-tree-effigies"], ["GTABase: Help Kirk Find Mr. Mangrove", "https://www.gtabase.com/gta-6/strangers/help-kirk-find-mr-mangrove"], ["PowerPyx", "https://www.powerpyx.com/gta-6-help-kirk-find-mr-mangrove/"], ["VGC", "https://www.videogameschronicle.com/guide/gta-6-skunk-ape-questline-walkthrough-all-effigy-locations-and-choices/"]],
-  pedra: [["GTABase: mapa de meteoritos (comunitário)", "https://www.gtabase.com/gta-6/map/?feature=meteorite"]],
+  pedra: [["GTABase: mapa de meteoritos (comunitário)", "https://www.gtabase.com/gta-6/map/?feature=meteorite"], ["PPE.pl: tesouros e Kenton Rees", "https://www.ppe.pl/poradniki/432031/gta-6-skarby-wodne-lokacje-nurkowanie-znajdzki-kenton-rees-znaleziska-pod-woda.html"]],
   kenton: [["GTABase: guia de 100%", "https://www.gtabase.com/articles/gta-6/gta-6-100-completion-guide-interactive-checklist"], ["GTABase: troféus", "https://www.gtabase.com/articles/gta-6/gta-6-achievements-trophies-list-ps5-xbox-series"]],
   gell: [["PC Gamer", "https://www.pcgamer.com/games/grand-theft-auto/gta-6-missing-persons-locations/"]],
 };
-const srcList = (...keys) => `<ul class="trl-src">${keys.flatMap((k) => SRC[k]).map(([n, u]) => `<li>${X(u, esc(n))}</li>`).join("")}</ul>`;
+const srcList = (...keys) => `<ul class="trl-src">${[...new Map(keys.flatMap((k) => (typeof k === "string" ? SRC[k] || [] : k || [])).map((x) => [x[1], x])).values()].map(([n, u]) => `<li>${X(u, esc(n))}</li>`).join("")}</ul>`;
 const FICTION = "Os autores desta página são personagens fictícios. As pistas, lugares, códigos e recompensas são do jogo e vêm dos guias listados. Projeto de fã, sem afiliação com a Rockstar Games.";
 
 /* ---------------- progresso ---------------- */
@@ -32,10 +32,10 @@ const KEYS = {
   s1: ["Selkie Hole", "Mergulho registrado no Selkie Hole, em Emerald Springs.", "mergulholeonida.lnd/selkie"],
 };
 const MYST = [
-  { id: "marb", name: "O último hóspede do Marbelle", keys: ["m1", "m2"], start: "leonidaoculta.lnd/t/marbelle" },
-  { id: "farol", name: "Os faroleiros de St. Lucia", keys: ["f1", "f2"], start: "leonidaoculta.lnd/t/farol" },
-  { id: "kirk", name: "O homem que caça o Skunk Ape", keys: ["k0", "k1", "k2"], start: "classificadosvc.lnd" },
-  { id: "pedra", name: "As pedras que brilham", keys: ["s1"], start: "leonidaoculta.lnd/t/pedras" },
+  { id: "marb", lcf: ["LCF-004"], name: "O último hóspede do Marbelle", keys: ["m1", "m2"], start: "leonidaoculta.lnd/t/marbelle" },
+  { id: "farol", lcf: ["LCF-005"], name: "Os faroleiros de St. Lucia", keys: ["f1", "f2"], start: "leonidaoculta.lnd/t/farol" },
+  { id: "kirk", lcf: ["LCF-003"], name: "O homem que caça o Skunk Ape", keys: ["k0", "k1", "k2"], start: "classificadosvc.lnd" },
+  { id: "pedra", lcf: ["LCF-019"], name: "As pedras que brilham", keys: ["s1"], start: "leonidaoculta.lnd/t/pedras" },
 ];
 const T = {
   all: () => st.get("trail", {}),
@@ -47,12 +47,25 @@ const T = {
       const m = MYST.find((x) => x.keys.includes(k));
       const done = m && m.keys.every((x) => t[x]);
       window.OS?.blip?.(done ? "trophy" : "unlock");
-      window.OS?.toast?.(done ? `Mistério resolvido: ${m.name}` : `Nova pista: ${KEYS[k][1]}`);
+      window.OS?.toast?.(done ? `Mistério resolvido: ${m.name}` : `Nova pista: ${KEYS[k] ? KEYS[k][1] : k}`);
     }
     return true;
   },
 };
 window.LEO_TRAIL = T;
+/* status e abertura a partir de um caso (LCF-xxx): substitui o antigo app Investigações */
+T.myst = (lcf) => MYST.find((m) => m.lcf && m.lcf.includes(lcf));
+T.status = (lcf) => { const m = T.myst(lcf); if (!m) return "novo"; const t = T.all(), n = m.keys.filter((k) => t[k]).length; return n === m.keys.length ? "resolvido" : n ? "andamento" : "novo"; };
+T.list = () => MYST.map((m) => ({ ...m, done: m.keys.filter((k) => T.has(k)).length }));
+T.url = (arg) => {
+  let url = "leonidaoculta.lnd";
+  if (typeof arg === "string" && arg.startsWith("LCF")) { const m = T.myst(arg); const c = (window.LEO_CASES?.cases || []).find((x) => x.id === arg); url = m ? m.start : c ? "gator.lnd/busca?q=" + encodeURIComponent(c.title) : url; }
+  else if (typeof arg === "string" && MYST.some((m) => m.id === arg)) url = MYST.find((m) => m.id === arg).start;
+  else if (arg && arg.region) url = "gator.lnd/busca?q=" + encodeURIComponent(String(arg.region).replace(/-/g, " "));
+  return url;
+};
+T.open = (arg) => window.OS?.open?.("browser", T.url(arg));
+const ADS = [], POSTERS = [], DIVES = [];
 
 /* ---------------- peças comuns ---------------- */
 const P = (name) => { const [n, r] = name.split("|"); return places().find((p) => p[0] === n && (!r || p[2] === r)); };
@@ -123,7 +136,7 @@ const THREADS = {
       + post("mare_baixa", "24 nov 2026, 00:02", `<p>Voltei e subi as escadas até o topo. Vi tudo de perto: um empurra o outro lá de cima. Ao pé da escada tem uma <b>foto velha</b>, mas não consegui ler direito.</p>`),
   },
   kirk: {
-    t: "O cara do drone procurando o Skunk Ape (Mr. Mangrove)", board: "Criaturas", by: "pantano_fm", n: 5,
+    t: "O cara do drone procurando o Skunk Ape (Mr. Mangrove)", board: "Criaturas", by: "pantano_fm", n: 5, visit: "k0",
     k: "Kirk Skunk Ape Mr. Mangrove pé grande bigfoot criatura pântano Pelican River drone efígie Cottonmouth Lake Strangers & Freaks",
     html: () => post("pantano_fm", "21 nov 2026, 21:30", `<p>Quem leu o panfleto do Kirk (${A("classificadosvc.lnd", "nos classificados")} e no Skeeter's) e ligou para ele? Ele só aparece <b>à noite</b>. Me mandou para o caminhão dele perto do <b>Pelican River</b>.</p><p>O sujeito é todo desfigurado e diz que foi o <b>pólen do Skunk Ape</b>. Ele chama o bicho de <b>Mr. Mangrove</b> e vai atrás dele com um drone.</p>`, `<p class="lof-act">${mapA("Pelican River", "📍 Pelican River no mapa")} ${pin("Kirk: só à noite, caminhão perto do Pelican River")}</p>`)
       + post("gator_de_pijama", "21 nov 2026, 22:15", `<p>Leva lanterna. Ele para num <b>ninho</b>, depois você examina o lugar onde o bicho <b>comeu</b> e as <b>marcas de garra</b> numa árvore. Quando ele avista o Mr. Mangrove, não dá para alcançar. Na beira do mato tem uma coisa <b>entalhada numa árvore</b>, e foi aí que eu travei: o que era aquilo?</p>`)
@@ -151,10 +164,10 @@ site("leonidaoculta.lnd", {
   render(path) {
     if (path[0] === "t" && THREADS[path[1]]) {
       const id = path[1], t = THREADS[id];
-      if (id === "kirk") T.add("k0", false);
+      if (t.visit) T.add(t.visit, false);
       return page({ title: t.t + " · Leonida Oculta", cls: "lof-page", html: `<div class="lof">${lofHead}
         <p class="lof-crumb">${A("leonidaoculta.lnd", "Índice")} › ${esc(t.board)}</p><h1 class="lof-t">${esc(t.t)}</h1>
-        <div class="lof-thread">${t.html()}</div>${lofFoot([{ marbelle: "marb", farol: "farol", kirk: "kirk", pedras: "pedra" }[id]])}</div>` });
+        <div class="lof-thread">${t.html()}</div>${lofFoot([t.src || { marbelle: "marb", farol: "farol", kirk: "kirk", pedras: "pedra" }[id]])}</div>` });
     }
     if (path[0] === "perfil") {
       const tr = T.all();
@@ -162,7 +175,7 @@ site("leonidaoculta.lnd", {
       return page({ title: "Minhas descobertas · Leonida Oculta", cls: "lof-page", html: `<div class="lof">${lofHead}<h1 class="lof-t">Minhas descobertas</h1><p class="lof-intro">O que você já confirmou nos sites e no jogo. Fica salvo só neste navegador.</p>${rows}${lofFoot(["marb", "farol", "kirk", "pedra"])}</div>` });
     }
     if (path.length) return null;
-    const rows = Object.entries(THREADS).map(([id, t]) => `<tr><td class="lof-ic">${id === "kirk" && !T.has("k0") ? "📌" : "💬"}</td><td>${A("leonidaoculta.lnd/t/" + id, `<b>${esc(t.t)}</b>`)}<small>em ${esc(t.board)} · por ${esc(t.by)}</small></td><td class="lof-n">${t.n}</td></tr>`).join("");
+    const rows = Object.entries(THREADS).sort((a, b) => (b[1].pin ? 1 : 0) - (a[1].pin ? 1 : 0)).map(([id, t]) => `<tr><td class="lof-ic">${t.pin ? "📌" : "💬"}</td><td>${A("leonidaoculta.lnd/t/" + id, `<b>${esc(t.t)}</b>`)}<small>em ${esc(t.board)} · por ${esc(t.by)}</small></td><td class="lof-n">${t.n}</td></tr>`).join("");
     return page({ title: "Leonida Oculta · fórum", cls: "lof-page", html: `<div class="lof">${lofHead}
       <div class="lof-welcome"><b>Bem-vindo, visitante.</b> Regra número 1 do fórum: viu, conferiu, postou. Nada de “meu primo disse”.</div>
       <table class="lof-tab"><thead><tr><th></th><th>Tópicos recentes</th><th>Respostas</th></tr></thead><tbody>${rows}</tbody></table>
@@ -206,16 +219,16 @@ site("apagaramtudo.lnd", {
   name: "Apagaram Tudo",
   fav: { bg: "#000", fg: "#39ff14", t: "A", font: "'Courier New',monospace" },
   pages: () => [{ url: "apagaramtudo.lnd", title: "Apagaram Tudo · o blog que eles não querem que você leia", text: "blog farol faroleiros St. Lucia Little Hardin fantasma navio fantasma lendas" },
-    ...Object.entries(POSTS).filter(([, p]) => !p.need || T.has(p.need)).map(([id, p]) => ({ url: "apagaramtudo.lnd/" + id, title: p.t + " · Apagaram Tudo", text: "farol St. Lucia Little Hardin " + (id === "frank" ? "diário Frank Godfrey lareira casa em ruínas mergulho" : id === "navio" ? "Faca Amaldiçoada Cursed Knife navio fantasma binóculo" : "faroleiros foto noite") }))],
+    ...Object.entries(POSTS).filter(([, p]) => !p.need || T.has(p.need)).map(([id, p]) => ({ url: "apagaramtudo.lnd/" + id, title: p.t + " · Apagaram Tudo", text: p.k || "farol St. Lucia Little Hardin " + (id === "frank" ? "diário Frank Godfrey lareira casa em ruínas mergulho" : id === "navio" ? "Faca Amaldiçoada Cursed Knife navio fantasma binóculo" : "faroleiros foto noite") }))],
   render(path) {
     const id = path[0] || "", p = POSTS[id];
     if (path.length && !p) return null;
     const side = `<aside class="apz-side"><div class="apz-box"><b>Sobre mim</b><p>Vigia Noturna. Moro em Leonida desde sempre e anoto tudo que não fecha.</p></div><div class="apz-box"><b>Arquivo</b><ul>${Object.entries(POSTS).map(([k, x]) => `<li>${!x.need || T.has(x.need) ? A("apagaramtudo.lnd/" + k, esc(x.t)) : `<span class="apz-x">post protegido</span>`}</li>`).join("")}</ul></div><div class="apz-box"><b>Links amigos</b><ul><li>${A("leonidaoculta.lnd", "Leonida Oculta")}</li><li>${A("mergulholeonida.lnd", "Clube de Mergulho")}</li></ul></div><div class="apz-count">visitas: <span>0</span><span>0</span><span>4</span><span>7</span><span>1</span><span>3</span></div></aside>`;
-    const art = (k) => { const x = POSTS[k]; const open = !x.need || T.has(x.need); return `<article class="apz-post"><p class="apz-date">${esc(x.d)}</p><h2>${A("apagaramtudo.lnd/" + k, esc(x.t))}</h2>${open ? apzBody[k]() : locked(k === "frank" ? "Post protegido. Diga os nomes da foto no post anterior." : "Post protegido. Diga o que havia no fundo do mar.")}<p class="apz-meta">postado por Vigia Noturna · ${k === "farol" ? 12 : k === "frank" ? 7 : 3} comentários</p></article>`; };
+    const art = (k) => { const x = POSTS[k]; const open = !x.need || T.has(x.need); return `<article class="apz-post"><p class="apz-date">${esc(x.d)}</p><h2>${A("apagaramtudo.lnd/" + k, esc(x.t))}</h2>${open ? (x.body || apzBody[k])() : locked(x.lockMsg || (k === "frank" ? "Post protegido. Diga os nomes da foto no post anterior." : "Post protegido. Diga o que havia no fundo do mar."))}<p class="apz-meta">postado por Vigia Noturna · ${k === "farol" ? 12 : k === "frank" ? 7 : 3} comentários</p></article>`; };
     const main = p ? art(id) : Object.keys(POSTS).filter((k) => !POSTS[k].need || T.has(POSTS[k].need)).reverse().map(art).join("");
     return page({ title: (p ? p.t + " · " : "") + "Apagaram Tudo", cls: "apz-page", html: `<div class="apz"><header class="apz-head"><marquee scrollamount="4">*** a verdade está lá fora, só que está debaixo d'água ***</marquee><h1>APAGARAM TUDO</h1><p>o blog que eles não querem que você leia · desde 2009</p></header>
       <div class="apz-wrap"><main>${main}</main>${side}</div>
-      <footer class="apz-foot"><p>${esc(FICTION)}</p>${srcList("farol")}<p>melhor visualizado em 800x600</p></footer></div>` });
+      <footer class="apz-foot"><p>${esc(FICTION)}</p>${srcList(...(p ? [p.src || "farol"] : ["farol", ...Object.values(POSTS).map((x) => x.src).filter(Boolean)]))}<p>melhor visualizado em 800x600</p></footer></div>` });
   },
 });
 
@@ -259,7 +272,7 @@ const mblFoot = () => `<footer class="mbl-foot"><p>${esc(FICTION)}</p>${srcList(
 site("classificadosvc.lnd", {
   name: "Classificados VC",
   fav: { bg: "#fff200", fg: "#111", t: "C", font: "'Archivo',sans-serif" },
-  pages: () => [{ url: "classificadosvc.lnd", title: "Classificados VC · anúncios de Leonida", text: "classificados anúncios procura-se Skunk Ape Kirk panfleto criatura recompensa mergulho Kenton despedida de solteiro imóvel à venda hotel Marbelle" }],
+  pages: () => [{ url: "classificadosvc.lnd", title: "Classificados VC · anúncios de Leonida", text: "classificados anúncios procura-se Skunk Ape Kirk panfleto criatura recompensa mergulho Kenton despedida de solteiro imóvel à venda hotel Marbelle " + ADS.map((f) => { const a = typeof f === "function" ? f() : f; return a.t + " " + (a.k || ""); }).join(" ") }],
   render(path) {
     if (path.length) return null;
     const ads = [
@@ -267,8 +280,9 @@ site("classificadosvc.lnd", {
       { cat: "Serviços", t: "Guia de mergulho para despedida de solteiro", b: `Kenton precisa de alguém para levar uma despedida de solteiro num mergulho até um naufrágio, com uma caça ao tesouro de quebra. É a missão <b>Island Dreams</b>, no capítulo 1. Depois ele liga com mais trabalhos de tesouro em Key Lento.`, act: A("mergulholeonida.lnd", "Clube de Mergulho →", "cvc-l"), src: "kenton" },
       { cat: "Imóveis", t: "VENDE-SE: hotel em Crosstown", b: `Prédio de hotel na NW 8th Street, janelas tapadas com tábuas, placa de venda na frente. Nome na fachada: Marbelle.`, act: `${mapA("Marbelle Hotel", "📍 ver no mapa")} ${A("marbellehotel.lnd", "Site do hotel →", "cvc-l")}`, src: "marb" },
     ];
-    const card = (a) => `<article class="cvc-ad${a.big ? " cvc-big" : ""}"><p class="cvc-cat">${esc(a.cat)}</p><h2>${esc(a.t)}</h2><p>${a.b}</p><p class="cvc-act">${a.act}</p><p class="cvc-s">Fonte: ${SRC[a.src].slice(0, 2).map(([n, u]) => X(u, esc(n))).join(" · ")}</p></article>`;
-    return page({ title: "Classificados VC", cls: "cvc-page", html: `<div class="cvc"><header class="cvc-head"><h1>CLASSIFICADOS<span>VC</span></h1><p>Leonida compra, vende, procura e acha · edição de dezembro de 2026</p><nav><span class="on">Todos</span><span>Procura-se</span><span>Serviços</span><span>Imóveis</span></nav></header>
+    ads.push(...ADS.map((f) => (typeof f === "function" ? f() : f)));
+    const card = (a) => `<article class="cvc-ad${a.big ? " cvc-big" : ""}"><p class="cvc-cat">${esc(a.cat)}</p><h2>${esc(a.t)}</h2><p>${a.b}</p><p class="cvc-act">${a.act}</p><p class="cvc-s">Fonte: ${(typeof a.src === "string" ? SRC[a.src] : a.src).slice(0, 2).map(([n, u]) => X(u, esc(n))).join(" · ")}</p></article>`;
+    return page({ title: "Classificados VC", cls: "cvc-page", html: `<div class="cvc"><header class="cvc-head"><h1>CLASSIFICADOS<span>VC</span></h1><p>Leonida compra, vende, procura e acha · edição de dezembro de 2026</p><nav><span class="on">Todos</span>${[...new Set(ads.map((a) => a.cat))].map((c) => `<span>${esc(c)}</span>`).join("")}</nav></header>
       <div class="cvc-grid">${ads.map(card).join("")}</div>
       <footer class="cvc-foot"><p>Os anúncios reproduzem coisas que existem no jogo, com fonte. Projeto de fã, sem afiliação com a Rockstar Games.</p></footer></div>` });
   },
@@ -281,10 +295,13 @@ site("perdidosleonida.lnd", {
   name: "Perdidos Leonida",
   fav: { bg: "#b71c1c", fg: "#fff", t: "?", font: "'Archivo',sans-serif" },
   pages: () => [{ url: "perdidosleonida.lnd", title: "Perdidos Leonida · mural de desaparecidos", text: "desaparecidos cartazes Port Gellhorn Starlet Motel missing persons mural" },
-    ...(T.has("k2") ? [{ url: "perdidosleonida.lnd/harry-sherrick", title: "Harry Sherrick · Perdidos Leonida", text: "Harry Sherrick desaparecido dez anos pântano esporos Mr. Mangrove" }] : [])],
+    ...(T.has("k2") ? [{ url: "perdidosleonida.lnd/harry-sherrick", title: "Harry Sherrick · Perdidos Leonida", text: "Harry Sherrick desaparecido dez anos pântano esporos Mr. Mangrove" }] : []),
+    ...POSTERS.filter((x) => !x.need || T.has(x.need)).map((x) => ({ url: "perdidosleonida.lnd/" + x.slug, title: x.title + " · Perdidos Leonida", text: x.k || x.title }))],
   render(path) {
     const head = `<header class="pdl-head"><h1>PERDIDOS<b>LEONIDA</b></h1><p>Mural de quem sumiu. Se você viu, avise.</p><nav>${A("perdidosleonida.lnd", "Mural")}</nav></header>`;
     const foot = (k) => `<footer class="pdl-foot"><p>${esc(FICTION)}</p>${srcList(...k)}</footer>`;
+    const ps = POSTERS.find((x) => x.slug === path[0]);
+    if (ps) { if (ps.visit) T.add(ps.visit, false); return page({ title: ps.title + " · Perdidos Leonida", cls: "pdl-page", html: `<div class="pdl">${head}${ps.need && !T.has(ps.need) ? locked(ps.lockMsg || "Este cartaz só aparece para quem já sabe o nome.") : ps.page()}${foot([ps.src])}</div>` }); }
     if (path[0] === "harry-sherrick") {
       if (!T.has("k2")) return page({ title: "Página protegida · Perdidos Leonida", cls: "pdl-page", html: `<div class="pdl">${head}${locked("Este cartaz só aparece para quem já sabe o nome.")}${foot(["kirk"])}</div>` });
       return page({ title: "Harry Sherrick · Perdidos Leonida", cls: "pdl-page", html: `<div class="pdl">${head}
@@ -300,7 +317,8 @@ site("perdidosleonida.lnd", {
     return page({ title: "Perdidos Leonida · mural", cls: "pdl-page", html: `<div class="pdl">${head}
       <div class="pdl-wall">
       ${T.has("k2") ? `<article class="pdl-card">${A("perdidosleonida.lnd/harry-sherrick", `<p class="pdl-top">DESAPARECIDO</p><div class="pdl-ph">?</div><h2>Harry Sherrick</h2><p>Há dez anos · pântanos de Leonida</p>`)}</article>` : `<article class="pdl-card pdl-blur"><p class="pdl-top">DESAPARECIDO</p><div class="pdl-ph">?</div><h2>████ ███████</h2><p>Cartaz desbotado. Alguém no ${A("leonidaoculta.lnd/t/kirk", "fórum")} pode saber o nome.</p></article>`}
-      <article class="pdl-card pdl-note"><p class="pdl-top">CARTAZES EM PORT GELLHORN</p><p>Há cartazes de desaparecidos em Port Gellhorn: no saguão do <b>Starlet Motel</b> (capítulo 2) e, mais tarde, do lado de fora do 24/7 ao sul de Delights. Perto da loja do Mo existe um <b>armazém abandonado</b> com mais cartazes e três armários.</p><p class="pdl-soon">Trilha em construção no LEO OS.</p>${mapA("Starlet Motel", "📍 Starlet Motel", "pdl-map")}</article>
+      ${POSTERS.map((x) => x.card()).join("")}
+      <article class="pdl-card pdl-note"${POSTERS.some((x) => x.replacesGell) ? " hidden" : ""}><p class="pdl-top">CARTAZES EM PORT GELLHORN</p><p>Há cartazes de desaparecidos em Port Gellhorn: no saguão do <b>Starlet Motel</b> (capítulo 2) e, mais tarde, do lado de fora do 24/7 ao sul de Delights. Perto da loja do Mo existe um <b>armazém abandonado</b> com mais cartazes e três armários.</p><p class="pdl-soon">Trilha em construção no LEO OS.</p>${mapA("Starlet Motel", "📍 Starlet Motel", "pdl-map")}</article>
       </div>${foot(["kirk", "gell"])}</div>` });
   },
 });
@@ -327,6 +345,7 @@ site("mergulholeonida.lnd", {
         <li><b>Passagem subterrânea:</b> entre na poça d'água e mergulhe na <b>parte escura</b>.</li>
         <li><b>Saída:</b> o último fica na saída, pouco antes do lago.</li></ol>
         <p class="mgl-warn">As posições vêm do mapa comunitário do GTABase (entradas #77 a #83), enviadas por jogadores. O mapa diz que há “vários” fragmentos nos túneis, mas a entrada principal lista dois. Ainda não há um segundo guia para confirmar.</p>
+        <p>E depois? Segundo o PowerPyx e o guia polonês PPE.pl, o <b>Kenton</b> (Key Lento) compra meteoritos, e casas de penhores também.</p>
         <p>${pin("Selkie Hole: seguir o cabo amarelo no lago; fragmentos na entrada, túnel, poça escura e saída")}</p></section>
         <section class="mgl-log"><h2>Livro de bordo</h2>${done ? `<p class="mgl-ok">Mergulho registrado. Bem-vindo ao clube.</p><p>Mais pontos com brilho: o mapa comunitário marca 154 lugares com meteoritos em Leonida, vários em naufrágios. Um mergulho a leste de ${A("apagaramtudo.lnd", "Little Hardin Island")} esconde outra coisa.</p>` : `<p>Fez a rota no jogo? Registre o mergulho.</p><button type="button" class="mgl-btn" data-log>Fiz o mergulho</button>`}</section>
         ${foot(["pedra"])}</div>`,
@@ -338,10 +357,16 @@ site("mergulholeonida.lnd", {
       <div class="mgl-grid">
       <article class="mgl-c">${A("mergulholeonida.lnd/selkie", `<h3>Selkie Hole</h3>`)}<p>Caverna alagada em Emerald Springs, com fragmentos de meteorito que brilham à noite.</p><p class="mgl-tag">Noite · água doce · caverna</p></article>
       <article class="mgl-c"><h3>Tesouros do Kenton</h3><p>Depois de <b>Island Dreams</b>, Kenton liga e aparece com um ícone verde “KR” em <b>Key Lento</b>. São <b>7 conjuntos</b> de tesouro: mergulhe, use o detector de metais para desenterrar e leve para ele. Ele some depois do capítulo 1 e volta entre os capítulos 2 e 3. A última missão dele dá o troféu <b>This Was No Boat Accident</b>.</p><p class="mgl-tag">Detector · mar · ${A("classificadosvc.lnd", "anúncio")}</p>${mapA("The Rusty Anchor", "📍 Key Lento", "mgl-map")}</article>
+      ${DIVES.map((f) => f()).join("")}
       <article class="mgl-c mgl-dark"><h3>Barco afundado de Little Hardin</h3><p>Barco pequeno de madeira a leste do St. Lucia Lighthouse. Os sócios não gostam de falar dele. Leia ${A("apagaramtudo.lnd", "o blog da Vigia Noturna")} antes de ir.</p><p class="mgl-tag">Noite · neblina · detector</p></article>
       </div>${foot(["kenton", "pedra"])}</div>` });
   },
 });
+
+/* kit para os outros arquivos de trilha (trail-*.js) */
+window.LEO_TRAILKIT = { esc, A, X, U, site, T, SRC, srcList, FICTION, KEYS, MYST, THREADS, USERS, POSTS, ADS, POSTERS, DIVES, P, mapA, pin, gate, locked, page, post, AV,
+  addMyst(m) { MYST.push({ id: m.id, lcf: m.lcf || [], name: m.name, start: m.start, keys: Object.keys(m.keys) }); for (const [k, v] of Object.entries(m.keys)) KEYS[k] = [m.short || m.name, v[0], v[1]]; },
+};
 
 /* entradas na LeoBusca */
 U.dir.push({ url: "leonidaoculta.lnd", name: "Leonida Oculta", desc: "Fórum de mistérios, assombrações e criaturas de Leonida." }, { url: "classificadosvc.lnd", name: "Classificados VC", desc: "Anúncios de Leonida: procura-se, serviços e imóveis." });

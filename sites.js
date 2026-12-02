@@ -97,7 +97,6 @@ site("gator.lnd", {
 });
 const DIRECTORY = [
   { url: "leonidapedia.lnd", name: "Leonidapedia", desc: "A enciclopédia de Leonida. Tudo o que se sabe, com selo de confiança e fonte." },
-  { url: "casos.lnd", name: "Investigações", desc: "Casos e segredos verificados em guias, com pistas graduais (abre o app)." },
   { url: "leonidapedia.lnd/fontes", name: "Fontes", desc: "Todas as referências usadas neste sistema." },
   { url: "about.lnd", name: "Sobre o LEO OS", desc: "O que é este projeto e de onde vêm os dados." },
 ];
@@ -108,7 +107,7 @@ site("about.lnd", {
   pages: () => [{ url: "about.lnd", title: "Sobre o LEO OS · aviso legal", text: "projeto de fã não oficial Rockstar Games Take-Two direitos imagens oficiais política mapa GTADB CC BY 4.0 selos privacidade" }],
   render() {
     const sec = [
-      ["projeto", "O projeto", `<p>O <b>LEO OS</b> é um projeto de fã, não comercial, que reúne o que se sabe de verdade sobre Leonida, o estado de <i>Grand Theft Auto VI</i>. A ${A("leonidapedia.lnd", "Leonidapedia")} traz os fatos, cada um com selo de confiança e link para a fonte. O app Investigações resume casos e segredos documentados em guias publicados, com pistas graduais.</p><p>Os sites da LeoNet (o “.lnd” do endereço) são vitrines feitas por fãs. Eles só mostram dados reais: lugares do mapa de fãs, material oficial e fatos de imprensa e guias, sempre com a origem.</p>`],
+      ["projeto", "O projeto", `<p>O <b>LEO OS</b> é um projeto de fã, não comercial, que reúne o que se sabe de verdade sobre Leonida, o estado de <i>Grand Theft Auto VI</i>. A ${A("leonidapedia.lnd", "Leonidapedia")} traz os fatos, cada um com selo de confiança e link para a fonte. Os mistérios do jogo ficam espalhados pelos sites da LeoNet, como fóruns, blogs e classificados. Os autores desses sites são personagens fictícios, mas cada pista vem de guias publicados, citados no rodapé.</p><p>Os sites da LeoNet (o “.lnd” do endereço) são vitrines feitas por fãs. Eles só mostram dados reais: lugares do mapa de fãs, material oficial e fatos de imprensa e guias, sempre com a origem.</p>`],
       ["marcas", "Marcas e direitos", `<p><b>Sem afiliação, patrocínio ou aprovação da Rockstar Games ou da Take-Two Interactive.</b> Grand Theft Auto, GTA VI, Leonida e as marcas do jogo (Xero, Fleeca, Bean Machine, Ammu-Nation e outras) pertencem aos seus donos. Os sites de marca da LeoNet não são oficiais e usam apenas tipografia e cor, nunca os logotipos do jogo.</p>`],
       ["imagens", "Imagens oficiais", `<p>Imagens oficiais © Rockstar Games, usadas sem fins lucrativos conforme a ${window.LEO_MEDIA ? X(window.LEO_MEDIA.policy, "política da Rockstar para material dos jogos") : "política da Rockstar para material dos jogos"}, sempre com crédito e link para a página de origem.</p><p>As fotos de papel de parede não oficiais são ilustrações originais geradas por IA, não imagens do jogo.</p>`],
       ["mapa", "Mapa e lugares", `<p>O mapa e a lista de lugares usam a reconstrução de fãs ${X(GTADB, "GTA VI Map Tiles &amp; Landmarks Data — GTADB.ORG &amp; GTA VI Mapping Community")}, licença ${X("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0")}, recortada e reagrupada. Nomes e posições podem diferir do jogo.</p>`],
@@ -213,7 +212,7 @@ window.LEO_SITES = SITES;
 window.LEO_SITE = site;
 window.LEO_UTIL = { A, X, badge, srcs, paras, ad, slug, st, allPages, dir: DIRECTORY, fav, favOf, siteName, tmap, places, where, mapBtn, norm, GTADB };
 const HOME = "gator.lnd";
-const BOOKMARKS = [["gator.lnd", "LeoBusca"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["casos.lnd", "Investigações"]];
+const BOOKMARKS = [["gator.lnd", "LeoBusca"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["leonidaoculta.lnd", "Leonida Oculta"]];
 window.APP_RENDER = window.APP_RENDER || {};
 window.APP_RENDER.browser = (body, win, start) => {
   const tabs = []; let cur = null;

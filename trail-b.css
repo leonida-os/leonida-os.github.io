@@ -1,0 +1,120 @@
+/* Trilha, lote B: BURG, Arquivo Russo, Boca no Trombone, Racha Salton */
+
+/* ---------- Clube de Mergulho: cartão BURG ---------- */
+.tb-mgl{border-top:4px solid #ffd400}
+
+/* ---------- BURG: terminal corporativo ---------- */
+.tb-bg-page{background:#0b1418}
+.tb-bg{font:15px/1.6 "Space Grotesk",Archivo,sans-serif;color:#cfd8dc;min-height:100%;background:linear-gradient(rgba(255,212,0,.03) 1px,transparent 1px) 0 0/100% 26px}
+.tb-bg a{color:#ffd400}
+.tb-bg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid #263238;background:#0e1b20}
+.tb-bg-logo{font:900 26px/1 Orbitron,sans-serif;letter-spacing:.35em;color:#ffd400}
+.tb-bg-head nav{display:flex;gap:18px;font:600 13px Orbitron,sans-serif;letter-spacing:.15em;text-transform:uppercase}
+.tb-bg-off{opacity:.35}
+.tb-bg-main{max-width:860px;margin:0 auto;padding:26px 22px}
+.tb-bg-kick{font:12px "Courier New",monospace;color:#80cbc4;letter-spacing:.08em;margin:0 0 6px}
+.tb-bg-main h1{font:700 clamp(26px,6vw,42px)/1.1 Orbitron,sans-serif;color:#eceff1;margin:0 0 14px}
+.tb-bg-hero{border:1px solid #263238;border-left:4px solid #ffd400;background:#0f1d23;padding:18px 20px;margin-bottom:18px}
+.tb-bg-map{font:700 12px Orbitron,sans-serif;letter-spacing:.08em;background:transparent;color:#ffd400;border:1px solid #ffd400;padding:7px 12px;cursor:pointer;margin:4px 6px 0 0}
+.tb-bg .trl-gate{border-color:#ffd400;background:#071014;color:#eceff1;font-family:"Courier New",monospace}
+.tb-bg .trl-gate input{background:#000;color:#ffd400;border-color:#455a64;font:18px "Courier New",monospace;letter-spacing:.12em;text-transform:uppercase}
+.tb-bg .trl-gate>button{background:#ffd400;color:#000;font-family:Orbitron,sans-serif;letter-spacing:.1em}
+.tb-bg .trl-gate-err{color:#ff5252}
+.tb-bg-list{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.tb-bg-fac{display:grid;grid-template-columns:56px 1fr;gap:14px;border:1px solid #263238;background:#0f1d23;padding:14px}
+.tb-bg-fac>b{font:900 26px Orbitron,sans-serif;color:#ffd400}
+.tb-bg-fac h3{margin:0 0 4px;font:600 16px "Space Grotesk",sans-serif;color:#eceff1}
+.tb-bg-fac p{margin:0}
+.tb-bg-note{border:1px dashed #80cbc4;padding:12px 16px;font-size:13px;color:#b2dfdb;margin-bottom:18px}
+.tb-bg-note p{margin:6px 0 0}
+.tb-bg-ok{font-family:"Courier New",monospace;color:#69f0ae;border:1px solid #2e7d32;background:#06150c;padding:12px 16px}
+.tb-bg-ok h2{font:700 16px Orbitron,sans-serif;margin:0 0 6px;letter-spacing:.1em}
+.tb-bg-ok p{margin:0}
+.tb-bg-foot{max-width:860px;margin:0 auto;padding:10px 22px 26px;font-size:12px;opacity:.65}
+
+/* ---------- Arquivo Russo: pastas datilografadas ---------- */
+.tb-ar-page{background:#5d4a36 radial-gradient(circle at 20% 10%,#7a6247,#4a3a2a 70%)}
+.tb-ar{font:15px/1.65 "Courier New",Courier,monospace;color:#2b2118;max-width:880px;margin:0 auto;padding:18px 14px}
+.tb-ar a{color:#8b1a1a}
+.tb-ar-head{text-align:center;color:#f3ead5;padding:10px 0 14px}
+.tb-ar-head h1{font:700 clamp(34px,8vw,56px)/1 "Libre Caslon Text",Georgia,serif;margin:2px 0 6px;letter-spacing:.02em}
+.tb-ar-head p{margin:0}
+.tb-ar-kick{font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
+.tb-ar-tabs{display:flex;gap:4px;flex-wrap:wrap;padding:0 10px}
+.tb-ar-tabs a,.tb-ar-x{font:700 13px "Courier New",monospace;padding:8px 14px;background:#d9c9a3;border-radius:8px 8px 0 0;text-decoration:none;color:#3b2c1e}
+.tb-ar-tabs a.on{background:#f4ecd8}
+.tb-ar-x{background:#a8977a;color:#5c4d3a;text-decoration:line-through}
+.tb-ar-sheet{position:relative;background:#f4ecd8 repeating-linear-gradient(transparent 0 27px,rgba(80,110,160,.13) 27px 28px);padding:28px 30px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.tb-ar-sheet h2{font:700 26px/1.2 "Libre Caslon Text",Georgia,serif;margin:0 0 12px}
+.tb-ar-sheet h3{font:700 17px "Libre Caslon Text",Georgia,serif;margin:16px 0 4px}
+.tb-ar-stamp{position:absolute;right:22px;top:16px;margin:0;font:22px "Black Ops One",Impact,sans-serif;color:rgba(139,26,26,.7);border:3px solid rgba(139,26,26,.7);padding:2px 10px;rotate:-7deg;letter-spacing:.08em}
+.tb-ar-map{font:700 12px "Courier New",monospace;background:#3b2c1e;color:#f4ecd8;border:0;padding:7px 12px;cursor:pointer;margin:2px 6px 2px 0}
+.tb-ar-dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px}
+.tb-ar-dl dt{font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.12em;padding-top:2px}
+.tb-ar-dl dd{margin:0}
+.tb-ar .trl-gate{border-color:#8b1a1a;background:#fffaf0;border-style:dashed}
+.tb-ar .trl-gate input{font:20px "Courier New",monospace;letter-spacing:.2em}
+.tb-ar .trl-gate>button{background:#8b1a1a;font-family:"Black Ops One",Impact,sans-serif;letter-spacing:.08em;font-weight:400}
+.tb-ar-ok{border-left:5px solid #2e7d32;background:rgba(46,125,50,.08);padding:8px 12px}
+.tb-ar .trl-locked{background:#fffaf0}
+.tb-ar-foot{color:#f3ead5;font-size:12px;opacity:.85;padding:16px 6px}
+.tb-ar-foot a{color:#ffe0b2}
+@media (max-width:560px){.tb-ar-sheet{padding:56px 16px 20px}.tb-ar-dl{grid-template-columns:1fr}.tb-ar-tabs a,.tb-ar-x{padding:7px 9px;font-size:12px}}
+
+/* ---------- Boca no Trombone: denúncias de bairro ---------- */
+.tb-bt-page{background:#f5f1e6}
+.tb-bt{font:15px/1.55 Archivo,sans-serif;color:#141414;max-width:940px;margin:0 auto;padding:14px}
+.tb-bt a{color:#111}
+.tb-bt-head{background:#111;color:#fff;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;border-bottom:6px solid #ffd60a}
+.tb-bt-logo{display:flex;align-items:center;gap:10px}
+.tb-bt-logo i{font-style:normal;font-size:34px}
+.tb-bt-logo b{font:400 26px/0.95 Anton,Impact,sans-serif;color:#ffd60a;letter-spacing:.03em}
+.tb-bt-head p{margin:0;font-size:13px;opacity:.85}
+.tb-bt-head nav{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tb-bt-head nav a{color:#fff;font:700 12px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.06em;border:1px solid #555;padding:4px 10px;text-decoration:none}
+.tb-bt-head nav a.on,.tb-bt-head nav a:hover{background:#ffd60a;color:#111;border-color:#ffd60a}
+.tb-bt-home h1,.tb-bt-case h1{font:400 clamp(28px,6vw,44px)/1.05 Anton,Impact,sans-serif;margin:18px 0 8px;text-transform:uppercase}
+.tb-bt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}
+.tb-bt-card a{display:block;text-decoration:none;background:#fff;border:2px solid #111;padding:14px;box-shadow:5px 5px 0 #ffd60a;height:100%}
+.tb-bt-card h2{font:400 22px/1.1 Anton,Impact,sans-serif;margin:4px 0 10px;text-transform:uppercase}
+.tb-bt-card span{font-weight:700;font-size:13px}
+.tb-bt-tag{margin:0;font:700 11px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#b00020}
+.tb-bt-rep,.tb-bt-reply{background:#fff;border:1px solid #c9c2ae;border-left:5px solid #111;padding:10px 14px;margin:10px 0}
+.tb-bt-rep p,.tb-bt-reply p{margin:0 0 6px}
+.tb-bt-reply{border-left-color:#ef6c00;background:#fff6ec}
+.tb-bt-who{font:12px "Courier New",monospace;opacity:.7}
+.tb-bt-note{background:#ffd60a;padding:10px 14px;font-size:14px}
+.tb-bt-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tb-bt-map{font:700 12px Archivo,sans-serif;background:#111;color:#ffd60a;border:0;padding:7px 11px;cursor:pointer}
+.tb-bt-ok{border:2px solid #111;background:#e8f5e9;padding:10px 14px}
+.tb-bt-hid{border:1px dashed #777;padding:8px 12px;font-size:13px;opacity:.8}
+.tb-bt .trl-gate{border-color:#111;background:#fffbe0}
+.tb-bt .trl-gate>button{background:#b00020;font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.06em;font-size:16px}
+.tb-bt-foot{margin-top:20px;border-top:3px solid #111;padding-top:8px;font-size:12px;opacity:.75}
+@media (max-width:560px){.tb-bt-head{grid-template-columns:1fr}}
+
+/* ---------- Racha Salton: grupo de mensagens ---------- */
+.tb-rs-page{background:#07070d}
+.tb-rs{font:15px/1.5 "DM Sans",Archivo,sans-serif;color:#e6e6f0;max-width:720px;margin:0 auto;min-height:100%;background:#0d0d16 radial-gradient(circle at 100% 0,rgba(0,229,255,.08),transparent 40%)}
+.tb-rs a{color:#00e5ff}
+.tb-rs-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:10px 14px;background:#141424;border-bottom:1px solid #26263a}
+.tb-rs-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#00e5ff,#ff2d95);color:#000;font:700 16px "Barlow Condensed",sans-serif;flex:none}
+.tb-rs-head div{flex:1;min-width:0}
+.tb-rs-head b{display:block;font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.06em}
+.tb-rs-head small{opacity:.6;font-size:12px}
+.tb-rs-head nav{display:flex;gap:12px;font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.tb-rs-chat{padding:14px;display:flex;flex-direction:column;gap:8px}
+.tb-rs-day{align-self:center;margin:4px 0;font-size:11px;background:#1d1d30;padding:3px 10px;border-radius:10px;opacity:.75}
+.tb-rs-msg{max-width:86%;background:#1b1b2c;border-radius:4px 14px 14px 14px;padding:8px 12px}
+.tb-rs-msg>b{font:700 13px "Barlow Condensed",sans-serif;color:#ff2d95;letter-spacing:.04em}
+.tb-rs-msg p{margin:2px 0 0}
+.tb-rs-msg.me{align-self:flex-end;background:#003b46;border-radius:14px 4px 14px 14px}
+.tb-rs-msg.me>b{color:#00e5ff}
+.tb-rs-act{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0}
+.tb-rs-map{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;background:#00e5ff;color:#000;border:0;border-radius:14px;padding:6px 12px;cursor:pointer}
+.tb-rs .trl-gate{border:1px solid #00e5ff;border-radius:14px;background:#10101c}
+.tb-rs .trl-gate input{border-radius:18px;background:#1d1d30;color:#fff;border-color:#33334d}
+.tb-rs .trl-gate>button{background:#00e5ff;color:#000;border-radius:18px;font-family:"Barlow Condensed",sans-serif;font-size:16px;letter-spacing:.06em}
+.tb-rs .trl-sp{border-color:#33334d}
+.tb-rs .trl-locked{margin:0}
+.tb-rs-foot{padding:12px 14px 22px;font-size:12px;opacity:.6}

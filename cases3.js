@@ -111,7 +111,7 @@ const add = [
       "Você vai precisar do Key Cloner, que ganha no capítulo 3 em 'Clonin' Keys, Makin' GS'.",
       "Só esse Banshee azul conta. Outro carro do salão não serve.",
       "Solução: hackeie o Banshee com o Key Cloner, saia atravessando a vitrine da loja e continue rua abaixo até aparecer 'Capital Offense'."],
-    tags: ["banshee", "gta iii", "vitrine", "concessionária", "key cloner"], at: [-892, -1072], exact: false, trophy: ["Capital Offense"] },
+    tags: ["banshee", "gta iii", "vitrine", "concessionária", "key cloner"], at: [-1618, -1810], exact: true, trophy: ["Capital Offense"] },
   { id: "LCF-043", title: "Peixe maior", region: "Mariana County", kind: "contract", min: 20, diff: "Fácil", req: "Capítulo 1 (depois de Feng Shui) · Jason", ver: "verified",
     src: [PX + "gta-6-catch-a-bigger-fish-walkthrough/", PXT],
     summary: "Um velho conhecido de Jason aposta que pesca melhor do que ele. Só tem um peixe que encerra a discussão.",

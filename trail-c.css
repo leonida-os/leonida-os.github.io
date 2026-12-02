@@ -1,0 +1,154 @@
+/* Trilha, lote C (tc-): pessoas e estranhos */
+.tc-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tc-h{font:900 18px/1.2 Archivo,sans-serif;text-transform:uppercase;margin:4px 0 8px}
+
+/* ---------- Perdidos Leonida: cartazes do lote C ---------- */
+.tc-gph{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+.tc-gph span{aspect-ratio:3/4;background:#ddd repeating-linear-gradient(45deg,#d2d2d2 0 6px,#ddd 6px 12px);display:grid;place-items:center;font:900 26px Archivo,sans-serif;color:#999}
+.tc-gph-big span{font-size:40px}
+.tc-tip{font:900 12px/1.3 Archivo,sans-serif;letter-spacing:.06em;background:#111;color:#fff;padding:6px 8px;margin:8px 0 0}
+.tc-vic{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.tc-v{border:2px solid #111;padding:8px 10px;background:#fff;position:relative}
+.tc-v b{display:block;font:900 15px Archivo,sans-serif;text-transform:uppercase}
+.tc-v small{display:block;font-size:11px;opacity:.7}.tc-v p{margin:6px 0 0;font-size:13px}
+.tc-v::after{content:"ENCONTRADO";position:absolute;top:6px;right:-4px;rotate:8deg;font:900 10px Archivo,sans-serif;color:#b71c1c;border:2px solid #b71c1c;padding:1px 4px;background:#fff}
+.tc-closed{background:#111;color:#fff;padding:8px 12px}.tc-closed a{color:#ffcdd2}
+.tc-want .pdl-top{color:#5d4037;font-family:"Black Ops One",Archivo,sans-serif;letter-spacing:.12em}
+.pdl-card.tc-want,.pdl-poster.tc-want{background:#f3e3c3}
+.tc-want-ph{background:#e6d2a8 repeating-linear-gradient(0deg,#e0c99a 0 2px,#e6d2a8 2px 5px);color:#8d1c1c}
+
+/* ---------- Kelly County Tip Line: página de condado ---------- */
+.tc-kc-page{background:#e9e3d3}
+.tc-kc{font:16px/1.6 "Source Serif 4",Georgia,serif;color:#1d2a3a;max-width:860px;margin:0 auto;min-height:100%;background:#f7f3e8;box-shadow:0 0 0 1px #c9bfa6}
+.tc-kc a{color:#1d4e89}
+.tc-kc-head{display:flex;gap:16px;align-items:center;padding:18px 22px;background:#1d2a3a;color:#e8dcc0;border-bottom:4px solid #b08d3c}
+.tc-kc-seal{flex:none;width:58px;height:58px;border-radius:50%;border:3px double #e8dcc0;display:grid;place-items:center;font:700 18px Georgia,serif;letter-spacing:.05em}
+.tc-kc-head p{margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;opacity:.8}
+.tc-kc-head h1{margin:0;font:700 30px/1.1 "Source Serif 4",Georgia,serif}
+.tc-kc-head small{font-style:italic;opacity:.8}
+.tc-kc-nav{display:flex;gap:18px;flex-wrap:wrap;padding:8px 22px;background:#dcd3bd;font:600 13px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.tc-kc-main{padding:18px 22px}
+.tc-kc-main h2{font-size:24px;margin:4px 0 10px}
+.tc-kc-hero{border:1px solid #c9bfa6;background:#fff;padding:20px;text-align:center;margin-bottom:14px}
+.tc-kc-hero p{margin:0;font:700 12px Archivo,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#8a6d2b}
+.tc-kc-hero h2{font-size:clamp(26px,6vw,40px);margin:6px 0 0}
+.tc-kc-steps li{margin-bottom:6px}
+.tc-kc-note{font-size:14px;font-style:italic;opacity:.85;border-left:3px solid #b08d3c;padding-left:10px}
+.tc-kc-red{color:#8e0000;font-weight:700}
+.tc-kc .trl-gate{background:#fff;border-color:#1d2a3a}
+.tc-kc .trl-gate>button{background:#1d2a3a;font-family:Archivo,sans-serif}
+.tc-kc-map{font:600 12px Archivo,sans-serif;background:#1d2a3a;color:#e8dcc0;border:0;padding:6px 10px;border-radius:3px;cursor:pointer}
+.tc-kc-foot{font:12px/1.5 Archivo,sans-serif;opacity:.75;padding:12px 22px 20px;border-top:1px solid #c9bfa6}
+/* depois do fim: a linha morre */
+.tc-kc-dead{background:#2a2a2a}
+.tc-kc-dead .tc-kc{background:#e4ded0;filter:grayscale(.6)}
+.tc-kc-dead .tc-kc-hero{background:#1a1a1a;color:#ddd;border-color:#000}
+.tc-kc-dead .tc-kc-hero p{color:#ff5252;animation:tc-blink 1.2s steps(2) infinite}
+@keyframes tc-blink{50%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){.tc-kc-dead .tc-kc-hero p{animation:none}}
+
+/* ---------- LPL: companhia de energia ---------- */
+.tc-lpl-page{background:#eef2f8}
+.tc-lpl{font:16px/1.55 "DM Sans",Archivo,sans-serif;color:#0d1f3c;min-height:100%}
+.tc-lpl a{color:#0b3d91;font-weight:600}
+.tc-lpl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 22px;background:#0b3d91;color:#fff}
+.tc-lpl-logo{display:flex;align-items:center;gap:8px;font:800 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.tc-lpl-logo i{font-style:normal;background:#ffd200;color:#0b3d91;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;font-size:20px}
+.tc-lpl-logo small{font:500 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.85;margin-left:4px}
+.tc-lpl-head nav{display:flex;gap:16px;flex-wrap:wrap;font:600 15px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em}
+.tc-lpl-head nav a{color:#fff}.tc-lpl-off{opacity:.5}
+.tc-lpl-hero{padding:56px 22px;background:linear-gradient(135deg,#0b3d91 0 55%,#1557c0 55% 70%,#ffd200 70% 72%,#0b3d91 72%);color:#fff}
+.tc-lpl-hero h1,.tc-lpl-alert h1{font:800 clamp(32px,7vw,56px)/1 "Barlow Condensed",sans-serif;margin:0 0 8px;text-transform:uppercase}
+.tc-lpl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;padding:22px;max-width:1000px;margin:0 auto}
+.tc-lpl-grid article{background:#fff;border-top:5px solid #ffd200;padding:14px 16px;box-shadow:0 2px 10px rgba(11,61,145,.1)}
+.tc-lpl-grid h3{font:700 22px "Barlow Condensed",sans-serif;margin:0 0 4px;text-transform:uppercase}
+.tc-lpl-alert{padding:28px 22px;background:repeating-linear-gradient(-45deg,#ffd200 0 18px,#111 18px 36px);color:#111}
+.tc-lpl-alert>*{background:#ffd200;display:inline-block;padding:2px 8px;max-width:760px}
+.tc-lpl-alert p{display:block;width:fit-content}
+.tc-lpl-night{background:radial-gradient(circle at 70% 50%,rgba(64,255,160,.35),transparent 40%),#06121f;color:#e6fff2}
+.tc-lpl-night>*{background:transparent}
+.tc-lpl-kick{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.25em;text-transform:uppercase;margin:0 0 6px}
+.tc-lpl-box{max-width:900px;margin:18px auto;padding:16px 22px;background:#fff;box-shadow:0 2px 10px rgba(11,61,145,.08)}
+.tc-lpl-box h2{font:700 26px "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 8px}
+.tc-lpl-warn{font-size:13px;background:#fff8d6;border-left:4px solid #ffd200;padding:6px 10px}
+.tc-lpl-tw{overflow-x:auto;max-width:100%}
+.tc-lpl-t{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.tc-lpl-t th{background:#0b3d91;color:#fff;text-align:left;padding:6px 8px;font:600 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tc-lpl-t td{padding:6px 8px;border-bottom:1px solid #dbe3f0;vertical-align:top}
+.tc-lpl-t tr:nth-child(even) td{background:#f5f8fd}
+.tc-lpl-k{font:800 20px "Barlow Condensed",sans-serif;color:#7b1fa2;text-align:center}
+.tc-lpl .trl-gate{border-color:#0b3d91;background:#f5f8fd}
+.tc-lpl .trl-gate>button{background:#0b3d91;color:#ffd200;font-family:"Barlow Condensed",sans-serif;font-size:16px;text-transform:uppercase;letter-spacing:.08em}
+.tc-lpl-ok{font-weight:700;color:#1b5e20}
+.tc-lpl-foot{font-size:12px;opacity:.75;padding:14px 22px 24px;max-width:900px;margin:0 auto}
+@media (max-width:560px){.tc-lpl-t{min-width:0;font-size:13px}.tc-lpl-t th:nth-child(4),.tc-lpl-t td:nth-child(4){display:none}}
+
+/* ---------- No Flusher Movement: panfleto fotocopiado ---------- */
+.tc-nf-page{background:#cfc8b4}
+.tc-nf{font:15px/1.6 "Courier New",monospace;color:#1b1b1b;max-width:760px;margin:0 auto;padding:16px;min-height:100%}
+.tc-nf a{color:#1b1b1b;font-weight:700}
+.tc-nf-head{position:relative;background:#f1ead2;padding:20px 22px;border:2px solid #1b1b1b;box-shadow:6px 6px 0 #1b1b1b;rotate:-.6deg;margin-bottom:22px;overflow:hidden}
+.tc-nf-head h1{font:400 clamp(44px,12vw,84px)/.9 Anton,Impact,sans-serif;margin:0;letter-spacing:.02em;text-transform:uppercase}
+.tc-nf-head>p:last-child{margin:10px 0 0;padding-right:110px;font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+.tc-nf-stamp{position:absolute;right:16px;top:14px;margin:0;rotate:12deg;border:3px solid #b00020;color:#b00020;font:700 14px "Courier New",monospace;padding:2px 8px;letter-spacing:.2em;opacity:.85}
+.tc-nf-qr{position:absolute;right:22px;bottom:18px;width:84px;height:84px;background:conic-gradient(#1b1b1b 25%,transparent 0 50%,#1b1b1b 0 75%,transparent 0) 0 0/14px 14px,#f1ead2;outline:6px solid #f1ead2;border:4px solid #1b1b1b;opacity:.9}
+.tc-nf-sec{background:#f6f1df;border:2px solid #1b1b1b;padding:16px 20px;margin-bottom:18px}
+.tc-nf-sec h2{font:400 30px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 10px}
+.tc-nf-ol li{margin-bottom:6px}
+.tc-nf .trl-gate{border-style:dashed;background:#fff}
+.tc-nf .trl-gate input{font-family:"Courier New",monospace;font-size:20px;letter-spacing:.2em}
+.tc-nf .trl-gate>button{background:#b00020;font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.08em;text-transform:uppercase}
+.tc-nf-ok{background:#1b1b1b;color:#f1ead2;padding:8px 12px}.tc-nf-ok a{color:#f1ead2}
+.tc-nf-foot{font-size:12px;opacity:.8;padding:6px 2px}
+@media (max-width:520px){.tc-nf-qr{width:56px;height:56px;right:14px;bottom:14px}.tc-nf-stamp{font-size:11px}}
+
+/* ---------- Dodos Rising!: ativistas ---------- */
+.tc-dr-page{background:#ffe3ef radial-gradient(circle at 10% 10%,#c8f7d6 0 12%,transparent 13%),radial-gradient(circle at 90% 30%,#fff3a8 0 9%,transparent 10%)}
+.tc-dr{font:16px/1.6 "DM Sans",Archivo,sans-serif;color:#0f3d2e;max-width:880px;margin:0 auto;padding:16px;min-height:100%}
+.tc-dr a{color:#c2185b;font-weight:700}
+.tc-dr-head{text-align:center;padding:10px 0 4px}
+.tc-dr-head h1{font:400 clamp(42px,10vw,72px)/1.1 Pacifico,cursive;color:#ff3d8b;margin:0;text-shadow:3px 3px 0 #0f3d2e}
+.tc-dr-head p{margin:14px 0 10px;font-weight:700;letter-spacing:.04em}
+.tc-dr-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.tc-dr-nav a,.tc-dr-nav span{background:#0f3d2e;color:#c8f7d6;padding:4px 12px;border-radius:20px;font-size:13px;text-decoration:none}
+.tc-dr-nav span{opacity:.5}
+.tc-dr-hero{background:#0f3d2e;color:#fff;border-radius:22px;padding:24px;margin:18px 0;text-align:center}
+.tc-dr-hero h2{font:400 clamp(24px,6vw,38px)/1.2 Pacifico,cursive;color:#c8f7d6;margin:6px 0}
+.tc-dr-bird{font-size:54px;line-height:1}
+.tc-dr-map{font:700 13px "DM Sans",sans-serif;background:#ff3d8b;color:#fff;border:0;border-radius:20px;padding:8px 16px;cursor:pointer}
+.tc-dr-card{background:#fff;border:3px solid #0f3d2e;border-radius:18px;padding:18px 20px;margin:18px 0;box-shadow:6px 6px 0 #ff3d8b}
+.tc-dr-card h2{font:800 24px/1.2 "DM Sans",sans-serif;margin:4px 0 10px}
+.tc-dr-tag{display:inline-block;margin:0;background:#c8f7d6;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.tc-dr-egg{box-shadow:6px 6px 0 #3ec46d}
+.tc-dr .trl-gate{border-radius:14px;border-color:#ff3d8b;background:#fff5fa}
+.tc-dr .trl-gate>button{background:#ff3d8b;border-radius:20px}
+.tc-dr-next{font-weight:700;background:#fff3a8;border-radius:12px;padding:8px 12px}
+.tc-dr-warn{font-size:13px;opacity:.8}
+.tc-dr-foot{font-size:12px;opacity:.8;padding:6px 4px}
+
+/* ---------- AudaCity: hype de cripto ---------- */
+.tc-au-page{background:#0b0b12}
+.tc-au{font:16px/1.6 "Space Grotesk","DM Sans",sans-serif;color:#e9e7f5;min-height:100%;background:radial-gradient(circle at 80% 0,rgba(245,197,66,.18),transparent 40%),radial-gradient(circle at 0 60%,rgba(140,82,255,.18),transparent 40%)}
+.tc-au a{color:#f5c542}
+.tc-au-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid #2a2840}
+.tc-au-logo{font:900 24px Orbitron,sans-serif;letter-spacing:.04em}.tc-au-logo b{color:#f5c542}
+.tc-au-head nav{display:flex;gap:16px;font:600 13px Orbitron,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.tc-au-head nav span{opacity:.5}
+.tc-au-hero{padding:56px 22px 40px;max-width:900px;margin:0 auto}
+.tc-au-hero h1{font:900 clamp(30px,7vw,58px)/1.05 Orbitron,sans-serif;margin:6px 0 14px;text-transform:uppercase}
+.tc-au-hero h1 b{background:linear-gradient(90deg,#f5c542,#ff6ad5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tc-au-kick{font:700 12px Orbitron,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#8c52ff;margin:0}
+.tc-au-box{max-width:900px;margin:0 auto 20px;padding:18px 22px;background:#15142a;border:1px solid #2a2840;border-radius:14px}
+.tc-au-box h2{font:700 22px Orbitron,sans-serif;margin:4px 0 10px}
+.tc-au-box h3{font:700 16px Orbitron,sans-serif;margin:16px 0 8px;color:#f5c542}
+.tc-au-party{border-color:#f5c542;box-shadow:0 0 30px rgba(245,197,66,.15)}
+.tc-au-jumps{padding-left:22px}.tc-au-jumps li{margin-bottom:8px}
+.tc-au-jumps b{display:block}.tc-au-jumps span{display:block;font-size:14px;opacity:.85}
+.tc-au-map{font:700 12px Orbitron,sans-serif;background:#f5c542;color:#0b0b12;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;margin-top:4px}
+.tc-au .trl-gate{border-color:#8c52ff;background:#1d1b38}
+.tc-au .trl-gate input{background:#0b0b12;color:#f5c542;border-color:#8c52ff;font-family:Orbitron,sans-serif;letter-spacing:.15em}
+.tc-au .trl-gate>button{background:linear-gradient(90deg,#f5c542,#ff6ad5);color:#0b0b12;font-family:Orbitron,sans-serif}
+.tc-au .trl-gate-err{color:#ff6b6b}
+.tc-au-ok{font-weight:700;color:#7dffb0}
+.tc-au-note{font-size:13px;opacity:.7}
+.tc-au-foot{font-size:12px;opacity:.65;padding:14px 22px 26px;max-width:900px;margin:0 auto}

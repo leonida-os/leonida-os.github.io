@@ -1,0 +1,103 @@
+/* Trilha, lote A: Vigília do Céu (boletim OVNI), Preparados (sobrevivencialistas), Third Eye Youga (Scarlet Sun) + ajustes */
+
+/* ---------- Vigília do Céu: boletim de observadores, céu estrelado ---------- */
+.ta-vg-page{background:radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%) 0 0/180px 160px,radial-gradient(1px 1px at 63% 72%,#fff6 50%,transparent 51%) 0 0/230px 210px,radial-gradient(1.5px 1.5px at 40% 40%,#9fffd0aa 50%,transparent 51%) 0 0/310px 270px,#070a1f}
+.ta-vg{font:15px/1.65 "Space Grotesk",Archivo,sans-serif;color:#d9e2ff;max-width:900px;margin:0 auto;padding:14px 16px 24px;overflow-wrap:anywhere}
+.ta-vg a{color:#7cffb2}
+.ta-vg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #2a3470;padding:8px 0 14px}
+.ta-vg-logo{display:flex;gap:10px;align-items:center;text-decoration:none}
+.ta-vg-logo b{display:block;font:700 18px/1 Orbitron,sans-serif;letter-spacing:.14em;color:#e8ecff}
+.ta-vg-logo small{display:block;font-size:11px;letter-spacing:.08em;color:#8f9bd6;margin-top:3px}
+.ta-vg-eye{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#7cffb2 0 18%,#123 19% 60%,#7cffb233 61%);color:#0b1030;font-size:14px;box-shadow:0 0 18px #7cffb255}
+.ta-vg-head nav{display:flex;gap:14px;flex-wrap:wrap;font:600 12px Orbitron,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.ta-vg-head nav a{color:#c4ccf5;text-decoration:none}
+.ta-vg-kick{font:600 11px Orbitron,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7cffb2;margin:0 0 6px}
+.ta-vg-h{font:700 clamp(26px,5.5vw,42px)/1.1 Orbitron,sans-serif;margin:0 0 12px;color:#fff;letter-spacing:.02em}
+.ta-vg-hero{padding:40px 0 24px}.ta-vg-hero p:last-child{max-width:560px;color:#aeb8e8}
+.ta-vg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.ta-vg-card{border:1px solid #2a3470;background:linear-gradient(160deg,#111845,#0a0e2c);padding:16px;border-radius:4px}
+.ta-vg-card h2{font:700 18px/1.25 Orbitron,sans-serif;margin:0 0 8px}.ta-vg-card p:last-child{margin:0;color:#aeb8e8;font-size:14px}
+.ta-vg-lock{opacity:.6;border-style:dashed}
+.ta-vg-mini{margin-top:24px;border-top:1px dashed #2a3470;padding-top:14px}
+.ta-vg-mini h2,.ta-vg-art h2{font:700 15px Orbitron,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#ffcf5c;margin:22px 0 8px}
+.ta-vg-mini ul,.ta-vg-art ul{padding-left:20px}.ta-vg-mini li,.ta-vg-art li{margin-bottom:6px}
+.ta-vg-art{padding:26px 0 6px}
+.ta-vg-lead{font-size:18px;color:#fff;border-left:3px solid #7cffb2;padding-left:14px}
+.ta-vg-steps{counter-reset:v;list-style:none;padding:0}
+.ta-vg-steps li{counter-increment:v;position:relative;padding:4px 0 10px 40px}
+.ta-vg-steps li::before{content:counter(v,decimal-leading-zero);position:absolute;left:0;top:4px;font:700 13px Orbitron,sans-serif;color:#0b1030;background:#7cffb2;border-radius:3px;padding:2px 5px}
+.ta-vg-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ta-vg-map{font:600 11px Orbitron,sans-serif;letter-spacing:.06em;background:transparent;color:#7cffb2;border:1px solid #7cffb2;border-radius:3px;padding:6px 10px;cursor:pointer}
+.ta-vg .trl-gate{border-color:#7cffb2;background:#0d1438;color:#e8ecff}
+.ta-vg .trl-gate>button{background:#7cffb2;color:#0b1030;font-family:Orbitron,sans-serif;letter-spacing:.05em}
+.ta-vg .trl-gate-err{color:#ff7b7b}
+.ta-vg-ok{border:1px solid #2f7d58;background:#0b2a22aa;padding:4px 16px 8px;border-radius:4px;margin-top:16px}
+.ta-vg-ok h2{color:#7cffb2}
+.ta-vg-next{font-weight:700;background:#1d2560;border-left:4px solid #ffcf5c;padding:8px 12px}
+.ta-vg-small{font-size:13px;color:#8f9bd6}
+.ta-vg .trl-locked{color:#c4ccf5}
+.ta-vg-foot{margin-top:28px;border-top:1px solid #2a3470;padding-top:10px;font-size:12px;color:#8f9bd6}
+
+/* ---------- Preparados: rede de sobrevivencialistas ---------- */
+.ta-pr-page{background:#2b2e17 repeating-linear-gradient(135deg,transparent 0 22px,rgba(0,0,0,.08) 22px 44px)}
+.ta-pr{font:15px/1.6 "Barlow Condensed",Archivo,sans-serif;font-size:17px;color:#e9e4cf;max-width:920px;margin:0 auto;padding:0 0 22px;overflow-wrap:anywhere}
+.ta-pr a{color:#ffb74d}
+.ta-pr-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 18px;background:#1c1e0e}
+.ta-pr-logo{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+.ta-pr-logo span{grid-row:span 2;font-size:30px;color:#ff9100}
+.ta-pr-logo b{font:28px/1 "Black Ops One",Impact,sans-serif;letter-spacing:.06em;color:#ff9100}
+.ta-pr-logo small{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.ta-pr-head nav{display:flex;gap:16px;flex-wrap:wrap;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.ta-pr-head nav a{color:#e9e4cf;text-decoration:none}
+.ta-pr-tape{height:12px;background:repeating-linear-gradient(-45deg,#ff9100 0 14px,#111 14px 28px)}
+.ta-pr-hero{padding:40px 18px 26px}
+.ta-pr-hero h1,.ta-pr-doc h1{font:clamp(28px,6vw,46px)/1.05 "Black Ops One",Impact,sans-serif;margin:0 0 10px;color:#f4efd9}
+.ta-pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:0 18px}
+.ta-pr-card{background:#3b3f1e;border:2px solid #57602b;padding:14px 16px}
+.ta-pr-card h2{font:22px/1.15 "Black Ops One",Impact,sans-serif;margin:0 0 6px;color:#ffb74d}
+.ta-pr-card a{text-decoration:none}
+.ta-pr-x{opacity:.55;border-style:dashed}
+.ta-pr-doc{margin:22px 18px 0;background:#ece5c8;color:#232312;padding:22px 22px 18px;box-shadow:0 8px 22px rgba(0,0,0,.4);position:relative}
+.ta-pr-doc a{color:#8a3b00}
+.ta-pr-doc h1{color:#232312}
+.ta-pr-stamp{display:inline-block;font:15px "Black Ops One",Impact,sans-serif;letter-spacing:.08em;color:#b71c1c;border:3px solid #b71c1c;padding:2px 10px;rotate:-2deg;margin:0 0 12px}
+.ta-pr-list{padding-left:22px}.ta-pr-list li{margin-bottom:6px}
+.ta-pr-act{display:flex;gap:8px;flex-wrap:wrap}
+.ta-pr-map{font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;background:#3b3f1e;color:#ff9100;border:0;padding:7px 12px;cursor:pointer}
+.ta-pr .trl-gate{border-color:#3b3f1e;background:#fff8e0}
+.ta-pr .trl-gate>button{background:#ff9100;color:#111;font-family:"Black Ops One",Impact,sans-serif;letter-spacing:.06em}
+.ta-pr-next{font-weight:700;background:#232312;color:#ffb74d;padding:8px 12px}.ta-pr-next a{color:#ffd180}
+.ta-pr-foot{margin:22px 18px 0;font-size:13px;opacity:.75}
+
+/* ---------- Third Eye Youga: a barraca da Scarlet Sun ---------- */
+.ta-te-page{background:linear-gradient(180deg,#ffe3f4,#e8dcff 40%,#d6f3ff)}
+.ta-te{font:16px/1.6 "DM Sans",Archivo,sans-serif;color:#3a1d58;max-width:760px;margin:0 auto;padding:18px 16px 26px;overflow-wrap:anywhere}
+.ta-te a{color:#8e24aa}
+.ta-te-head{text-align:center;padding:26px 10px 18px;position:relative}
+.ta-te-sun{display:block;width:120px;height:60px;margin:0 auto 6px;border-radius:120px 120px 0 0;background:conic-gradient(from -90deg at 50% 100%,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa 50%,transparent 0)}
+.ta-te-head h1{font:clamp(44px,11vw,72px)/1 Pacifico,cursive;margin:0;color:#6a1b9a;text-shadow:2px 2px 0 #ffd6f5}
+.ta-te-sign{display:inline-block;margin:10px 0 4px;background:#6a1b9a;color:#fff;font:400 20px "Poiret One",serif;font-weight:700;letter-spacing:.12em;padding:4px 16px;border-radius:4px}
+.ta-te-sub{margin:0;font-style:italic;opacity:.8}
+.ta-te-box{background:rgba(255,255,255,.7);border:2px solid #ce93d8;border-radius:18px;padding:16px 20px;margin-bottom:16px}
+.ta-te-box h2{font:400 24px Pacifico,cursive;margin:0 0 6px;color:#8e24aa}
+.ta-te-small{font-size:13px;opacity:.8}
+.ta-te-act{display:flex;gap:8px;flex-wrap:wrap}
+.ta-te-map{font:700 13px "DM Sans",sans-serif;background:#8e24aa;color:#fff;border:0;border-radius:20px;padding:7px 14px;cursor:pointer}
+.ta-te .trl-gate{border-color:#ce93d8;background:#fdf3ff;border-radius:14px}
+.ta-te .trl-gate>button{background:#6a1b9a;border-radius:20px}
+.ta-te-ok{background:#f3e5f5;border-radius:12px;padding:6px 14px}
+.ta-te-foot{font-size:12px;opacity:.75;margin-top:10px}
+/* depois do ritual: a linha cai */
+.ta-te-page.ta-te-off{background:#0c0710}
+.ta-te-off .ta-te{color:#bfb3c9}.ta-te-off .ta-te a{color:#ce93d8}
+.ta-te-dead{text-align:center;padding:70px 10px 40px}
+.ta-te-dead h1{font:700 clamp(22px,5vw,32px)/1.2 "Courier New",monospace;color:#eee}
+.ta-te-glitch{font-size:40px;color:#6a1b9a;letter-spacing:.4em;animation:ta-glitch 2.6s steps(2) infinite;margin:0}
+.ta-te-eyes{font:italic 14px "Courier New",monospace;color:#e57373}
+@keyframes ta-glitch{0%,90%{opacity:.35;translate:0}93%{opacity:1;translate:-3px}96%{opacity:.6;translate:4px}}
+@media (prefers-reduced-motion:reduce){.ta-te-glitch{animation:none}}
+
+/* ---------- inserções em sites existentes ---------- */
+.ta-dive .trl-gate{grid-template-columns:1fr;background:#f1fbfd;border-color:#4dd0e1}
+.ta-dive .trl-gate>button{background:#003b5c;color:#4dd0e1;border-radius:20px;justify-self:start}
+@media (max-width:560px){.ta-vg .trl-gate,.ta-pr .trl-gate,.ta-te .trl-gate{grid-template-columns:1fr}.ta-pr-doc{margin:16px 10px 0;padding:16px}.ta-pr-grid{padding:0 10px}.ta-pr-hero{padding:28px 12px 18px}}

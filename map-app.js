@@ -34,7 +34,7 @@ const SVG = {
 R.map = (body, win, arg) => {
   const L = window.LEO, C = window.LEO_CASES || { cases: [] }, INV = () => window.LEO_INV?.state() || { cases: {} };
   const PL = window.LEO_PLACES || [];
-  const caseSt = (id) => INV().cases?.[id]?.status || "novo";
+  const caseSt = (id) => window.LEO_TRAIL?.status?.(id) || "novo";
   body.innerHTML = `<div class="lmap lmx">
     <div class="lmx-stage">
       <div class="lm-view" tabindex="0" aria-label="Mapa de Leonida. Arraste para mover, use + e − para zoom, toque e segure para criar um marcador."><div class="lm-tiles"></div><img class="lm-user" alt="" hidden><svg class="lmx-svg" aria-hidden="true"></svg><div class="lm-marks"></div></div>
@@ -391,7 +391,7 @@ R.map = (body, win, arg) => {
     mode = "case";
     if (c.at) { const p = P(...c.at); fly(p[0], p[1], Math.max(s, 3.2)); if (!stOn.has(caseSt(c.id)) || !lay.cases) hit = { x: c.at[0], y: c.at[1], label: c.title }; }
     const k = caseSt(c.id);
-    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><p class="inv-kind">${esc(c.id)} · ${esc(c.region)}</p><h2 class="apph">${esc(c.title)}</h2><p class="lmx-st"><i style="--c:${ST[k]}"></i>${STN[k]}</p><p>${esc(c.summary)}</p><p class="sub">~${c.min || 60} min · ${esc(c.diff || "")}${c.req ? " · " + esc(c.req) : ""}</p><p class="sub">${c.at ? (c.exact ? "Posição verificada pelo nome do local no mapa." : "Posição aproximada: o pino marca a área, não o ponto exato.") : "Espalhado pelo estado inteiro."}</p><div class="map-acts"><button class="btn hot" data-open="${c.id}">${k === "resolvido" ? "Ver dossiê" : k === "andamento" ? "Continuar investigação" : "Abrir dossiê"}</button>${c.at ? `<button class="btn" data-mk="${c.at[0]},${c.at[1]}">Marcar aqui</button><button class="btn" data-share="${c.at[0]},${c.at[1]}">Link</button>` : ""}</div>`;
+    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><p class="inv-kind">${esc(c.id)} · ${esc(c.region)}</p><h2 class="apph">${esc(c.title)}</h2><p class="lmx-st"><i style="--c:${ST[k]}"></i>${STN[k]}</p><p>${esc(c.summary)}</p><p class="sub">~${c.min || 60} min · ${esc(c.diff || "")}${c.req ? " · " + esc(c.req) : ""}</p><p class="sub">${c.at ? (c.exact ? "Posição verificada pelo nome do local no mapa." : "Posição aproximada: o pino marca a área, não o ponto exato.") : "Espalhado pelo estado inteiro."}</p><div class="map-acts"><button class="btn hot" data-open="${c.id}">${k === "resolvido" ? "Rever na LeoNet" : k === "andamento" ? "Continuar na LeoNet" : "Começar na LeoNet"}</button>${c.at ? `<button class="btn" data-mk="${c.at[0]},${c.at[1]}">Marcar aqui</button><button class="btn" data-share="${c.at[0]},${c.at[1]}">Link</button>` : ""}</div>`;
     sbody.scrollTop = 0; root.classList.add("detail"); setGrip(c.title); openSide(true); draw();
   }
 

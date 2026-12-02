@@ -44,10 +44,10 @@ const NAV = [
   ["Leonida", [["leonida", "Estado de Leonida"], ["regioes", "Regiões"], ["condados", "Condados"], ["lugares", "Lugares (mapa)"], ["inspiracoes", "Inspirações reais"], ["galeria", "Galeria oficial"]]],
   ["Gente e cultura", [["personagens", "Personagens"], ["elenco", "Elenco"], ["radio", "Rádio"], ["trilha-sonora", "Trilha sonora"], ["marcas", "Marcas e apps"], ["goodtime-state", "The Goodtime State"]]],
   ["Sistemas", [["jogabilidade", "Jogabilidade"], ["procurado", "Procurado e Heat"], ["assaltos", "Roubos e assaltos"], ["celular", "Celular"], ["veiculos", "Veículos"], ["armas", "Armas"], ["mundo-vivo", "Mundo vivo"], ["fauna", "Fauna"]]],
-  ["Jogando", [["guia", "Guia do jogador"], ["extended-look", "An Extended Look"], ["colecionaveis", "Colecionáveis"], ["@casos", "Investigações"]]],
+  ["Jogando", [["guia", "Guia do jogador"], ["extended-look", "An Extended Look"], ["colecionaveis", "Colecionáveis"], ["@casos", "Mistérios (fórum)"]]],
   ["Projeto", [["fontes", "Fontes"], ["ajuda", "Ajuda"], ["@about", "Aviso legal"]]],
 ];
-const navUrl = (k) => (k === "@rand" ? W(randomKey()) : k === "@casos" ? "casos.lnd" : k === "@about" ? "about.lnd" : W(k));
+const navUrl = (k) => (k === "@rand" ? W(randomKey()) : k === "@casos" ? "leonidaoculta.lnd" : k === "@about" ? "about.lnd" : W(k));
 const pdNav = () => `<nav class="pd-nav" aria-label="Navegação da Leonidapedia"><button type="button" class="pd-navbtn" data-pdnav aria-expanded="false">☰ Menu</button><div class="pd-navbody">${NAV.map(([h, l]) => `<h4>${h}</h4>${l.map(([k, t]) => A(navUrl(k), t, k === "@rand" ? "pd-rand" : "")).join("")}`).join("")}</div></nav>`;
 const pd = (title, body) => ({ title: title + " · Leonidapedia", html: `<div class="pedia"><header class="pd-head">${A("leonidapedia.lnd", `${LOGO}<span><b>Leonidapedia</b><small>A enciclopédia livre de Leonida</small></span>`, "pd-logo")}<form class="pd-qf" role="search" autocomplete="off"><input name="q" type="search" placeholder="Pesquisar na Leonidapedia" aria-label="Pesquisar na Leonidapedia"><button>Pesquisar</button><ul class="pd-sug" hidden></ul></form></header><div class="pd-wrap">${pdNav()}<article class="pd-art">${body}</article></div></div>` });
 
@@ -205,9 +205,10 @@ site("leonidapedia.lnd", {
   },
 });
 
-/* ---------- atalho para o app Investigações ---------- */
+/* ---------- endereço antigo das Investigações: os casos agora vivem espalhados pela LeoNet ---------- */
 site("casos.lnd", {
-  render(path) { const id = path[0] || ""; return { title: "Investigações", html: `<div class="pedia"><article class="pd-art"><h1>Abrindo Investigações…</h1><p>As investigações ficam num app próprio do LEO OS.</p></article></div>`, after() { const r = L.regions.find((x) => x.id === id); setTimeout(() => window.OS.open("cases", id.startsWith("LCF") ? id : r ? { region: r.name } : null), 50); } }; },
+  render(path) { const id = path[0] || ""; const r = L.regions.find((x) => x.id === id); const T = window.LEO_TRAIL; const url = T ? T.url(id.startsWith("LCF") ? id : r ? { region: r.name } : null) : "leonidaoculta.lnd"; const c = (window.LEO_CASES?.cases || []).find((x) => x.id === id);
+    return { title: "Mistérios da LeoNet", html: `<div class="pedia"><article class="pd-art"><h1>${c ? esc(c.title) : r ? "Mistérios em " + esc(r.name) : "Mistérios da LeoNet"}</h1><p>As investigações não ficam mais num app. Elas estão espalhadas pelos sites da LeoNet: fóruns, blogs, classificados e sites de lugares do jogo. Cada site leva a outro, e algumas respostas só se encontram dentro do jogo.</p><p>${A(url, "<b>Começar por aqui →</b>")}</p></article></div>` }; },
 });
 
 }

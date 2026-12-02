@@ -1,0 +1,153 @@
+/* Trilha D: Quadro de Bicos, Killtelligence, Kingpin Bowling, Thrillbilly Mud Club, Cellerica */
+.td-qb,.td-kt,.td-kp,.td-mc,.td-ce{overflow-wrap:anywhere}
+.td-qb .trl-gate,.td-kt .trl-gate,.td-kp .trl-gate,.td-mc .trl-gate,.td-ce .trl-gate{grid-template-columns:minmax(0,1fr) auto}
+@media (max-width:480px){.td-qb .trl-gate,.td-kt .trl-gate,.td-kp .trl-gate,.td-mc .trl-gate,.td-ce .trl-gate{grid-template-columns:1fr}}
+
+/* ---------- Quadro de Bicos: mural de cortiça ---------- */
+.td-qb-page{background:#8b6a46 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='2' cy='3' r='1' fill='%23000' opacity='.14'/%3E%3Ccircle cx='6' cy='6' r='.7' fill='%23fff' opacity='.1'/%3E%3C/svg%3E")}
+.td-qb{font:15px/1.55 "Courier New",Courier,monospace;color:#1f1a14;max-width:1000px;margin:0 auto;padding:16px}
+.td-qb a{color:#7a2e00}
+.td-qb-head{background:#1f1a14;color:#fff3c4;padding:14px 18px;margin-bottom:16px;border-bottom:5px solid #ffb000;display:flex;gap:6px 18px;align-items:baseline;flex-wrap:wrap}
+.td-qb-logo{font:700 34px/1 "Barlow Condensed",Impact,sans-serif;letter-spacing:.06em;color:#fff3c4!important;text-decoration:none}
+.td-qb-logo b{color:#ffb000;font-weight:700}
+.td-qb-head p{margin:0;flex:1;min-width:220px;font-size:13px;opacity:.8}
+.td-qb-rules{background:#fff3c4;border:1px dashed #6b4a2b;padding:10px 14px;margin:0 0 18px;rotate:-.4deg;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.td-qb-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+.td-qb-card{position:relative;background:#fffdf4 repeating-linear-gradient(#fffdf4 0 23px,#d7e6f2 23px 24px);padding:22px 16px 12px;box-shadow:0 6px 12px rgba(0,0,0,.35)}
+.td-qb-card:nth-child(3n+1){rotate:-1.2deg}.td-qb-card:nth-child(3n+2){rotate:.9deg}
+.td-qb-card::before{content:"";position:absolute;top:-8px;left:50%;width:70px;height:20px;translate:-50%;background:rgba(255,235,150,.75);rotate:-3deg}
+.td-qb-card>a{text-decoration:none;color:inherit}
+.td-qb-who{margin:0;font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#a33}
+.td-qb-card h2{margin:2px 0 8px;font:700 24px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.td-qb-card dl,.td-qb-meta{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.td-qb-card dt,.td-qb-meta dt{font-weight:700}.td-qb-card dd,.td-qb-meta dd{margin:0}
+.td-qb-go{margin:10px 0 0;text-align:right;font-weight:700}
+.td-qb-ficha{background:#fffdf4;padding:20px 22px;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.td-qb-crumb{margin:0 0 6px;font-size:12px}
+.td-qb-ficha h1{margin:0 0 10px;font:700 clamp(30px,7vw,44px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.td-qb-ficha h2{font:700 21px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:20px 0 6px;border-bottom:2px solid #1f1a14;padding-bottom:2px}
+.td-qb-meta{background:#f3ead2;padding:10px 12px;margin-bottom:14px;border-left:5px solid #ffb000}
+.td-qb-ok{background:#e4f3d8;border-left:5px solid #3a7d1e;padding:8px 12px;font-weight:700}
+.td-qb-warn{font-size:13px;background:#fff3c4;border-left:5px solid #c98a00;padding:8px 12px}
+.td-qb-trophy{background:#1f1a14;color:#fff3c4;padding:10px 14px}
+.td-qb-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.td-qb-list li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto;gap:8px;align-items:baseline;border-bottom:1px dotted #8b6a46;padding:4px 0}
+.td-qb-list span{font-size:13px}.td-qb-list i{font-style:normal;font-weight:700;white-space:nowrap}
+.td-qb .trl-map{background:#1f1a14;color:#ffb000;font-family:"Barlow Condensed",sans-serif;font-size:14px;letter-spacing:.06em}
+.td-qb .trl-gate{background:#fff3c4;border-color:#1f1a14}
+.td-qb .trl-gate input{font:18px "Courier New",monospace}
+.td-qb .trl-gate>button{background:#a33;font-family:"Barlow Condensed",sans-serif;font-size:17px;letter-spacing:.05em}
+.td-qb-foot{margin-top:20px;background:rgba(31,26,20,.85);color:#fff3c4;font-size:12px;padding:10px 14px}.td-qb-foot a{color:#ffd76a}
+@media (max-width:560px){.td-qb-list li{grid-template-columns:1fr auto}.td-qb-list span{grid-column:1/-1;grid-row:2}.td-qb-ficha{padding:16px 14px}}
+
+/* ---------- Killtelligence: loja de caça ---------- */
+.td-kt-page{background:#d9d4c3}
+.td-kt{font:15px/1.6 "DM Sans",Archivo,sans-serif;color:#1e2414;min-height:100%}
+.td-kt a{color:#b24a00}
+.td-kt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;background:#1e2414;border-bottom:4px solid #ff6a00}
+.td-kt-logo{font:26px/1 "Black Ops One",Impact,sans-serif;color:#e9e4d0!important;text-decoration:none;letter-spacing:.04em}
+.td-kt-logo b{color:#ff6a00;font-weight:400}.td-kt-logo small{display:block;font:700 11px Rajdhani,sans-serif;letter-spacing:.55em;color:#9fae7c}
+.td-kt-head nav{display:flex;gap:16px;flex-wrap:wrap}.td-kt-head nav a{color:#e9e4d0;font:700 14px Rajdhani,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.td-kt-hero{padding:46px 22px 50px;color:#f3efe0;background:radial-gradient(circle at 18% 30%,#5b6b34 0 9%,transparent 10%),radial-gradient(circle at 70% 60%,#3d4a22 0 12%,transparent 13%),radial-gradient(circle at 45% 85%,#6e5a34 0 8%,transparent 9%),radial-gradient(circle at 88% 20%,#2a3318 0 10%,transparent 11%),#47552a}
+.td-kt-hero-s{padding:28px 22px 30px}
+.td-kt-hero h1{font:clamp(44px,11vw,88px)/.95 "Black Ops One",Impact,sans-serif;margin:4px 0 10px;color:#ff6a00;text-shadow:3px 3px 0 #1e2414}
+.td-kt-hero p{max-width:560px;margin:0 0 12px}
+.td-kt-kick{font:700 12px Rajdhani,sans-serif;letter-spacing:.3em;text-transform:uppercase;margin:0;color:#ffb36b}
+.td-kt-sec .td-kt-kick{color:#b24a00}
+.td-kt-sec{max-width:860px;margin:20px auto;padding:18px 22px;background:#f3efe0;border-left:6px solid #47552a}
+.td-kt-sec h2{font:24px/1.1 "Black Ops One",Impact,sans-serif;margin:0 0 8px;color:#2f3a1f}
+.td-kt-dark{background:#1e2414;color:#e9e4d0;border-left-color:#ff6a00}.td-kt-dark h2{color:#ff6a00}.td-kt-dark a{color:#ffb36b}
+.td-kt-card1{border:2px dashed #47552a;border-left:6px solid #ff6a00}
+.td-kt-map{font:700 13px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:#ff6a00;color:#1e2414;border:0;padding:8px 14px;cursor:pointer;margin:2px 4px 2px 0}
+.td-kt-btn{display:inline-block;background:#ff6a00;color:#1e2414!important;padding:6px 14px;font:700 15px Rajdhani,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.td-kt .trl-gate{border-color:#ff6a00;background:#2a3318;color:#e9e4d0}
+.td-kt .trl-gate>button{background:#ff6a00;color:#1e2414;font-family:"Black Ops One",sans-serif;font-weight:400}
+.td-kt-card1 .trl-gate{background:#fff;color:#1e2414}
+.td-kt-warn{font-size:13px;background:#fff1d6;border-left:4px solid #ff6a00;padding:8px 12px}
+.td-kt-trophy{background:#2f3a1f;color:#f3efe0;padding:10px 14px}
+.td-kt-decks{padding-left:28px;margin:8px 0}
+.td-kt-decks li{padding:6px 0;border-bottom:1px solid #cfc8b0}
+.td-kt-decks b{display:block}.td-kt-decks span{display:block;font-size:14px}.td-kt-decks i{display:block;font-style:normal;font-size:13px;color:#b24a00;font-weight:700}
+.td-kt .trl-locked{max-width:860px;margin:20px auto;background:#f3efe0}
+.td-kt-foot{font-size:12px;opacity:.8;max-width:860px;margin:0 auto;padding:12px 22px 24px}
+@media (max-width:560px){.td-kt-sec{margin:14px 10px;padding:14px}.td-kt .trl-locked{margin:14px 10px}}
+
+/* ---------- Kingpin Bowling: neon anos 80 ---------- */
+.td-kp-page{background:#12061f}
+.td-kp{font:15px/1.6 Archivo,sans-serif;color:#f4e9ff;max-width:960px;margin:0 auto;min-height:100%}
+.td-kp a{color:#5ef0ff}
+.td-kp-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 20px;border-bottom:2px solid #ff3fa4}
+.td-kp-logo{text-decoration:none;display:flex;align-items:baseline;gap:8px}
+.td-kp-logo span{font:28px/1 Pacifico,cursive;color:#ff3fa4!important;text-shadow:0 0 10px rgba(255,63,164,.7)}
+.td-kp-logo b{font:22px/1 Anton,sans-serif;letter-spacing:.2em;color:#5ef0ff}
+.td-kp-head nav{display:flex;gap:16px}.td-kp-head nav a{font:15px Anton,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.td-kp-hero{position:relative;text-align:center;padding:54px 16px 64px;background:radial-gradient(ellipse at 50% 110%,rgba(94,240,255,.25),transparent 60%),repeating-linear-gradient(90deg,transparent 0 58px,rgba(255,63,164,.12) 58px 60px)}
+.td-kp-hero h1{font:clamp(56px,15vw,120px)/1.35 Pacifico,cursive;margin:0 0 8px;color:#ff3fa4;text-shadow:0 0 6px #ff3fa4,0 0 26px rgba(255,63,164,.7)}
+.td-kp-neon{margin:0;font:16px Anton,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:#5ef0ff}
+.td-kp-sub{margin:22px 0 0;font:clamp(24px,6vw,40px)/1 Anton,sans-serif;letter-spacing:.6em;color:#5ef0ff;text-shadow:0 0 12px rgba(94,240,255,.7)}
+.td-kp-tape{display:inline-block;margin-top:22px;background:#ffd60a;color:#111;font:16px/1.2 Anton,sans-serif;letter-spacing:.12em;padding:6px 16px;rotate:-3deg;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.td-kp-box{margin:0 20px 22px;padding:20px 24px;border:2px solid #5ef0ff;border-radius:10px;background:rgba(94,240,255,.05);box-shadow:0 0 18px rgba(94,240,255,.15) inset}
+.td-kp-box h2{font:30px/1.1 Pacifico,cursive;color:#ff3fa4;margin:0 0 10px;font-weight:400}
+.td-kp-ok{background:rgba(94,240,255,.14);border-left:4px solid #5ef0ff;padding:8px 12px}
+.td-kp-warn{font-size:13px;background:rgba(255,214,10,.1);border-left:4px solid #ffd60a;padding:8px 12px}
+.td-kp .trl-gate{border-color:#ff3fa4;background:#1f0b33}
+.td-kp .trl-gate>button{background:#ff3fa4;font-family:Anton,sans-serif;font-weight:400;letter-spacing:.1em}
+.td-kp .trl-gate input{font:20px "Courier New",monospace}
+.td-kp .trl-locked{margin:20px;background:#1f0b33}
+.td-kp-foot{font-size:12px;opacity:.75;padding:6px 20px 24px}
+@media (max-width:560px){.td-kp-box{margin:0 10px 16px;padding:16px}.td-kp-tape{font-size:13px}}
+
+/* ---------- Thrillbilly Mud Club: lama e amarelo ---------- */
+.td-mc-page{background:#e9dcc2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='8' cy='10' r='3' fill='%235a3d22' opacity='.16'/%3E%3Ccircle cx='30' cy='28' r='5' fill='%235a3d22' opacity='.1'/%3E%3Ccircle cx='24' cy='6' r='1.6' fill='%235a3d22' opacity='.2'/%3E%3C/svg%3E")}
+.td-mc{font:15px/1.55 Archivo,sans-serif;color:#2b1d10;max-width:1000px;margin:0 auto;padding:0 0 10px}
+.td-mc a{color:#a34700}
+.td-mc-head{background:#3d2a17;color:#ffcc00;padding:34px 20px 30px;text-align:center;clip-path:polygon(0 0,100% 0,100% 88%,92% 96%,80% 90%,66% 100%,50% 92%,34% 99%,20% 91%,8% 98%,0 90%)}
+.td-mc-kick{margin:0;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.4em;text-transform:uppercase;color:#f2e3c6}
+.td-mc-head h1{margin:6px 0;font:clamp(40px,11vw,92px)/.9 Anton,Impact,sans-serif;letter-spacing:.02em;rotate:-2deg;text-shadow:4px 4px 0 #1a1006}
+.td-mc-head h1 span{display:block;font-size:.55em;color:#ff7a00;letter-spacing:.2em}
+.td-mc-tag{margin:6px 0 14px;font:italic 600 16px "Barlow Condensed",sans-serif;color:#f2e3c6}
+.td-mc-map{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;background:#ffcc00;color:#2b1d10;border:0;padding:8px 18px;cursor:pointer;box-shadow:3px 3px 0 #1a1006;margin-bottom:20px}
+.td-mc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:18px 16px 0}
+.td-mc-box{background:#fffaf0;border:3px solid #2b1d10;padding:14px 16px;box-shadow:6px 6px 0 #5a3d22}
+.td-mc-crew{margin:18px 16px 0}
+.td-mc-box h2{margin:0 0 8px;font:30px/1 Anton,sans-serif;text-transform:uppercase;color:#a34700}
+.td-mc-race{background:#ffcc00}
+.td-mc-race ul{padding-left:18px;margin:0}
+.td-mc-ok{background:#2b1d10;color:#ffcc00;padding:8px 12px;font-weight:700}
+.td-mc-jobs{list-style:none;padding:0;margin:8px 0;counter-reset:j}
+.td-mc-jobs li{counter-increment:j;display:grid;grid-template-columns:40px 1fr;gap:0 10px;padding:6px 0;border-bottom:2px dashed #c9b48c}
+.td-mc-jobs li::before{content:counter(j);grid-row:span 2;font:28px/1 Anton,sans-serif;color:#ff7a00}
+.td-mc-jobs b{font:22px/1.1 "Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase}.td-mc-jobs span{font-size:14px}
+.td-mc-trophy{background:#3d2a17;color:#ffcc00;padding:10px 14px}
+.td-mc .trl-gate{border-color:#2b1d10;background:#fff}
+.td-mc .trl-gate>button{background:#ff7a00;color:#2b1d10;font-family:Anton,sans-serif;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+.td-mc-foot{margin:22px 16px 10px;font-size:12px;opacity:.85;border-top:3px solid #2b1d10;padding-top:8px}
+
+/* ---------- Cellerica: bem-estar em tons pêssego ---------- */
+.td-ce-page{background:linear-gradient(160deg,#fff4ec 0%,#ffe3ec 45%,#efe2ff 100%)}
+.td-ce{font:16px/1.65 "DM Sans",Archivo,sans-serif;color:#3a2340;max-width:920px;margin:0 auto;padding:0 16px 10px;min-height:100%}
+.td-ce a{color:#c2255c}
+.td-ce-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 4px}
+.td-ce-logo{font:italic 600 30px/1 Fraunces,Georgia,serif;color:#c2255c!important;text-decoration:none;letter-spacing:-.01em}
+.td-ce-logo sup{font-size:.5em;color:#f59f00}
+.td-ce-head nav{display:flex;gap:6px;flex-wrap:wrap}
+.td-ce-head nav a{font:600 14px "DM Sans",sans-serif;text-decoration:none;background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 2px 8px rgba(194,37,92,.12)}
+.td-ce-hero{text-align:center;padding:40px 12px 44px}
+.td-ce-hero h1{font:400 clamp(40px,9vw,76px)/1.02 Fraunces,Georgia,serif;margin:6px 0 16px;letter-spacing:-.02em}
+.td-ce-hero h1 em{color:#c2255c}
+.td-ce-hero p{max-width:540px;margin:0 auto 16px}
+.td-ce-kick{margin:0;font:700 12px "DM Sans",sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#f08c00}
+.td-ce-map{font:600 14px "DM Sans",sans-serif;background:#c2255c;color:#fff;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;box-shadow:0 6px 16px rgba(194,37,92,.3)}
+.td-ce-box{background:rgba(255,255,255,.75);border-radius:22px;padding:22px 24px;margin:0 0 18px;box-shadow:0 10px 30px rgba(120,40,90,.1)}
+.td-ce-box h2{font:500 28px/1.1 Fraunces,Georgia,serif;margin:4px 0 10px}
+.td-ce-steps{padding-left:22px}.td-ce-steps li{margin-bottom:10px}
+.td-ce-next{padding-left:22px;font-family:Fraunces,Georgia,serif;font-size:18px}
+.td-ce-ok{font-weight:600}
+.td-ce-btn{display:inline-block;background:#c2255c;color:#fff!important;border-radius:999px;padding:6px 16px;text-decoration:none}
+.td-ce-leak{font-size:13px;background:#fff0f6;border-radius:12px;padding:8px 12px}
+.td-ce .trl-gate{border:0;border-radius:18px;background:#fff;box-shadow:0 0 0 2px #f8c4d8 inset}
+.td-ce .trl-gate input{border-radius:999px;padding:10px 16px;border-color:#f3a6c4}
+.td-ce .trl-gate>button{border-radius:999px;background:#c2255c;padding:11px 20px}
+.td-ce .trl-locked{border-radius:14px}
+.td-ce-foot{font-size:12px;opacity:.8;padding:8px 4px 20px}
+@media (max-width:560px){.td-ce-box{padding:16px}}
