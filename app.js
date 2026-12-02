@@ -71,7 +71,7 @@ const tile = (id, cls = "") => `<span class="ic ${cls}" style="background:${(APP
 window.tile = tile;
 
 /* ---------- prefs ---------- */
-const prefs = Object.assign({ sound: true, vol: 0.6, wall: (window.LEO_MEDIA?.walls?.[0]?.[0]) || "sunset", boot: true, dnd: false, still: false }, store.get("prefs", {}));
+const prefs = Object.assign({ sound: true, vol: 0.6, wall: (window.LEO_MEDIA?.walls?.[0]?.[0]) || "sunset", boot: true, dnd: false, still: false, awake: false }, store.get("prefs", {}));
 if (["motel", "costa", "brejo"].includes(prefs.wall)) prefs.wall = (window.LEO_MEDIA?.walls?.[0]?.[0]) || "sunset";
 const reduced = () => prefs.still || sysReduce.matches;
 
@@ -169,10 +169,19 @@ function applyPrefs() {
   $$("[data-dndmark]").forEach((e) => (e.hidden = !prefs.dnd));
   if (master) master.gain.value = Math.max(0, Math.min(1, +prefs.vol || 0)) * 0.9;
 }
-function savePrefs() { store.set("prefs", prefs); applyPrefs(); }
+function savePrefs() { store.set("prefs", prefs); applyPrefs(); wake(); }
+/* manter a tela ligada (Wake Lock): para usar o celular como segunda tela enquanto joga */
+let wakeLock = null;
+async function wake() {
+  try {
+    if (prefs.awake && !wakeLock && document.visibilityState === "visible" && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); }
+    else if (!prefs.awake && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch { wakeLock = null; }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wake(); });
 const order = ["browser", "map", "progress", "people", "notes", "settings"];
 const dockApps = ["browser", "map", "progress", "notes"];
-const INVs = () => { const L = window.LEO_TRAIL?.list?.() || []; const all = L.map((m) => ({ id: m.id, title: m.name, start: m.start, k: m.done === m.keys.length ? "resolvido" : m.done ? "andamento" : "novo" })); const by = (k) => all.filter((c) => c.k === k); return { C: { cases: all }, done: by("resolvido"), going: by("andamento"), fresh: by("novo") }; };
+const INVs = () => { const L = window.LEO_TRAIL?.list?.() || []; const all = L.map((m) => ({ id: m.id, title: m.name, start: window.LEO_TRAIL.next(m.id), k: m.done === m.keys.length ? "resolvido" : m.done ? "andamento" : "novo" })); const by = (k) => all.filter((c) => c.k === k); return { C: { cases: all }, done: by("resolvido"), going: by("andamento"), fresh: by("novo") }; };
 function invCard() { const { C, done, going, fresh } = INVs(); const nx = going[0] || fresh.slice().sort((a, b) => (a.min || 60) - (b.min || 60))[0]; const pct = Math.round(done.length / Math.max(1, C.cases.length) * 100); return `<div class="wcard inv-w"><h3>Mistérios da LeoNet</h3><div class="inv-wbar"><i style="width:${pct}%"></i></div><p><b>${done.length}/${C.cases.length}</b> resolvidos</p>${nx ? `<button data-opencase="${nx.id}"><small>${going.includes(nx) ? "Continuar" : "Pista nova"}</small>${esc(nx.title)}<small>${esc(nx.start.split("/")[0])}</small></button>` : ""}</div>`; }
 function refreshInvCards() { $$(".inv-w").forEach((e) => (e.outerHTML = invCard())); }
 window.LEO_REFRESH_INV = refreshInvCards;
@@ -220,6 +229,7 @@ function build() {
       <button class="cc-t" data-cc="dnd" aria-pressed="false"><span class="cc-ic">${ICON.moon}</span><span><b>Não perturbe</b><small>Silencia avisos</small></span></button>
       <label class="cc-vol"><span class="cc-lbl">${ICON.sound}Volume</span><input type="range" id="ccVol" min="0" max="100" step="1" aria-label="Volume do sistema"></label>
       <button class="cc-s" data-act="wall"><span class="cc-ic">${ICON.image}</span>Papel de parede</button>
+      <button class="cc-s" data-cc="awake" aria-pressed="false" title="Útil com o celular ao lado do jogo"><span class="cc-ic">${ICON.battery}</span>Manter tela ligada</button>
       <button class="cc-s" data-cc="still" aria-pressed="false"><span class="cc-ic">${ICON.motion}</span>Reduzir movimento</button>
       <button class="cc-s cc-desk" data-act="tile"><span class="cc-ic">${ICON.grid}</span>Organizar janelas</button>
       <button class="cc-s" data-act="lockscreen"><span class="cc-ic">${ICON.lock}</span>Bloquear tela</button>
@@ -619,6 +629,8 @@ function spotIndex() {
   (LEO.regions || []).forEach((r) => out.push({ kind: "Região", title: r.name, sub: r.tag, icon: "map", run: () => openApp("map", r.id) }));
   (LEO.people || []).forEach((p) => out.push({ kind: "Pessoa", title: p.name, sub: p.role, icon: "people", run: () => openApp("browser", "leonidapedia.lnd/personagens/" + p.id) }));
   (window.LEO_UTIL?.allPages() || []).forEach((p) => out.push({ kind: "Site", title: p.title, sub: p.url, text: p.text, icon: "browser", run: () => openApp("browser", p.url) }));
+  (window.LEO_TRAIL?.list?.() || []).forEach((m) => out.push({ kind: "Mistério", title: m.name, sub: (m.done === m.keys.length ? "Resolvido · " : m.done + "/" + m.keys.length + " · próximo: ") + window.LEO_TRAIL.next(m.id), icon: "browser", run: () => openApp("browser", window.LEO_TRAIL.next(m.id)) }));
+  const seen = new Set(); (window.LEO_PLACES || []).forEach((p) => { const k = p[0] + "|" + p[2]; if (seen.has(k)) return; seen.add(k); out.push({ kind: "Lugar", title: p[0], sub: [p[1], p[2]].filter(Boolean).join(", "), icon: "map", run: () => openApp("map", { x: p[3], y: p[4], z: 14, label: p[0] }) }); });
   return out;
 }
 function spot(open = true) {
@@ -915,7 +927,7 @@ function unlock() {
   setTimeout(() => l.remove(), reduced() ? 0 : 560);
   if (!first) return;
   setTimeout(() => { const { C } = INVs(); notify({ app: "browser", from: "Leonida Oculta", text: `${C.cases.length} mistérios espalhados pela LeoNet. Pesquise na LeoBusca ou comece pelo fórum.`, open: "browser", arg: "leonidaoculta.lnd" }); }, 3500);
-  ambient();
+  ambient(); wake();
   setTimeout(() => { const h = location.hash.slice(1); if (h.startsWith("web-")) openApp("browser", h.slice(4).replace(/--/g, "/")); else if (h.startsWith("map=")) openApp("map"); else if (!phone.matches) openApp("browser"); }, 450);
 }
 function wireLock(l) {

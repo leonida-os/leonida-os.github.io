@@ -56,11 +56,13 @@ window.LEO_TRAIL = T;
 /* status e abertura a partir de um caso (LCF-xxx): substitui o antigo app Investigações */
 T.myst = (lcf) => MYST.find((m) => m.lcf && m.lcf.includes(lcf));
 T.status = (lcf) => { const m = T.myst(lcf); if (!m) return "novo"; const t = T.all(), n = m.keys.filter((k) => t[k]).length; return n === m.keys.length ? "resolvido" : n ? "andamento" : "novo"; };
+/* próximo passo: a página da primeira pista ainda fechada */
+T.next = (id) => { const m = MYST.find((x) => x.id === id) || T.myst(id); if (!m) return "leonidaoculta.lnd"; const k = m.keys.find((x) => !T.has(x)); if (!k) return m.start; const at = st.get("gateAt", {})[k]; return at || (KEYS[k] && KEYS[k][2] && m.keys.indexOf(k) > 0 ? KEYS[k][2] : m.start); };
 T.list = () => MYST.map((m) => ({ ...m, done: m.keys.filter((k) => T.has(k)).length }));
 T.url = (arg) => {
   let url = "leonidaoculta.lnd";
-  if (typeof arg === "string" && arg.startsWith("LCF")) { const m = T.myst(arg); const c = (window.LEO_CASES?.cases || []).find((x) => x.id === arg); url = m ? m.start : c ? "gator.lnd/busca?q=" + encodeURIComponent(c.title) : url; }
-  else if (typeof arg === "string" && MYST.some((m) => m.id === arg)) url = MYST.find((m) => m.id === arg).start;
+  if (typeof arg === "string" && arg.startsWith("LCF")) { const m = T.myst(arg); const c = (window.LEO_CASES?.cases || []).find((x) => x.id === arg); url = m ? T.next(m.id) : c ? "gator.lnd/busca?q=" + encodeURIComponent(c.title) : url; }
+  else if (typeof arg === "string" && MYST.some((m) => m.id === arg)) url = T.next(arg);
   else if (arg && arg.region) url = "gator.lnd/busca?q=" + encodeURIComponent(String(arg.region).replace(/-/g, " "));
   return url;
 };
@@ -80,6 +82,9 @@ const gate = (o) => T.has(o.key) ? "" : `<form class="trl-gate ${o.cls || ""}" d
 const locked = (msg) => `<div class="trl-locked" aria-label="Conteúdo trancado"><i aria-hidden="true">🔒</i><p>${msg}</p></div>`;
 /* liga travas, "anotar" e o restante depois de renderizar */
 function wire(page, nav) {
+  const gAt = st.get("gateAt", {}); let gNew = false;
+  page.querySelectorAll("[data-gate]").forEach((f) => { if (gAt[f.dataset.gate] !== nav.current()) { gAt[f.dataset.gate] = nav.current(); gNew = true; } });
+  if (gNew) st.set("gateAt", gAt);
   page.querySelectorAll("[data-gate]").forEach((f) => {
     const ok = f.dataset.ans.split("|").map((a) => norm(a).replace(/[^a-z0-9]/g, ""));
     f.addEventListener("site-submit", () => {
@@ -171,8 +176,10 @@ site("leonidaoculta.lnd", {
     }
     if (path[0] === "perfil") {
       const tr = T.all();
-      const rows = MYST.map((m) => { const got = m.keys.filter((k) => tr[k]); return `<section class="lof-my"><h2>${esc(m.name)} <small>${got.length}/${m.keys.length}${got.length === m.keys.length ? " · resolvido" : ""}</small></h2>${got.length ? `<ul>${got.map((k) => `<li>${esc(KEYS[k][1])} ${A(KEYS[k][2], "ir")}</li>`).join("")}</ul>` : `<p>Nada ainda. ${A(m.start, "Por onde começar")}</p>`}</section>`; }).join("");
-      return page({ title: "Minhas descobertas · Leonida Oculta", cls: "lof-page", html: `<div class="lof">${lofHead}<h1 class="lof-t">Minhas descobertas</h1><p class="lof-intro">O que você já confirmou nos sites e no jogo. Fica salvo só neste navegador.</p>${rows}${lofFoot(["marb", "farol", "kirk", "pedra"])}</div>` });
+      const sorted = MYST.map((m) => ({ m, got: m.keys.filter((k) => tr[k]) })).sort((a, b) => { const r = (x) => (x.got.length === x.m.keys.length ? 2 : x.got.length ? 0 : 1); return r(a) - r(b); });
+      const rows = sorted.map(({ m, got }) => { const done = got.length === m.keys.length; return `<section class="lof-my${done ? " done" : ""}"><h2>${esc(m.name)} <small>${got.length}/${m.keys.length}${done ? " · resolvido ✓" : got.length ? " · em andamento" : ""}</small></h2>${got.length ? `<ul>${got.map((k) => `<li>${esc(KEYS[k][1])}</li>`).join("")}</ul>` : ""}<p class="lof-next">${done ? A(m.start, "Rever do começo") : A(T.next(m.id), got.length ? "<b>Continuar de onde parei →</b>" : "Começar →")}</p></section>`; }).join("");
+      const nDone = sorted.filter((x) => x.got.length === x.m.keys.length).length, nGo = sorted.filter((x) => x.got.length && x.got.length < x.m.keys.length).length;
+      return page({ title: "Minhas descobertas · Leonida Oculta", cls: "lof-page", html: `<div class="lof">${lofHead}<h1 class="lof-t">Minhas descobertas</h1><p class="lof-intro"><b>${nDone}</b> de ${MYST.length} resolvidos · <b>${nGo}</b> em andamento. Os em andamento aparecem primeiro. Fica salvo só neste navegador.</p>${rows}${lofFoot(["marb", "farol", "kirk", "pedra"])}</div>` });
     }
     if (path.length) return null;
     const rows = Object.entries(THREADS).sort((a, b) => (b[1].pin ? 1 : 0) - (a[1].pin ? 1 : 0)).map(([id, t]) => `<tr><td class="lof-ic">${t.pin ? "📌" : "💬"}</td><td>${A("leonidaoculta.lnd/t/" + id, `<b>${esc(t.t)}</b>`)}<small>em ${esc(t.board)} · por ${esc(t.by)}</small></td><td class="lof-n">${t.n}</td></tr>`).join("");

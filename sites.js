@@ -220,7 +220,8 @@ window.APP_RENDER.browser = (body, win, start) => {
   body.innerHTML = `<div class="br"><div class="br-tabs" role="tablist"></div><div class="br-bar">
     <button data-b="back" aria-label="Voltar">${ICON.back}</button><button data-b="fwd" aria-label="Avançar">${ICON.fwd}</button><button data-b="reload" aria-label="Recarregar">${ICON.reload}</button><button data-b="home" aria-label="Página inicial">${ICON.home}</button>
     <form class="br-addr"><span class="br-lock">${ICON.lock}</span><input aria-label="Endereço" autocomplete="off" spellcheck="false"></form>
-    <button data-b="fav" aria-label="Favoritar">${ICON.star}</button></div>
+    <button data-b="find" aria-label="Procurar na página (Ctrl+F)" title="Procurar na página (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button data-b="hist" aria-label="Histórico" title="Histórico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button><button data-b="fav" aria-label="Favoritar">${ICON.star}</button></div>
+    <form class="br-find" hidden><input aria-label="Procurar na página" placeholder="Procurar na página" autocomplete="off" spellcheck="false"><span class="br-fn"></span><button type="button" data-fd="-1" aria-label="Anterior">↑</button><button type="button" data-fd="1" aria-label="Próximo">↓</button><button type="button" data-fd="x" aria-label="Fechar">✕</button></form>
     <div class="br-bm">${BOOKMARKS.map(([u, n]) => `<button data-bm="${u}">${fav(u.split("/")[0], "fv br-fv")}${n}</button>`).join("")}<span class="br-favs"></span></div>
     <div class="br-load"><i></i></div><div class="br-page" tabindex="-1"></div></div>`;
   const page = body.querySelector(".br-page"), input = body.querySelector(".br-addr input"), load = body.querySelector(".br-load"), strip = body.querySelector(".br-tabs");
@@ -251,6 +252,8 @@ window.APP_RENDER.browser = (body, win, start) => {
     body.querySelector('[data-b="fwd"]').disabled = cur.idx >= cur.hist.length - 1;
     r.after?.(page, nav);
     drawTabs();
+    findClose();
+    saveSession(); if (!keepScroll) { const h = st.get("hist", []); if (!h.length || h[0].u !== url) { h.unshift({ u: url, t: cur.title, d: Date.now() }); st.set("hist", h.slice(0, 300)); } }
     try { history.replaceState(null, "", "#web-" + url.split("?")[0].replace(/\//g, "--").replace(/[^a-z0-9.-]/gi, "")); } catch { /* sandbox */ }
     load.classList.remove("go"); void load.offsetWidth; load.classList.add("go");
     window.OS.blip("tick");
@@ -264,11 +267,36 @@ window.APP_RENDER.browser = (body, win, start) => {
   }
   function switchTab(i) { if (!tabs[i] || tabs[i] === cur) return; cur.scroll = page.scrollTop; cur = tabs[i]; show(cur.hist[cur.idx], true); }
   function closeTab(i) {
+    setTimeout(saveSession, 0);
     if (tabs.length === 1) { cur.hist = []; cur.idx = -1; go(HOME); return; }
     const wasCur = tabs[i] === cur; tabs.splice(i, 1);
     if (wasCur) { cur = tabs[Math.min(i, tabs.length - 1)]; show(cur.hist[cur.idx], true); } else drawTabs();
   }
   const nav = { go, reload: () => show(cur.hist[cur.idx], true), current: () => cur.hist[cur.idx], newTab };
+  function saveSession() { st.set("tabs", { cur: tabs.indexOf(cur), list: tabs.filter((t) => t.hist.length).map((t) => { const off = Math.max(0, t.hist.length - 30); return { hist: t.hist.slice(off), idx: Math.max(0, t.idx - off), title: t.title }; }) }); }
+  /* procurar na página */
+  const findBar = body.querySelector(".br-find"), findIn = findBar.querySelector("input"), findN = findBar.querySelector(".br-fn");
+  let hits = [], hi = -1;
+  function findClear() { page.querySelectorAll("mark.br-hit").forEach((m) => m.replaceWith(document.createTextNode(m.textContent))); page.normalize(); hits = []; hi = -1; }
+  function findRun(q) {
+    findClear(); const w = norm(q.trim());
+    if (w.length < 2) { findN.textContent = ""; return; }
+    const tw = document.createTreeWalker(page, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest("script,style,textarea,input") || !n.nodeValue.trim() ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+    for (const n of nodes) {
+      const txt = n.nodeValue, low = norm(txt); if (low.length !== txt.length) continue;
+      let i = low.indexOf(w), node = n, base = 0;
+      while (i >= 0 && hits.length < 400) { const mid = node.splitText(i - base); const rest = mid.splitText(w.length); const m = document.createElement("mark"); m.className = "br-hit"; m.textContent = mid.nodeValue; mid.replaceWith(m); hits.push(m); node = rest; base = i + w.length; i = low.indexOf(w, base); }
+    }
+    hi = hits.length ? 0 : -1; findShow();
+  }
+  function findShow() { hits.forEach((m, i) => m.classList.toggle("on", i === hi)); findN.textContent = hits.length ? hi + 1 + " de " + hits.length : findIn.value.trim().length > 1 ? "Nada" : ""; if (hits[hi]) { hits[hi].closest("details")?.setAttribute("open", ""); hits[hi].scrollIntoView({ block: "center" }); } }
+  function findStep(d) { if (!hits.length) return; hi = (hi + d + hits.length) % hits.length; findShow(); }
+  function findOpen() { findBar.hidden = false; findIn.focus(); findIn.select(); if (findIn.value) findRun(findIn.value); }
+  function findClose() { if (findBar.hidden) return; findBar.hidden = true; findClear(); findN.textContent = ""; }
+  let findT; findIn.addEventListener("input", () => { clearTimeout(findT); findT = setTimeout(() => findRun(findIn.value), 120); });
+  findIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); findStep(e.shiftKey ? -1 : 1); } });
+  findBar.addEventListener("click", (e) => { const b = e.target.closest("[data-fd]"); if (!b) return; if (b.dataset.fd === "x") findClose(); else findStep(+b.dataset.fd); });
   body.addEventListener("click", (e) => {
     const tx = e.target.closest("[data-tx]"); if (tx) { closeTab(+tx.dataset.tx); return; }
     const tb = e.target.closest("[data-tab]"); if (tb) { switchTab(+tb.dataset.tab); return; }
@@ -280,6 +308,8 @@ window.APP_RENDER.browser = (body, win, start) => {
       if (k === "fwd" && cur.idx < cur.hist.length - 1) show(cur.hist[++cur.idx]);
       if (k === "reload") show(cur.hist[cur.idx], true);
       if (k === "home") go(HOME);
+      if (k === "hist") go("wavelength.lnd/historico");
+      if (k === "find") { if (findBar.hidden) findOpen(); else findClose(); }
       if (k === "fav") { const url = cur.hist[cur.idx]; let f = favs(); if (f.some((x) => x.url === url)) f = f.filter((x) => x.url !== url); else f.push({ url, title: cur.title }); st.set("favs", f); drawFavs(); b.classList.toggle("on"); window.OS.toast(f.some((x) => x.url === url) ? "Adicionado aos favoritos" : "Removido dos favoritos"); }
       return;
     }
@@ -296,6 +326,7 @@ window.APP_RENDER.browser = (body, win, start) => {
     e.preventDefault();
     const f = e.target;
     if (f.classList.contains("br-addr")) { go(input.value); input.blur(); return; }
+    if (f.classList.contains("br-find")) return;
     if (f.hasAttribute("data-search")) { const v = f.querySelector("input").value.trim(); if (v) go("gator.lnd/busca?q=" + encodeURIComponent(v)); return; }
     f.dispatchEvent(new CustomEvent("site-submit", { bubbles: true }));
   });
@@ -303,11 +334,40 @@ window.APP_RENDER.browser = (body, win, start) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "t") { e.preventDefault(); newTab(HOME); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "w") { e.preventDefault(); closeTab(tabs.indexOf(cur)); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") { e.preventDefault(); input.focus(); }
+    if (e.key === "Escape" && !findBar.hidden) { e.preventDefault(); findClose(); }
   });
   input.addEventListener("focus", () => input.select());
-  newTab(start || HOME);
+  /* Ctrl+F vale sempre que este navegador é a janela ativa */
+  const onKey = (e) => { if (!body.isConnected) { document.removeEventListener("keydown", onKey, true); return; } const we = body.closest(".win"); if (we && (!we.classList.contains("focus") || we.classList.contains("min"))) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); e.stopPropagation(); findOpen(); } };
+  document.addEventListener("keydown", onKey, true);
+  /* reabre as abas da última vez; um endereço pedido abre por cima */
+  const saved = st.get("tabs", null);
+  if (saved && saved.list && saved.list.length) {
+    for (const s of saved.list.slice(0, 8)) if (s.hist && s.hist.length) tabs.push({ hist: s.hist, idx: Math.min(s.idx, s.hist.length - 1), title: s.title || s.hist[s.idx], host: "", scroll: 0 });
+  }
+  if (tabs.length) {
+    cur = tabs[Math.min(saved.cur || 0, tabs.length - 1)];
+    if (start) { const hit = tabs.find((t) => t.hist[t.idx] === resolve(start)); if (hit) { cur = hit; show(cur.hist[cur.idx]); } else newTab(start); }
+    else show(cur.hist[cur.idx]);
+  } else newTab(start || HOME);
   return { go: (u) => newTab(u), back: () => { if (cur.idx > 0) { show(cur.hist[--cur.idx]); return true; } return false; } };
 };
+/* histórico do navegador */
+site("wavelength.lnd", {
+  name: "Histórico",
+  fav: { bg: "#ff3d7f", fg: "#fff", t: "W" },
+  render(path) {
+    if (path[0] !== "historico") return null;
+    const h = st.get("hist", []), days = {};
+    for (const x of h) { const k = new Date(x.d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); (days[k] = days[k] || []).push(x); }
+    const body = Object.entries(days).map(([d, xs]) => `<section class="wh-day"><h2>${esc(d)}</h2><ul>${xs.map((x) => `<li><time>${new Date(x.d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</time>${A(x.u, `${fav(x.u.split("/")[0], "fv wh-fv")}<b>${esc(x.t || x.u)}</b><small>${esc(x.u)}</small>`)}</li>`).join("")}</ul></section>`).join("");
+    return { title: "Histórico", cls: "wh-page", html: `<div class="wh"><header><h1>Histórico</h1><input class="wh-q" placeholder="Filtrar histórico" aria-label="Filtrar histórico"><button type="button" class="wh-clr">Limpar histórico</button></header>${body || `<p class="wh-empty">Nada por aqui ainda.</p>`}</div>`,
+      after(page, nav) {
+        page.querySelector(".wh-clr").onclick = (e) => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Apagar tudo mesmo?"; return; } st.set("hist", []); nav.reload(); };
+        page.querySelector(".wh-q").oninput = (e) => { const q = norm(e.target.value); page.querySelectorAll(".wh-day li").forEach((li) => (li.hidden = !!q && !norm(li.textContent).includes(q))); };
+      } };
+  },
+});
 function notFound(url, hostOk) {
   return { title: "Página não encontrada", html: `<div class="nf"><div class="nf-code">404</div><h1>${hostOk ? "Esta página foi levada pela maré." : "Este endereço não existe na LeoNet."}</h1><p>${esc(url)}</p><p>${A("gator.lnd", "Voltar à busca")}</p></div>` };
 }
