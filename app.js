@@ -206,7 +206,7 @@ function build() {
   <div class="snap-prev" id="snapPrev" aria-hidden="true"></div>
   <div class="wins" id="wins"></div>
   <header class="bar">
-    <button class="logo" data-act="logo" aria-label="Sobre o LEO OS" aria-haspopup="menu"><b>LEO</b><span>OS</span></button>
+    <button class="logo" data-act="logo" aria-label="Menu iFruit" aria-haspopup="menu"><img class="mb-fruit" src="media/ifruit.webp" alt="" width="16" height="16"></button>
     <span class="cur" id="cur">Área de trabalho</span>
     <span class="menu"><button data-go="leoogle.lnd">Início da web</button><button data-act="tile">Organizar janelas</button><button data-go="leonidapedia.lnd/ajuda">Ajuda</button></span>
     <span class="tray">
