@@ -13,10 +13,6 @@
     ]],
     ["Notícias e comunidade", [
       ["diariodeleonida.lnd", "O jornal do estado, com as manchetes que ninguém quer ler no café."],
-      ["libertyledger.lnd", "Liberty Ledger: as notícias de Leonida vistas de longe."],
-      ["mangrovemonitor.lnd", "Mangrove Monitor: o que acontece nos pântanos e no interior."],
-      ["hurricam.lnd", "HurriCam: câmeras ao vivo e alerta de furacão."],
-      ["gatorpages.lnd", "Gator Pages: páginas pessoais grátis desde 2003. 5 MB de espaço!!!"],
       ["casos.lnd", "Mistérios da LeoNet: a lista de casos abertos."],
     ]],
     ["Turismo e serviços", [
