@@ -267,3 +267,7 @@ table{color:inherit;font:inherit}
 @media (max-height:700px){.lk-av{width:64px;height:64px}.lk-user b{font-size:15px}}
 .lock .notes-stack .ntf p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:600px),(max-height:760px){.lock .notes-stack .ntf:nth-child(n+3){display:none}}
+
+.crk-dots::after{content:"";animation:crkdots .9s steps(4) forwards}
+@keyframes crkdots{0%{content:""}25%{content:"▓"}50%{content:"▓▓▓"}75%{content:"▓▓▓▓▓"}100%{content:"▓▓▓▓▓▓▓ 100%"}}
+.crk-post{animation:none}

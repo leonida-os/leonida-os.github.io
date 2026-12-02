@@ -1002,28 +1002,32 @@ function lockScreen() {
 function boot() {
   /* BIOS de laptop de segunda mão, sistema "ativado" pelo Cal (só humor; nada de spoiler) */
   const ok = (t, r = "OK", c = "g") => `${t.padEnd(38, ".")} <i class="${c}">${r}</i>`;
+  /* [linha, ms até a próxima]: técnico passa rápido, piada fica tempo de ler */
   const post = [
-    "<b>PALMETTO SYSTEMS BIOS v2.6.1</b>  (C) Palmetto Systems, Vice City",
-    "Laptop recondicionado · nº de série raspado",
-    "",
-    ok("CPU Palmetto P9 @ 4.2 GHz"), ok("Memória 16384 MB"), ok("Disco LEONIDA-SSD 1 TB"),
-    ok("Wi-Fi", "rede do vizinho", "y"),
-    ok("Ativação do LEO OS", "FALHOU", "r"),
-    "&gt; executando cal_patch.exe …",
-    ok("Ativação do LEO OS", "CRACKEADA ✓", "g"),
-    ok("Telemetria do governo", "DESLIGADA", "g"),
-    ok("Webcam", "fita adesiva detectada", "y"),
-    ok("Rádio da Guarda Costeira", "escutando", "y"),
-    ok("Atualizações automáticas", "nunca", "r"),
-    "",
-    "Projeto de fã, não oficial · dados com fonte · mapa GTADB (CC BY 4.0)",
+    ["<b>PALMETTO SYSTEMS BIOS v2.6.1</b>  (C) Palmetto Systems, Vice City", 200],
+    ["Laptop recondicionado · nº de série raspado", 320],
+    ["", 60],
+    [ok("CPU Palmetto P9 @ 4.2 GHz"), 70], [ok("Memória 16384 MB"), 70], [ok("Disco LEONIDA-SSD 1 TB"), 70],
+    [ok("Wi-Fi", "rede do vizinho", "y"), 320],
+    [ok("Ativação do LEO OS", "FALHOU", "r"), 480],
+    ["&gt; executando cal_patch.exe <span class=\"crk-dots\"></span>", 700],
+    [ok("Ativação do LEO OS", "CRACKEADA ✓", "g"), 480],
+    [ok("Telemetria do governo", "DESLIGADA", "g"), 220],
+    [ok("Webcam", "fita adesiva detectada", "y"), 220],
+    [ok("Rádio da Guarda Costeira", "escutando", "y"), 220],
+    [ok("Atualizações automáticas", "nunca", "r"), 220],
+    ["", 60],
+    ["Projeto de fã, não oficial · dados com fonte · mapa GTADB (CC BY 4.0)", 380],
   ];
-  const pre = $("#bootpost"), logo = $(".crk-logo"), log = $("#bootlog"); let i = 0, t2 = 0;
+  const pre = $("#bootpost"), logo = $(".crk-logo"), log = $("#bootlog"); let i = 0, t1 = 0, t2 = 0;
   const fast = !prefs.boot || reduced();
-  const step = setInterval(() => { if (i < post.length) { pre.innerHTML += post[i++] + "\n"; } else { clearInterval(step); pre.hidden = true; logo.hidden = false; const ls = ["montando LeoNet…", "carregando Leoogle…", "abrindo Leonida…"]; let j = 0; log.textContent = ls[0]; t2 = setInterval(() => { log.textContent = ls[Math.min(++j, ls.length - 1)]; }, 420); } }, fast ? 0 : 95);
-  const done = () => { clearInterval(step); clearInterval(t2); const b = $("#boot"); if (!b) return; b.classList.add("gone"); setTimeout(() => b.remove(), 600); };
+  const LOGO = 1100, total = post.reduce((n, l) => n + l[1], 0) + LOGO;
+  const showLogo = () => { pre.hidden = true; logo.hidden = false; const ls = ["montando LeoNet…", "carregando Leoogle…", "abrindo Leonida…"]; let j = 0; log.textContent = ls[0]; t2 = setInterval(() => { log.textContent = ls[Math.min(++j, ls.length - 1)]; }, LOGO / 3); };
+  const next = () => { if (i < post.length) { pre.innerHTML += post[i][0] + "\n"; t1 = setTimeout(next, post[i++][1]); } else showLogo(); };
+  if (fast) showLogo(); else next();
+  const done = () => { clearTimeout(t1); clearInterval(t2); const b = $("#boot"); if (!b) return; b.classList.add("gone"); setTimeout(() => b.remove(), 600); };
   $("#boot").addEventListener("click", done);
-  setTimeout(done, fast ? 200 : post.length * 95 + 1700);
+  setTimeout(done, fast ? 900 : total);
   root.classList.add("locked");
   wireLock($("#lock")); wireHomebar(); wireCards();
 }
