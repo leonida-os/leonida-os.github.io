@@ -511,3 +511,7 @@ mark.br-hit.on{background:#ff8a2a;outline:2px solid #ff8a2a}
 .lgl-st.nw{background:#e8f0fe;color:#1967d2;margin-left:6px}
 .lb-upd{margin:14px 0 0;font-size:13.5px;color:#5f6368}
 .lgl-upd ul{margin:6px 0 0;padding-left:20px}.lgl-upd li{margin:4px 0}
+/* Leoogle Maps dentro do navegador */
+.br-page.lgm-page{overflow:hidden;padding:0;background:#0d1a26}
+.lgm{height:100%;position:relative}
+.lgm>.lmap{height:100%}

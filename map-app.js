@@ -34,12 +34,14 @@ const SVG = {
 R.map = (body, win, arg) => {
   const L = window.LEO, C = window.LEO_CASES || { cases: [] }, INV = () => window.LEO_INV?.state() || { cases: {} };
   const PL = window.LEO_PLACES || [];
+  const PO = window.LEO_POIS || { cats: {}, list: [], nums: [], src: [] }; let poiCat = null;
+  const poiSrc = (ix) => (ix || []).map((i) => PO.src[i]).filter(Boolean).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a>`).join(" · ");
   const caseSt = (id) => window.LEO_TRAIL?.status?.(id) || "novo";
   body.innerHTML = `<div class="lmap lmx">
     <div class="lmx-stage">
       <div class="lm-view" tabindex="0" aria-label="Mapa de Leonida. Arraste para mover, use + e − para zoom, toque e segure para criar um marcador."><div class="lm-tiles"></div><img class="lm-user" alt="" hidden><svg class="lmx-svg" aria-hidden="true"></svg><div class="lm-marks"></div></div>
       <div class="lmx-top">
-        <div class="lmx-search" role="search"><span class="lmx-sic">${SVG.search}</span><input class="lmx-q" type="search" placeholder="Buscar lugar, bairro, caso ou marcador" aria-label="Buscar no mapa" autocomplete="off" spellcheck="false"><div class="lmx-res" role="listbox" hidden></div></div>
+        <div class="lmx-search" role="search"><span class="lmx-sic">${SVG.search}</span><input class="lmx-q" type="search" placeholder="Pesquise no Leoogle Maps" aria-label="Buscar no mapa" autocomplete="off" spellcheck="false"><div class="lmx-res" role="listbox" hidden></div></div>
         <div class="lmx-lay" role="group" aria-label="Camadas"></div>
       </div>
       <div class="lmx-ctl">
@@ -144,6 +146,7 @@ R.map = (body, win, arg) => {
     placesLayer(out);
     if (lay.mine) for (const p of pins) { const [x, y] = gScr(p.x, p.y); if (off(x, y)) continue; out.push(`<button class="lmx-my" data-my="${esc(p.id)}" style="--c:${esc(p.c || COLORS[0])};transform:translate3d(${x}px,${y}px,0)" aria-label="Marcador: ${esc(p.n)}"><i>${esc(p.ic || "★")}${TX}</i>${s >= 2 ? `<span>${esc(p.n)}</span>` : ""}</button>`); }
     if (lay.cases) for (const c of C.cases) { if (!c.at) continue; const k = caseSt(c.id); if (!stOn.has(k)) continue; const [x, y] = gScr(...c.at); if (off(x, y)) continue; out.push(`<button class="lm-pin ${c.exact ? "" : "approx"}" data-case="${c.id}" style="--c:${ST[k]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(c.title)} (${STN[k].toLowerCase()})"><i>${k === "resolvido" ? "✓" : "?"}</i>${s >= 1.6 ? `<span>${esc(c.title)}</span>` : ""}</button>`); }
+    if (poiCat) PO.list.forEach((p, i) => { if (p[0] !== poiCat || p[4] == null) return; const [x, y] = gScr(p[4], p[5]); if (off(x, y)) return; const c = PO.cats[p[0]]; out.push(`<button class="lmx-poi" data-poigo="${i}" style="--c:${c[1]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(p[1])}" title="${esc(p[1])}">${c[2]}${TX}</button>`); });
     if (hit) { const [x, y] = gScr(hit.x, hit.y); out.push(`<div class="lmx-hit" style="transform:translate3d(${x}px,${y}px,0)"><i></i>${hit.label ? `<span>${esc(hit.label)}</span>` : ""}</div>`); }
     /* régua */
     let svg = "";
@@ -313,13 +316,13 @@ R.map = (body, win, arg) => {
     PL.forEach((p, i) => add({ t: "place", n: p[0], sub: [pk(p), p[1], p[2]].filter(Boolean).join(" · "), w: pw(p), x: p[3], y: p[4], z: 14, ref: i }));
     return it;
   }
-  const TN = { reg: "Região", hood: "Bairro", case: "Caso", place: "Lugar", pin: "Marcador" }, TP = { reg: 0, pin: 1, case: 2, hood: 3, place: 4 };
+  const TN = { reg: "Região", hood: "Bairro", case: "Mistério", place: "Lugar", pin: "Marcador", poi: "Serviço" }, TP = { reg: 0, pin: 1, case: 2, poi: 3, hood: 3, place: 4 };
   let results = [], ri = -1;
   function search(q) {
     q = norm(q).trim(); if (!q) { resEl.hidden = true; results = []; return; }
     IDX = IDX || buildIdx();
     const words = q.split(/\s+/);
-    const pool = IDX.concat(pins.map((p) => ({ t: "pin", n: p.n, sub: p.note || "Meu marcador", x: p.x, y: p.y, z: 12, ref: p.id, k: norm(p.n + " " + p.note), kn: norm(p.n) })));
+    const pool = IDX.concat(PO.list.map((p) => ({ t: "poi", ref: p[0], n: p[1], sub: PO.cats[p[0]][0] + (p[2] ? " · " + p[2] : "") + (p[4] == null ? " · sem posição no mapa" : ""), x: p[4], y: p[5], z: 8, k: norm(p[1] + " " + p[2] + " " + PO.cats[p[0]][0]), kn: norm(p[1]) })), pins.map((p) => ({ t: "pin", n: p.n, sub: p.note || "Meu marcador", x: p.x, y: p.y, z: 12, ref: p.id, k: norm(p.n + " " + p.note), kn: norm(p.n) })));
     const sc = [];
     for (const o of pool) {
       if (!words.every((w) => o.k.includes(w))) continue;
@@ -336,6 +339,7 @@ R.map = (body, win, arg) => {
     if (measure) setMeasure(false);
     if (o.t === "reg") { showRegion(o.ref); return; }
     if (o.t === "case") { hit = null; showCase(o.ref); return; }
+    if (o.t === "poi" && o.x == null) { showPoi(o.ref); return; }
     if (o.t === "pin") { flyG(o.x, o.y, Math.max(s, o.z)); myCard(o.ref); return; }
     if (o.t === "place") { if (!lay.places) { lay.places = true; syncLay(); } if (catOff.has(PL[o.ref][5])) { catOff.delete(PL[o.ref][5]); store.set("mapcat", [...catOff]); if (mode === "home") home(); } flyG(o.x, o.y, Math.max(s, o.z)); placeCard(o.ref); return; }
     closeCard(); hit = { x: o.x, y: o.y, label: o.n }; flyG(o.x, o.y, o.z);
@@ -349,7 +353,7 @@ R.map = (body, win, arg) => {
   });
 
   /* ---------- camadas ---------- */
-  const LAYS = [["cases", "Casos"], ["places", "Lugares"], ["hoods", "Bairros"], ["mine", "Meus pinos"], ["user", "Meu mapa"]];
+  const LAYS = [["cases", "Mistérios"], ["places", "Lugares"], ["hoods", "Bairros"], ["mine", "Meus pinos"], ["user", "Meu mapa"]];
   function syncLay() {
     $(".lmx-lay").innerHTML = LAYS.map(([k, t]) => `<button data-lay="${k}" class="${lay[k] ? "on" : ""}" aria-pressed="${!!lay[k]}">${t}</button>`).join("");
     $(".lmx-ov").hidden = !lay.user;
@@ -363,19 +367,21 @@ R.map = (body, win, arg) => {
   const setGrip = (t) => { $(".lmx-grip span").textContent = t; };
   const openSide = (on) => { root.classList.toggle("lmx-open", on); $(".lmx-grip").setAttribute("aria-expanded", on); };
   function home() {
-    mode = "home"; sel = null; root.classList.remove("detail");
+    mode = "home"; sel = null; poiCat = null; root.classList.remove("detail");
     const cnt = { novo: 0, andamento: 0, resolvido: 0 }; let onMap = 0;
     for (const c of C.cases) { cnt[caseSt(c.id)]++; if (c.at) onMap++; }
     const catN = {}; for (const p of PL) catN[p[5]] = (catN[p[5]] || 0) + 1;
     const catKeys = Object.keys(CAT).filter((k) => catN[k]);
-    sbody.innerHTML = `<h2 class="apph">Leonida</h2><p class="sub">${cnt.resolvido} de ${C.cases.length} casos resolvidos · ${onMap} no mapa${PL.length ? ` · ${fmt(PL.length)} lugares catalogados por fãs` : ""}. Pinos tracejados estão em posição aproximada.</p>
-      <h3 class="lm-h">Casos por status</h3><div class="lmx-chips" role="group" aria-label="Filtrar casos por status">${Object.keys(ST).map((k) => `<button data-st="${k}" class="${stOn.has(k) ? "on" : ""}" aria-pressed="${stOn.has(k)}"><i style="--c:${ST[k]}"></i>${STN[k]} <em>${cnt[k]}</em></button>`).join("")}</div>
+    sbody.innerHTML = `<h2 class="apph">Leonida</h2><p class="sub">${cnt.resolvido} de ${C.cases.length} mistérios resolvidos · ${onMap} no mapa${PL.length ? ` · ${fmt(PL.length)} lugares catalogados por fãs` : ""}. Pinos tracejados estão em posição aproximada.</p>
+      ${PO.list.length ? `<h3 class="lm-h">Explorar Leonida</h3><div class="lmx-poigrid">${Object.entries(PO.cats).map(([k, c]) => { const n = PO.list.filter((p) => p[0] === k).length; return n ? `<button data-poi="${k}"><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><b>${esc(c[0])}</b><small>${c[3] || n}</small></button>` : ""; }).join("")}</div>` : ""}
+      <h3 class="lm-h">Mistérios por status</h3><div class="lmx-chips" role="group" aria-label="Filtrar casos por status">${Object.keys(ST).map((k) => `<button data-st="${k}" class="${stOn.has(k) ? "on" : ""}" aria-pressed="${stOn.has(k)}"><i style="--c:${ST[k]}"></i>${STN[k]} <em>${cnt[k]}</em></button>`).join("")}</div>
       <h3 class="lm-h">Meus marcadores · ${pins.length}</h3>${pins.length ? `<div class="lmx-mylist">${pins.map((p) => `<div class="lmx-myrow"><button data-gomy="${esc(p.id)}"><span class="lmx-ic" style="--c:${esc(p.c)}">${esc(p.ic)}${TX}</span><b>${esc(p.n)}${p.note ? `<small>${esc(p.note)}</small>` : ""}</b></button><button class="lmx-mini" data-edit="${esc(p.id)}" aria-label="Editar ${esc(p.n)}">Editar</button><button class="lmx-mini lmx-del" data-del="${esc(p.id)}" aria-label="Excluir ${esc(p.n)}">×</button></div>`).join("")}</div>` : `<p class="lmx-empty">Toque e segure no mapa (ou clique com o botão direito) para marcar esconderijos, colecionáveis e rotas. Os marcadores ficam só neste aparelho.</p>`}
       <button class="btn lmx-add" data-tool="pin">+ Marcador no centro do mapa</button>
       ${PL.length ? `<details class="lmx-det"${store.get("mapcatopen", false) ? " open" : ""}><summary><h3 class="lm-h">Tipos de lugar</h3></summary><div class="lmx-chips lmx-cats">${catKeys.map((k) => `<button data-cat="${k}" class="${catOff.has(k) ? "" : "on"}" aria-pressed="${!catOff.has(k)}"><i style="--c:${CAT[k][1]}"></i>${CAT[k][0]} <em>${catN[k]}</em></button>`).join("")}</div><div class="lmx-row2"><button class="lmx-mini" data-catall="1">Mostrar todos</button><button class="lmx-mini" data-catall="0">Esconder todos</button></div><p class="lmx-src">Etiquetas resumidas de <a href="https://map.gtadb.org" target="_blank" rel="noopener noreferrer">GTA VI Landmarks Data (GTADB.ORG)</a>, CC BY 4.0. É uma reconstrução de fãs: confira no jogo.</p></details>` : ""}
-      <h3 class="lm-h">Regiões</h3><div class="list">${L.regions.map((x) => `<button class="map-row" data-r="${x.id}"><span>${window.LEO_ART?.scene ? window.LEO_ART.scene(x.id, 120, 70) : ""}</span><b>${esc(x.name)}<small>${esc(x.tagPt || x.tag)} · ${casesIn(x.id).length} casos</small></b></button>`).join("")}</div>
+      <h3 class="lm-h">Regiões</h3><div class="list">${L.regions.map((x) => `<button class="map-row" data-r="${x.id}"><span>${window.LEO_ART?.scene ? window.LEO_ART.scene(x.id, 120, 70) : ""}</span><b>${esc(x.name)}<small>${esc(x.tagPt || x.tag)} · ${casesIn(x.id).length} mistérios</small></b></button>`).join("")}</div>
+      ${PO.nums.length ? `<h3 class="lm-h">Leonida em números</h3><ul class="lmx-nums">${PO.nums.map(([n, t]) => `<li><b>${fmt(n)}</b> ${esc(t)}</li>`).join("")}</ul><p class="lmx-src">Totais segundo ${poiSrc(PO.numsSrc)}</p>` : ""}
       <h3 class="lm-h">Atalhos</h3><ul class="lmx-keys"><li><kbd>/</kbd> buscar</li><li><kbd>R</kbd> régua</li><li><kbd>M</kbd> marcador</li><li><kbd>+</kbd> <kbd>−</kbd> zoom</li><li>toque e segure: novo marcador</li></ul>`;
-    setGrip(`Leonida · ${cnt.resolvido}/${C.cases.length} casos · ${pins.length} marcador${pins.length === 1 ? "" : "es"}`);
+    setGrip(`Leonida · ${cnt.resolvido}/${C.cases.length} mistérios · ${pins.length} marcador${pins.length === 1 ? "" : "es"}`);
     draw();
   }
   function showRegion(id) {
@@ -385,6 +391,17 @@ R.map = (body, win, arg) => {
     const cs = casesIn(id);
     sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${esc(r.name)}</h2><p class="map-tag">“${esc(r.tag)}” <span class="chip off">Lema oficial</span></p><p>${esc(r.desc)}</p><p class="sub">Inspiração: ${esc(r.inspo)} · Condado: ${esc(r.county)}</p><h3 class="lm-h">Mistérios aqui · ${cs.length}</h3><div class="lm-clist">${cs.map(caseRow).join("") || `<p class="sub">Nenhuma investigação documentada nesta região.</p>`}</div><h3 class="lm-h">Lugares</h3><div class="map-places">${r.places.map(([n, d]) => `<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div><div class="map-acts"><button class="btn" data-go="leonidapedia.lnd/regioes/${r.id}">Leonidapedia</button><button class="btn hot" data-inv="${esc(r.name)}">Abrir casos da região</button></div>`;
     sbody.scrollTop = 0; root.classList.add("detail"); setGrip(r.name); openSide(true); draw();
+  }
+  function showPoi(k) {
+    const c = PO.cats[k]; if (!c) return;
+    mode = "poi"; sel = null; poiCat = k; hit = null; closeCard();
+    const rows = PO.list.map((p, i) => [p, i]).filter(([p]) => p[0] === k).sort((a, b) => (a[0][4] == null) - (b[0][4] == null) || a[0][2].localeCompare(b[0][2]));
+    const onMap = rows.filter(([p]) => p[4] != null).length;
+    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${esc(c[0])}</h2>
+      <p class="sub">${c[3] ? `${c[3]} em Leonida · ${rows.length} com nome aqui` : `${rows.length} com nome aqui`} · ${onMap} com posição no mapa${onMap < rows.length ? ". Os demais: use “Procurar a área”" : ""}.${c[4] ? " " + esc(c[4]) : ""}</p>
+      <ol class="lmx-poilist">${rows.map(([p, i]) => `<li><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><div><b>${esc(p[1])}</b><small>${esc(p[2] || "área não informada")}</small>${p[3] ? `<p>${esc(p[3])}</p>` : ""}<p class="lmx-src">${poiSrc(p[6])}</p></div>${p[4] != null ? `<button class="lmx-mini" data-poigo="${i}">Ver no mapa</button>` : p[2] ? `<button class="lmx-mini" data-poiq="${esc(p[2].split(",")[0])}">Procurar a área</button>` : ""}</li>`).join("")}</ol>
+      <p class="lmx-src">Posições: mapeamento de fãs (GTADB, CC BY 4.0), pode diferir do jogo final.</p>`;
+    sbody.scrollTop = 0; root.classList.add("detail"); setGrip(c[0]); openSide(true); draw();
   }
   function showCase(id) {
     const c = C.cases.find((x) => x.id === id); if (!c) return;
@@ -419,6 +436,9 @@ R.map = (body, win, arg) => {
     const pg = t.closest("[data-plgo]"); if (pg) { const j = +pg.dataset.plgo, q = PL[j]; if (q) { if (!lay.places) { lay.places = true; syncLay(); } if (catOff.has(q[5])) { catOff.delete(q[5]); store.set("mapcat", [...catOff]); if (mode === "home") home(); } flyG(q[3], q[4], Math.max(s, 14)); placeCard(j); } return; }
     const cl = t.closest("[data-cl]"); if (cl) { const [x, y] = xy(cl.dataset.cl), [mx, my] = toMap(x, y); fly(mx, my, s * 2.4); return; }
     const my = t.closest("[data-my]"); if (my) { myCard(my.dataset.my); return; }
+    const pc = t.closest("[data-poi]"); if (pc) { showPoi(pc.dataset.poi); return; }
+    const pgo = t.closest("[data-poigo]"); if (pgo) { const p = PO.list[+pgo.dataset.poigo]; if (p) { closeCard(); hit = { x: p[4], y: p[5], label: p[1] }; flyG(p[4], p[5], Math.max(s, 6)); if (phone()) openSide(false); } return; }
+    const pq = t.closest("[data-poiq]"); if (pq) { qIn.value = pq.dataset.poiq; search(pq.dataset.poiq); qIn.focus(); if (phone()) openSide(false); return; }
     const gm = t.closest("[data-gomy]"); if (gm) { const p = pins.find((q) => q.id === gm.dataset.gomy); if (p) { if (!lay.mine) { lay.mine = true; syncLay(); } flyG(p.x, p.y, Math.max(s, 8)); myCard(p.id); if (phone()) openSide(false); } return; }
     const ed = t.closest("[data-edit]"); if (ed) { const p = pins.find((q) => q.id === ed.dataset.edit); if (p) { editPin(p); if (phone()) openSide(false); } return; }
     const dl = t.closest("[data-del]"); if (dl) { const p = pins.find((q) => q.id === dl.dataset.del); if (p && !dl.dataset.armed) { dl.dataset.armed = "1"; dl.dataset.old = dl.textContent; dl.textContent = "Confirmar exclusão"; dl.classList.add("lmx-armed"); setTimeout(() => { if (dl.isConnected) { delete dl.dataset.armed; dl.textContent = dl.dataset.old; dl.classList.remove("lmx-armed"); } }, 3500); return; } if (p) { pins = pins.filter((q) => q !== p); if (cardKind) closeCard(); savePins(); window.OS?.toast?.("Marcador excluído."); } return; }

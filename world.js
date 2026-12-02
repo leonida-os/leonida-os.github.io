@@ -194,8 +194,8 @@ const pages = {
 <li><b>Ctrl+K</b> (ou a lupa da barra superior): procura apps, sites, mistérios e qualquer lugar do mapa pelo nome.</li>
 <li><b>Ctrl+F</b> (ou a lupa do navegador): procura uma palavra na página aberta.</li>
 <li>O ícone de relógio do navegador mostra o histórico. As abas reabrem onde você parou.</li>
-<li>No app <b>Mapas</b>, os pinos marcam onde cada mistério começa. Uma borda tracejada indica posição aproximada.</li>
-<li>No <b>Guia da Platina</b>, você marca troféus e coleções conforme avança.</li>
+<li>No <b>${A("leoogle.lnd/maps", "Leoogle Maps")}</b>, os pinos marcam onde cada mistério começa. Uma borda tracejada indica posição aproximada.</li>
+<li>No site <b>${A("clubeplatina.lnd", "Clube Platina")}</b>, você marca troféus e coleções conforme avança.</li>
 <li>Usando o celular como segunda tela? Ligue “Manter tela ligada” na central de controle.</li>
 </ul>
 <h2>Toda semana tem novidade</h2>

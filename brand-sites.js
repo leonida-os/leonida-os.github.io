@@ -250,7 +250,7 @@ site("clubeplatina.lnd", {
   name: "Clube Platina",
   fav: { bg: "#0a0b14", fg: "#3df5ff", t: "◆", font: "Orbitron,Archivo,sans-serif" },
   pages: () => { const P = window.LEO_PLAT; return [{ url: "clubeplatina.lnd", title: "Clube Platina: troféus de GTA VI", text: "troféus troféu conquistas platina achievements 100% guia " + (P ? P.trophies.map((t) => t.name + " " + t.desc_en).join(" ") : "") }]; },
-  render() {
+  render(path) {
     const P = window.LEO_PLAT; if (!P) return null;
     const T = P.trophies, O = P.overview || {};
     const plat = T.find((t) => t.type === "platinum"), base = T.filter((t) => t.type !== "platinum");
@@ -260,23 +260,15 @@ site("clubeplatina.lnd", {
     const cats = [...new Set(T.map((t) => t.category))];
     const row = (t) => `<li class="cp-t cp-${t.type}${got[cpSlug(t.name)] ? " got" : ""}" data-ty="${t.type}" data-cat="${t.category}" data-n="${esc(norm(t.name + " " + t.desc_en + " " + t.pt))}"><span class="cp-cup" title="${CP_TYPE[t.type]}">${CUP}</span><div><h3>${esc(t.name)}${t.missable ? ` <em class="cp-miss">Perdível</em>` : ""}${got[cpSlug(t.name)] ? ` <em class="cp-ok">Seu</em>` : ""}</h3><p class="cp-en">${esc(t.desc_en)}</p><p>${esc(t.pt)}</p></div><span class="cp-meta"><b>${CP_TYPE[t.type]}</b><small>${CP_CAT[t.category] || esc(t.category)}</small>${t.src ? X(t.src, "guia") : ""}</span></li>`;
     return { title: "Clube Platina · GTA VI", cls: "cp-page", html: `<div class="cp">
-      <header class="cp-head"><span class="cp-logo"><i aria-hidden="true"></i>CLUBE<b>PLATINA</b></span><nav><a href="#" data-cp="lista">Troféus</a><a href="#" data-cp="colec">Colecionáveis</a><button type="button" class="cp-app" data-cp-app>Abrir Guia da Platina</button></nav></header>
+      <header class="cp-head"><span class="cp-logo"><i aria-hidden="true"></i>CLUBE<b>PLATINA</b></span><nav>${[["agora", "Agora"], ["trofeus", "Troféus"], ["contadores", "Colecionáveis"], ["metas", "100%"]].map(([k, t]) => A("clubeplatina.lnd/" + k, t)).join("")}</nav></header>
       <section class="cp-hero"><div class="cp-plat"><span class="cp-glow" aria-hidden="true">${CUP}</span><div><p class="cp-k">Platina de Grand Theft Auto VI</p><h1>${esc(plat ? plat.name : "Platina")}</h1><p>${esc(plat ? plat.pt : "")}</p></div></div>
-      <div class="cp-me"><div class="cp-ring" style="--p:${pct}"><b>${nGot}</b><small>de ${base.length}</small></div><p>Seu progresso<br><small>${nGot ? "Marcado no app Guia da Platina, só neste navegador." : "Marque troféus no app Guia da Platina para ver aqui."}</small></p></div></section>
-      <section class="cp-stats"><div><b>${T.length}</b><span>troféus</span></div><div class="g"><b>${cnt("gold")}</b><span>ouro</span></div><div class="s"><b>${cnt("silver")}</b><span>prata</span></div><div class="b"><b>${cnt("bronze")}</b><span>bronze</span></div><div><b>${esc(String(O.difficulty || "").split(" ")[0])}</b><span>dificuldade</span></div><div><b>~200 h</b><span>até a platina</span></div></section>
+      </section>
       <section class="cp-ov"><dl>${[["Dificuldade", O.difficulty], ["Tempo", O.hours], ["Jogadas", O.playthroughs], ["Perdíveis", O.missables], ["Online", O.online_trophies], ["Cheats", O.cheats]].filter((x) => x[1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl><p class="cp-src">Fontes: ${srcs(O.sources)}</p></section>
-      <section class="cp-list" id="cp-lista"><div class="cp-bar"><h2>Todos os troféus</h2><input type="search" class="cp-q" placeholder="Filtrar troféus…" aria-label="Filtrar troféus" autocomplete="off"></div>
-      <div class="cp-chips" role="group" aria-label="Tipo"><button data-ty="*" class="on">Todos</button>${["platinum", "gold", "silver", "bronze"].map((k) => `<button data-ty="${k}">${CP_TYPE[k]}</button>`).join("")}<span class="cp-sep"></span>${cats.map((c) => `<button data-cat="${c}">${CP_CAT[c] || esc(c)}</button>`).join("")}</div>
-      <ol class="cp-ts">${T.map(row).join("")}</ol><p class="cp-none" hidden>Nenhum troféu com esse filtro.</p></section>
-      <section class="cp-colec" id="cp-colec"><h2>Colecionáveis</h2><div class="cp-cg">${(P.collectibles || []).map((c) => `<article><b>${esc(String(c.count))}</b><h3>${esc(c.name)}</h3><p>${esc(c.pt)}</p><small>${srcs(c.src)}</small></article>`).join("")}</div></section>
+      <section class="cp-guide-wrap" id="cp-guia"><div class="cp-guide"></div></section>
       <footer class="cp-foot"><p>Comunidade de fã não oficial. Nomes dos troféus em inglês, como no jogo; resumos em português a partir dos guias citados.</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
       after(page) {
-        const F = { ty: "*", cat: "*", q: "" }, rows = [...page.querySelectorAll(".cp-t")];
-        const run = () => { let n = 0; rows.forEach((r) => { const ok = (F.ty === "*" || r.dataset.ty === F.ty) && (F.cat === "*" || r.dataset.cat === F.cat) && (!F.q || r.dataset.n.includes(F.q)); r.hidden = !ok; if (ok) n++; }); page.querySelector(".cp-none").hidden = n > 0; };
-        page.querySelector(".cp-chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.ty) { F.ty = b.dataset.ty; F.cat = "*"; } else { F.cat = F.cat === b.dataset.cat ? "*" : b.dataset.cat; F.ty = "*"; } page.querySelectorAll(".cp-chips button").forEach((x) => x.classList.toggle("on", (x.dataset.ty && x.dataset.ty === F.ty && F.cat === "*") || (x.dataset.cat && x.dataset.cat === F.cat))); run(); });
-        page.querySelector(".cp-q").addEventListener("input", (e) => { F.q = norm(e.target.value.trim()); run(); });
-        page.querySelector("[data-cp-app]").onclick = () => window.OS.open("progress", "trofeus");
-        page.querySelector(".cp-head nav").addEventListener("click", (e) => { const a = e.target.closest("[data-cp]"); if (!a) return; e.preventDefault(); page.querySelector("#cp-" + a.dataset.cp)?.scrollIntoView({ behavior: "smooth" }); });
+        const el = page.querySelector(".cp-guide"); const api = window.APP_RENDER.progress(el, null, path[0] || "") || {};
+        page._cleanup = () => api.destroy?.();
       } };
   },
 });

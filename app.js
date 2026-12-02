@@ -179,8 +179,8 @@ async function wake() {
   } catch { wakeLock = null; }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wake(); });
-const order = ["browser", "map", "progress", "people", "notes", "settings"];
-const dockApps = ["browser", "map", "progress", "notes"];
+const order = ["browser", "notes", "settings"];
+const dockApps = ["browser", "notes", "settings"];
 const INVs = () => { const L = window.LEO_TRAIL?.list?.() || []; const all = L.map((m) => ({ id: m.id, title: m.name, start: window.LEO_TRAIL.next(m.id), k: m.done === m.keys.length ? "resolvido" : m.done ? "andamento" : "novo" })); const by = (k) => all.filter((c) => c.k === k); return { C: { cases: all }, done: by("resolvido"), going: by("andamento"), fresh: by("novo") }; };
 function invCard() { const { C, done, going, fresh } = INVs(); const nx = going[0] || fresh.slice().sort((a, b) => (a.min || 60) - (b.min || 60))[0]; const pct = Math.round(done.length / Math.max(1, C.cases.length) * 100); return `<div class="wcard inv-w"><h3>Mistérios da LeoNet</h3><div class="inv-wbar"><i style="width:${pct}%"></i></div><p><b>${done.length}/${C.cases.length}</b> resolvidos</p>${nx ? `<button data-opencase="${nx.id}"><small>${going.includes(nx) ? "Continuar" : "Pista nova"}</small>${esc(nx.title)}<small>${esc(nx.start.split("/")[0])}</small></button>` : ""}</div>`; }
 function refreshInvCards() { $$(".inv-w").forEach((e) => (e.outerHTML = invCard())); }
@@ -322,6 +322,10 @@ function fly(w, dir, from) {
 }
 function openApp(id, arg) {
   if (id === "cases") { window.LEO_TRAIL?.open(arg); return null; }
+  /* Guia da Platina e Pessoas viraram páginas de sites (Clube Platina e Leonidapedia) */
+  if (id === "progress") { const k = typeof arg === "string" ? arg : ""; return openApp("browser", "clubeplatina.lnd" + (k ? "/" + k : "")); }
+  if (id === "people") return openApp("browser", "leonidapedia.lnd/personagens" + (typeof arg === "string" && arg ? "/" + arg : ""));
+  if (id === "map") { const u = window.LEO_UTIL.mapsUrl(arg); const b = wins.get("browser"); if (b && b.api.go && b.api.current?.() === u) { if (b.el.classList.contains("min")) restore(b); else focus(b); return b; } return openApp("browser", u); }
   if (!APPS[id]) return;
   let w = wins.get(id);
   if (cardsOn) cardsExit(null, true);
@@ -624,7 +628,7 @@ function ambient() { clearTimeout(ambT); ambT = setTimeout(() => { const n = AMB
 const nrm = (s) => String(s).toLowerCase().normalize("NFD").replace(new RegExp("[\\u0300-\\u036f]", "g"), "");
 let spotSel = 0, spotItems = [], spotOpen = false, spotT;
 function spotIndex() {
-  const out = Object.entries(APPS).filter(([id]) => id !== "cases").map(([id, a]) => ({ kind: "App", title: a.label === a.name ? a.name : `${a.label} · ${a.name}`, icon: id, run: () => openApp(id) }));
+  const out = Object.entries(APPS).filter(([id]) => ["browser", "notes", "settings"].includes(id)).map(([id, a]) => ({ kind: "App", title: a.label === a.name ? a.name : `${a.label} · ${a.name}`, icon: id, run: () => openApp(id) }));
   (window.LEO_CASES?.cases || []).forEach((c) => out.push({ kind: "Caso", title: c.title, sub: c.region + " · " + c.id, text: (c.tags || []).join(" ") + " " + c.summary, icon: "browser", run: () => window.LEO_TRAIL?.open(c.id) }));
   (LEO.regions || []).forEach((r) => out.push({ kind: "Região", title: r.name, sub: r.tag, icon: "map", run: () => openApp("map", r.id) }));
   (LEO.people || []).forEach((p) => out.push({ kind: "Pessoa", title: p.name, sub: p.role, icon: "people", run: () => openApp("browser", "leonidapedia.lnd/personagens/" + p.id) }));

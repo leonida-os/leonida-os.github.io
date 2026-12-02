@@ -69,6 +69,20 @@ const places = () => window.LEO_PLACES || [];
 const where = (p) => [p[1], p[2]].filter(Boolean).join(", ") || "Leonida";
 const mapBtn = (p, cls, label = "Ver no mapa") => `<button type="button" class="${cls}" data-map="${p[3]},${p[4]}" data-label="${esc(p[0])}">${label}</button>`;
 
+/* ---------- Leoogle Maps: o mapa de Leonida vive dentro do Leoogle (sem app separado) ---------- */
+const mapsUrl = (a) => {
+  if (!a) return "leoogle.lnd/maps";
+  if (typeof a === "string") return "leoogle.lnd/maps?" + (a.startsWith("LCF") ? "c=" : "r=") + encodeURIComponent(a);
+  if (a.q) return "leoogle.lnd/maps?q=" + encodeURIComponent(a.q);
+  if (Number.isFinite(a.x) && Number.isFinite(a.y)) return `leoogle.lnd/maps?x=${Math.round(a.x)}&y=${Math.round(a.y)}${a.z ? "&z=" + a.z : ""}${a.label ? "&l=" + encodeURIComponent(a.label) : ""}`;
+  return "leoogle.lnd/maps";
+};
+function mapsPage(q) {
+  const arg = q.get("c") || q.get("r") || (q.get("q") ? { q: q.get("q") } : q.get("x") ? { x: +q.get("x"), y: +q.get("y"), z: +q.get("z") || 14, label: q.get("l") || "" } : null);
+  const t = q.get("l") || q.get("q") || "";
+  return { title: (t ? t + " · " : "") + "Leoogle Maps", cls: "lgm-page", html: '<div class="lgm"></div>',
+    after(page) { const el = page.querySelector(".lgm"); const api = window.APP_RENDER.map(el, null, arg) || {}; page._mapApi = api; page._cleanup = () => { api.destroy?.(); page._mapApi = null; }; } };
+}
 /* ---------- Leoogle ---------- */
 const LG = ["#4285f4", "#ea4335", "#fbbc05", "#4285f4", "#34a853", "#ea4335", "#fbbc05"];
 const lbLogo = (sm) => `<span class="lb-logo${sm ? " sm" : ""}" aria-label="Leoogle">${[..."Leoogle"].map((c, i) => `<i style="color:${LG[i]}">${c}</i>`).join("")}</span>`;
@@ -82,11 +96,12 @@ site("leoogle.lnd", {
   pages: () => window.LEO_LOCAL_PAGES?.() || [],
   render(path, q) {
     if (path[0] === "busca") return searchPage(q.get("q") || "", q.get("t") || "");
+    if (path[0] === "maps") return mapsPage(q);
     if (path[0] === "novidades" && window.LEO_UPD) return window.LEO_UPD.page(lbLogo, lbForm);
     if (path[0] === "local" && window.LEO_LOCAL_PAGE) return window.LEO_LOCAL_PAGE(path[1] || "", lbLogo, lbForm);
     const dir = DIRECTORY.slice(0, 12).map((d) => `<li>${A(d.url, `${fav(d.url.split("/")[0], "fv lb-fv")}<span>${esc(d.name)}</span>`)}</li>`).join("");
     return { title: "Leoogle", cls: "lb-page", html: `<div class="lb lb-home">
-      <nav class="lb-top">${A("leoogle.lnd/novidades", "Novidades")}${A("leoogle.lnd/busca?q=Vice%20City&t=img", "Imagens")}${A("leoogle.lnd/busca?q=hotel&t=mapa", "Mapa")}${A("about.lnd", "Sobre")}</nav>
+      <nav class="lb-top">${A("leoogle.lnd/novidades", "Novidades")}${A("leoogle.lnd/busca?q=Vice%20City&t=img", "Imagens")}${A("leoogle.lnd/maps", "Maps")}${A("about.lnd", "Sobre")}</nav>
       <div class="lb-hero">${lbLogo()}${lbForm("", true)}
       <div class="lb-btns"><button type="button" class="lb-b" data-lb-go>Pesquisa Leoogle</button><button type="button" class="lb-b" data-lb-lucky>Estou com sorte</button></div>
       <p class="lb-pop">Perto de você: ${(LEO.regions || []).map((r) => A("leoogle.lnd/local/" + r.id, esc(r.name))).join("")}</p>${window.LEO_UPD ? `<p class="lb-upd">Novidades da semana: ${A("leoogle.lnd/novidades", esc(window.LEO_UPD.latest().t) + " →")}</p>` : ""}</div>
@@ -214,9 +229,9 @@ function searchPage(q, tab) {
 /* ---------- browser app ---------- */
 window.LEO_SITES = SITES;
 window.LEO_SITE = site;
-window.LEO_UTIL = { A, X, badge, srcs, paras, ad, slug, st, allPages, dir: DIRECTORY, fav, favOf, siteName, tmap, places, where, mapBtn, norm, GTADB };
+window.LEO_UTIL = { mapsUrl, A, X, badge, srcs, paras, ad, slug, st, allPages, dir: DIRECTORY, fav, favOf, siteName, tmap, places, where, mapBtn, norm, GTADB };
 const HOME = "leoogle.lnd";
-const BOOKMARKS = [["leoogle.lnd", "Leoogle"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["leonidaoculta.lnd", "Leonida Oculta"]];
+const BOOKMARKS = [["leoogle.lnd", "Leoogle"], ["leoogle.lnd/maps", "Leoogle Maps"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["leonidaoculta.lnd", "Leonida Oculta"]];
 window.APP_RENDER = window.APP_RENDER || {};
 window.APP_RENDER.browser = (body, win, start) => {
   const tabs = []; let cur = null;
@@ -242,6 +257,7 @@ window.APP_RENDER.browser = (body, win, start) => {
     const parts = hp.split("/").filter(Boolean);
     const host = parts.shift();
     const s = SITES[host];
+    try { page._cleanup?.(); } catch (e) { console.error(e); } page._cleanup = null;
     let r;
     try { r = s ? s.render(parts, new URLSearchParams(qs || ""), nav) : null; } catch (e) { console.error(e); r = null; }
     if (!r) r = notFound(url, !!s);
@@ -353,7 +369,7 @@ window.APP_RENDER.browser = (body, win, start) => {
     if (start) { const hit = tabs.find((t) => t.hist[t.idx] === resolve(start)); if (hit) { cur = hit; show(cur.hist[cur.idx]); } else newTab(start); }
     else show(cur.hist[cur.idx]);
   } else newTab(start || HOME);
-  return { go: (u) => newTab(u), back: () => { if (cur.idx > 0) { show(cur.hist[--cur.idx]); return true; } return false; } };
+  return { go: (u) => newTab(u), current: () => cur.hist[cur.idx], back: () => { if (page._mapApi?.back?.()) return true; if (cur.idx > 0) { show(cur.hist[--cur.idx]); return true; } return false; }, destroy: () => { try { page._cleanup?.(); } catch { /* */ } } };
 };
 /* histórico do navegador */
 site("wavelength.lnd", {

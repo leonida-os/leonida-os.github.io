@@ -58,7 +58,7 @@ const missoes = () => P.pd("Missões da história", `${back()}<h1>Missões da hi
   <tr><th>Opcionais e troféus</th><td>Perder missões opcionais não afeta troféus nem o 100%.</td><td>${badge("REPORTED")}</td><td class="pd-src">${srcs(PX_SF)}</td></tr>
   <tr><th>Títulos dos capítulos</th><td>Os nomes acima são os que a GTABase usa; eles coincidem com nomes de troféus da história.</td><td>${badge("REPORTED")}</td><td class="pd-src">${srcs(GB_MIS)}</td></tr>
   </tbody></table></div>
-  <p>Troféus de cada capítulo: ${A("leonidapedia.lnd/colecionaveis", "Colecionáveis e 100%")} e o app Guia da Platina.</p>`);
+  <p>Troféus de cada capítulo: ${A("leonidapedia.lnd/colecionaveis", "Colecionáveis e 100%")} e o Guia do site ${A("clubeplatina.lnd", "Clube Platina")}.</p>`);
 
 /* ---------- 2. contatos ---------- */
 /* [contato, missões, quem joga, capítulo, conta p/ Strangers & Freaks] */
@@ -261,7 +261,7 @@ const indice = () => ({ ...P.pd("Guia do jogador", `<h1>Guia do jogador</h1><p c
   <div class="pdg-filter"><label for="pdg-q">Procurar no guia</label><input id="pdg-q" type="search" placeholder="Ex.: Kenton, golfe, garagem, foco, Moses" autocomplete="off"><p class="pdg-count" aria-live="polite"></p><ul class="pdg-res"></ul></div>
   <div class="pdg-cards">${Object.entries(SUB).map(([k, [t, d]]) => A(G + "/" + k, `<b>${esc(t)}</b><span>${esc(d)}</span>`, "pdg-card")).join("")}</div>
   <h2>Em números</h2>${stats([[String(nMis), "entradas de missão (GTABase)"], [String(SF.length), "contatos com missões"], ["15", "garagens"], ["40", "corridas únicas"], ["~200 h", "para a platina (PowerPyx)"]])}
-  <p>Para troféus e o checklist de 100%, use o app <b>Guia da Platina</b> e a página ${A("leonidapedia.lnd/colecionaveis", "Colecionáveis")}.</p>${srcLine([PX, PX_100, GB_MIS])}`),
+  <p>Para troféus e o checklist de 100%, use o Guia do site ${A("clubeplatina.lnd", "Clube Platina")} e a página ${A("leonidapedia.lnd/colecionaveis", "Colecionáveis")}.</p>${srcLine([PX, PX_100, GB_MIS])}`),
   after(page) {
     const q = page.querySelector("#pdg-q"), ul = page.querySelector(".pdg-res"), cnt = page.querySelector(".pdg-count");
     if (!q || !ul) return;
