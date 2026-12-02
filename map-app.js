@@ -348,7 +348,7 @@ R.map = (body, win, arg) => {
   qIn.addEventListener("focus", () => { if (qIn.value.trim()) search(qIn.value); });
   qIn.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!results.length) return; ri = (ri + (e.key === "ArrowDown" ? 1 : -1) + results.length) % results.length; resEl.querySelectorAll("[data-ri]").forEach((b, i) => { b.classList.toggle("on", i === ri); b.setAttribute("aria-selected", i === ri); if (i === ri) b.scrollIntoView({ block: "nearest" }); }); }
-    else if (e.key === "Enter") { e.preventDefault(); pick(results[ri] || results[0]); }
+    else if (e.key === "Enter") { e.preventDefault(); if (!qIn.value.trim()) { window.LEO_NUDGE?.($(".lmx-search"), qIn, "Digite um lugar, loja ou região"); return; } if (!results.length) { search(qIn.value); return; } pick(results[ri] || results[0]); }
     else if (e.key === "Escape") { if (qIn.value) { qIn.value = ""; resEl.hidden = true; } else qIn.blur(); }
   });
 

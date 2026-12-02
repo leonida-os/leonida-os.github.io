@@ -208,6 +208,10 @@ function searchPage(q, tab) {
   const imgTile = (i) => `<figure class="lb-im">${A(i.url, `<img src="${esc(i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async">`)}<figcaption>${esc(i.alt)}<small>© Rockstar Games · ${X(i.page, "origem")}</small></figcaption></figure>`;
   const plRow = (p) => `<li><span class="lb-pl-n">${esc(p[0])}</span><span class="lb-pl-w">${esc(where(p))}</span>${mapBtn(p, "lb-pl-b", "Abrir no mapa")}</li>`;
   let body;
+  if (!terms.length) {
+    return { title: "Leoogle", cls: "lb-page", html: `<div class="lb lb-res"><header class="lb-rh">${A("leoogle.lnd", lbLogo(true), "lb-home-l")}${lbForm("")}</header><div class="lb-body"><div class="lb-empty lb-noq"><p><b>O que você quer encontrar em Leonida?</b></p><p>Digite na barra acima um lugar, personagem, rádio, veículo ou boato. Ou comece por aqui:</p><p class="lb-chips">${POP.slice(0, 6).map((s) => A("leoogle.lnd/busca?q=" + encodeURIComponent(s), esc(s), "lb-chip")).join("")}</p></div></div><footer class="lb-foot"><span>Leonida</span><span>${A("about.lnd", "Sobre")} · ${A("leonidapedia.lnd/fontes", "Fontes")}</span></footer></div>`,
+      after(page) { page.querySelector(".lb-rh input")?.focus(); } };
+  }
   if (tab === "img") {
     const list = im.length ? im : imAll;
     body = `${dymHtml}<p class="lb-count">${im.length ? `${im.length} imagem${im.length > 1 ? "ns" : ""} oficiais` : `Nenhuma imagem para “${esc(q)}”. Mostrando a galeria oficial completa.`}</p><div class="lb-img-grid">${list.map(imgTile).join("")}</div><p class="lb-note">Imagens © Rockstar Games, de ${X("https://www.rockstargames.com/VI", "rockstargames.com/VI")}, usadas conforme a política da Rockstar.</p>`;
@@ -227,6 +231,14 @@ function searchPage(q, tab) {
 }
 
 /* ---------- browser app ---------- */
+/* busca vazia: em vez de não fazer nada, avisa no próprio campo */
+window.LEO_NUDGE = (box, input, msg = "Digite algo para pesquisar") => {
+  if (!input) return;
+  if (!input.dataset.ph) input.dataset.ph = input.placeholder;
+  input.placeholder = msg; input.value = ""; input.focus();
+  box.classList.remove("need"); void box.offsetWidth; box.classList.add("need");
+  clearTimeout(box._nt); box._nt = setTimeout(() => { box.classList.remove("need"); input.placeholder = input.dataset.ph; }, 2200);
+};
 window.LEO_SITES = SITES;
 window.LEO_SITE = site;
 window.LEO_UTIL = { mapsUrl, A, X, badge, srcs, paras, ad, slug, st, allPages, dir: DIRECTORY, fav, favOf, siteName, tmap, places, where, mapBtn, norm, GTADB };
@@ -344,9 +356,9 @@ window.APP_RENDER.browser = (body, win, start) => {
   body.addEventListener("submit", (e) => {
     e.preventDefault();
     const f = e.target;
-    if (f.classList.contains("br-addr")) { go(input.value); input.blur(); return; }
+    if (f.classList.contains("br-addr")) { if (!input.value.trim()) { window.LEO_NUDGE(f, input, "Digite um endereço ou o que procura"); return; } go(input.value); input.blur(); return; }
     if (f.classList.contains("br-find")) return;
-    if (f.hasAttribute("data-search")) { const v = f.querySelector("input").value.trim(); if (v) go("leoogle.lnd/busca?q=" + encodeURIComponent(v)); return; }
+    if (f.hasAttribute("data-search")) { const inp = f.querySelector("input"), v = inp.value.trim(); if (v) go("leoogle.lnd/busca?q=" + encodeURIComponent(v)); else window.LEO_NUDGE(f, inp); return; }
     f.dispatchEvent(new CustomEvent("site-submit", { bubbles: true }));
   });
   body.addEventListener("keydown", (e) => {
