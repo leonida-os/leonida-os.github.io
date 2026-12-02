@@ -13,8 +13,10 @@ const A = (url, text, cls = "") => `<a data-href="${esc(url)}" href="#" class="$
 const X = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="xlink">${text}</a>`;
 const CONF = { OFFICIAL: ["off", "Oficial"], REPORTED: ["rep", "Imprensa"], RUMOR: ["rum", "Rumor"], GUIDE: ["rep", "Guia"] };
 const badge = (c) => { const k = CONF[c] || CONF.REPORTED; return `<span class="chip ${k[0]}">${k[1]}</span>`; };
-const srcs = (s) => (Array.isArray(s) ? s : s ? [s] : []).map((u, i) => X(u, (() => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "fonte " + (i + 1); } })())).join(" · ");
+const hostOf = (u, i = 0) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "fonte " + (i + 1); } };
+const srcs = (s) => (Array.isArray(s) ? s : s ? [s] : []).map((u, i) => X(u, hostOf(u, i))).join(" · ");
 const paras = (arr) => (Array.isArray(arr) ? arr : [arr]).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("");
+const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(DIA, "");
 
 /* ---------- ads ---------- */
 const ad = () => "";
@@ -23,20 +25,74 @@ const ad = () => "";
 const SITES = {};
 const site = (host, def) => (SITES[host] = def);
 
-/* GatorFind portal */
+/* ---------- favicons e nomes (cada site pode definir def.fav / def.name) ---------- */
+const FAVS = {
+  "gator.lnd": { bg: "#0d5c3f", fg: "#ff8a2a", t: "lb", font: "'Space Grotesk',Archivo,sans-serif" },
+  "leonidapedia.lnd": { bg: "#f8f9fa", fg: "#202122", t: "L", font: "'Source Serif 4',Georgia,serif" },
+  "casos.lnd": { bg: "#1b1030", fg: "#ffc861", t: "?", font: "Anton,sans-serif" },
+  "about.lnd": { bg: "#111", fg: "#fff", t: "i", font: "'DM Sans',Archivo,sans-serif" },
+};
+const NAMES = { "leonidapedia.lnd": "Leonidapedia", "casos.lnd": "Investigações", "gator.lnd": "LeoBusca", "about.lnd": "Sobre o LEO OS" };
+const favOf = (host) => (SITES[host] && SITES[host].fav) || FAVS[host] || { bg: "#5a4a6e", fg: "#fff", t: String(host || "?")[0].toUpperCase() };
+const fav = (host, cls = "fv") => { const f = favOf(host); return `<span class="${cls}" style="--fb:${esc(f.bg)};--ff:${esc(f.fg)};font-family:${esc(f.font || "Archivo,sans-serif")}" aria-hidden="true">${esc(f.t)}</span>`; };
+const siteName = (host) => (SITES[host] && SITES[host].name) || NAMES[host] || host;
+
+/* ---------- minimapa com os tiles reais (GTADB, CC BY 4.0) ---------- */
+const P0 = (gx, gy) => [(gx + 16384) / 32, (16384 - gy) / 32];
+const GTADB = "https://map.gtadb.org";
+/* pts: [{x, y, label, n}] em coordenadas do jogo. o: {box:[x0,y0,x1,y1] em px do nível 0, z, cls, pad, ratio} */
+function tmap(pts, o = {}) {
+  const T = window.LEO_TILES || { 0: ["0_0"] };
+  let box = o.box;
+  if (!box) {
+    const xy = pts.map((p) => P0(p.x, p.y));
+    let x0 = Math.min(...xy.map((p) => p[0])), x1 = Math.max(...xy.map((p) => p[0])), y0 = Math.min(...xy.map((p) => p[1])), y1 = Math.max(...xy.map((p) => p[1]));
+    const pad = o.pad ?? 14; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    const ratio = o.ratio || 4 / 3; let w = x1 - x0, h = y1 - y0;
+    if (w / h < ratio) { const nw = h * ratio; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / ratio; y0 -= (nh - h) / 2; h = nh; }
+    box = [x0, y0, x0 + w, y0 + h];
+  }
+  const [x0, y0, x1, y1] = box, bw = x1 - x0, bh = y1 - y0;
+  let z = o.z;
+  if (z == null) { const want = 700; z = 0; while (z < 4 && (bw * 2 ** z) < want) z++; }
+  const has = new Set(T[z] || []), span = 1024 / 2 ** z;
+  let imgs = "";
+  for (let ty = Math.max(0, Math.floor(y0 / span)); ty <= Math.floor((y1 - 0.01) / span); ty++) for (let tx = Math.max(0, Math.floor(x0 / span)); tx <= Math.floor((x1 - 0.01) / span); tx++) {
+    const k = ty + "_" + tx; if (!has.has(k)) continue;
+    imgs += `<img src="tiles/${z}/${k}.jpg" alt="" loading="lazy" decoding="async" draggable="false" style="left:${((tx * span - x0) / bw) * 100}%;top:${((ty * span - y0) / bh) * 100}%;width:${(span / bw) * 100}%;height:${(span / bh) * 100}%">`;
+  }
+  const pins = pts.map((p, i) => { const [px, py] = P0(p.x, p.y); return `<button type="button" class="tm-pin" style="left:${((px - x0) / bw) * 100}%;top:${((py - y0) / bh) * 100}%" data-map="${p.x},${p.y}" data-label="${esc(p.label || "")}" title="${esc(p.label || "")}" aria-label="${esc((p.label || "Ponto") + ": abrir no mapa")}"><span>${esc(p.n ?? i + 1)}</span></button>`; }).join("");
+  return `<div class="tm ${esc(o.cls || "")}" style="aspect-ratio:${bw.toFixed(2)}/${bh.toFixed(2)}">${imgs}${pins}<small class="tm-attr">Mapa: ${X(GTADB, "GTADB.ORG")} · CC BY 4.0</small></div>`;
+}
+/* lugares do mapa (map-places.js carrega depois: sempre ler na hora) */
+const places = () => window.LEO_PLACES || [];
+const where = (p) => [p[1], p[2]].filter(Boolean).join(", ") || "Leonida";
+const mapBtn = (p, cls, label = "Ver no mapa") => `<button type="button" class="${cls}" data-map="${p[3]},${p[4]}" data-label="${esc(p[0])}">${label}</button>`;
+
+/* ---------- LeoBusca ---------- */
+const EYE = `<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 14C8 4 32 4 38 14 32 21 8 21 2 14z" fill="#ff8a2a"/><ellipse cx="20" cy="13" rx="3" ry="7.5" fill="#0b2a1e"/><path d="M4 10C10 2 30 2 36 10" fill="none" stroke="#0d5c3f" stroke-width="3" stroke-linecap="round"/></svg>`;
+const lbLogo = (sm) => `<span class="lb-logo${sm ? " sm" : ""}"><i>${EYE}</i>leo<b>busca</b></span>`;
+const SRCH = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const lbForm = (q = "", big) => `<form class="lb-q${big ? " big" : ""}" data-search role="search"><span class="lb-qi">${SRCH}</span><input name="q" value="${esc(q)}" aria-label="Buscar na LeoNet" placeholder="${big ? "Pesquise Leonida: Vice City, Lucia, Xero, troféus…" : ""}" autocomplete="off" spellcheck="false"><button aria-label="Buscar">${big ? "Buscar" : SRCH}</button></form>`;
+const POP = ["Vice City", "Lucia Caminos", "Fleeca", "hotel Ocean Beach", "troféus", "lançamento", "Port Gellhorn"];
+
 site("gator.lnd", {
-  name: "GatorFind",
+  name: "LeoBusca",
   render(path, q) {
-    if (path[0] === "busca") return searchPage(q.get("q") || "");
-    const dir = DIRECTORY.map((d) => `<li>${A(d.url, `<b>${esc(d.name)}</b><span>${esc(d.desc)}</span><small>${esc(d.url)}</small>`)}</li>`).join("");
-    return { title: "Busca · LEO OS", html: `<div class="gf">
-      <div class="gf-top"><span>${A("about.lnd", "Sobre o LEO OS")}</span></div>
-      <div class="gf-hero"><div class="gf-logo">Leo<b>Busca</b></div><p class="gf-tag">Tudo o que se sabe sobre Leonida, com fonte.</p>
-      <form class="gf-search" data-search><input name="q" aria-label="Buscar" placeholder="Pesquise: Vice City, Lucia, Port Gellhorn, meteorito…" autocomplete="off"><button>Buscar</button></form>
-      <div class="gf-sug">Populares: ${["Vice City", "Lucia Caminos", "Port Gellhorn", "Mount Kalaga", "lançamento"].map((s) => A("gator.lnd/busca?q=" + encodeURIComponent(s), esc(s))).join(" · ")}</div></div>
-      <div class="gf-cols"><section><h2>Diretório</h2><ul class="gf-dir">${dir}</ul></section>
-      <section><h2>Comece por aqui</h2><ul class="gf-news">${[["leonidapedia.lnd/jogo", "O jogo: lançamento, plataformas e edições"], ["leonidapedia.lnd/regioes", "As seis regiões de Leonida"], ["leonidapedia.lnd/personagens", "Personagens apresentados pela Rockstar"], ["leonidapedia.lnd/colecionaveis", "Colecionáveis e 100%"], ["leonidapedia.lnd/linha-do-tempo", "Linha do tempo"], ["casos.lnd", "Investigações (app)"]].map(([u, t]) => `<li>${A(u, esc(t))}</li>`).join("")}</ul></section></div>
-      <footer class="gf-foot">${A("about.lnd", "Projeto de fã não oficial")} · sem afiliação com a Rockstar Games</footer></div>` };
+    if (path[0] === "busca") return searchPage(q.get("q") || "", q.get("t") || "");
+    const dir = DIRECTORY.slice(0, 12).map((d) => `<li>${A(d.url, `${fav(d.url.split("/")[0], "fv lb-fv")}<span>${esc(d.name)}</span>`)}</li>`).join("");
+    return { title: "LeoBusca", cls: "lb-page", html: `<div class="lb lb-home">
+      <nav class="lb-top">${A("gator.lnd/busca?q=Vice%20City&t=img", "Imagens")}${A("gator.lnd/busca?q=hotel&t=mapa", "Mapa")}${A("about.lnd", "Sobre")}</nav>
+      <div class="lb-hero">${lbLogo()}<p class="lb-tag">Busca na LeoNet. Só o que tem fonte.</p>${lbForm("", true)}
+      <div class="lb-btns"><button type="button" class="lb-b" data-lb-go>Buscar na LeoNet</button><button type="button" class="lb-b" data-lb-lucky>Estou com sorte</button></div>
+      <p class="lb-pop">Em alta: ${POP.map((s) => A("gator.lnd/busca?q=" + encodeURIComponent(s), esc(s))).join("")}</p></div>
+      <section class="lb-tiles" aria-label="Sites da LeoNet"><ul>${dir}</ul></section>
+      <footer class="lb-foot"><span>Leonida</span><span>${A("about.lnd", "Projeto de fã não oficial")} · sem afiliação com a Rockstar Games · ${A("leonidapedia.lnd/fontes", "Fontes")}</span></footer></div>`,
+      after(page, nav) {
+        const f = page.querySelector(".lb-q");
+        page.querySelector("[data-lb-go]").onclick = () => f.requestSubmit();
+        page.querySelector("[data-lb-lucky]").onclick = () => { const v = f.q.value.trim() || POP[Math.floor(Math.random() * POP.length)]; const r = rank(v); nav.go(r.length ? r[0].p.url : "gator.lnd/busca?q=" + encodeURIComponent(v)); };
+      } };
   },
 });
 const DIRECTORY = [
@@ -46,41 +102,118 @@ const DIRECTORY = [
   { url: "about.lnd", name: "Sobre o LEO OS", desc: "O que é este projeto e de onde vêm os dados." },
 ];
 
-/* about */
+/* ---------- about ---------- */
 site("about.lnd", {
+  name: "Sobre o LEO OS",
+  pages: () => [{ url: "about.lnd", title: "Sobre o LEO OS · aviso legal", text: "projeto de fã não oficial Rockstar Games Take-Two direitos imagens oficiais política mapa GTADB CC BY 4.0 selos privacidade" }],
   render() {
-    return { title: "Sobre o LEO OS", html: `<div class="pedia"><article class="pd-art"><h1>Sobre o LEO OS</h1>
-    <p><b>Projeto de fã não oficial.</b> Sem afiliação, patrocínio ou aprovação da Rockstar Games ou da Take-Two Interactive. Grand Theft Auto, GTA VI, Leonida e marcas relacionadas pertencem aos seus donos. Imagens oficiais © Rockstar Games, usadas sem fins lucrativos conforme a política da Rockstar para material dos jogos, sempre com crédito e link para a origem.</p>
-    <p>O LEO OS reúne o que se sabe de verdade sobre Leonida: a ${A("leonidapedia.lnd", "Leonidapedia")} traz os fatos, cada um com selo de confiança e link para a fonte. O app Investigações resume casos e segredos documentados em guias publicados, com pistas graduais.</p>
-    <p>O mapa usa a reconstrução de fãs <a href="https://map.gtadb.org" target="_blank" rel="noopener noreferrer">GTA VI Map Tiles — GTADB.ORG &amp; GTA VI Mapping Community</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, recortada e reagrupada em blocos. Ela pode diferir do mapa do jogo.</p>
-    <p>Selos: ${badge("OFFICIAL")} material da própria Rockstar. ${badge("REPORTED")} imprensa ou guias de referência. ${badge("RUMOR")} não confirmado.</p>
-    <p>As fotos de papel de parede são ilustrações originais geradas por IA, não imagens do jogo.</p>
-    <p>Notas, favoritos e progresso ficam salvos só no seu navegador.</p></article></div>` };
+    const sec = [
+      ["projeto", "O projeto", `<p>O <b>LEO OS</b> é um projeto de fã, não comercial, que reúne o que se sabe de verdade sobre Leonida, o estado de <i>Grand Theft Auto VI</i>. A ${A("leonidapedia.lnd", "Leonidapedia")} traz os fatos, cada um com selo de confiança e link para a fonte. O app Investigações resume casos e segredos documentados em guias publicados, com pistas graduais.</p><p>Os sites da LeoNet (o “.lnd” do endereço) são vitrines feitas por fãs. Eles só mostram dados reais: lugares do mapa de fãs, material oficial e fatos de imprensa e guias, sempre com a origem.</p>`],
+      ["marcas", "Marcas e direitos", `<p><b>Sem afiliação, patrocínio ou aprovação da Rockstar Games ou da Take-Two Interactive.</b> Grand Theft Auto, GTA VI, Leonida e as marcas do jogo (Xero, Fleeca, Bean Machine, Ammu-Nation e outras) pertencem aos seus donos. Os sites de marca da LeoNet não são oficiais e usam apenas tipografia e cor, nunca os logotipos do jogo.</p>`],
+      ["imagens", "Imagens oficiais", `<p>Imagens oficiais © Rockstar Games, usadas sem fins lucrativos conforme a ${window.LEO_MEDIA ? X(window.LEO_MEDIA.policy, "política da Rockstar para material dos jogos") : "política da Rockstar para material dos jogos"}, sempre com crédito e link para a página de origem.</p><p>As fotos de papel de parede não oficiais são ilustrações originais geradas por IA, não imagens do jogo.</p>`],
+      ["mapa", "Mapa e lugares", `<p>O mapa e a lista de lugares usam a reconstrução de fãs ${X(GTADB, "GTA VI Map Tiles &amp; Landmarks Data — GTADB.ORG &amp; GTA VI Mapping Community")}, licença ${X("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0")}, recortada e reagrupada. Nomes e posições podem diferir do jogo.</p>`],
+      ["selos", "Selos de confiança", `<dl class="ab-dl"><dt>${badge("OFFICIAL")}</dt><dd>Material publicado pela própria Rockstar.</dd><dt>${badge("REPORTED")}</dt><dd>Imprensa, wikis e guias de referência.</dd><dt>${badge("RUMOR")}</dt><dd>Não confirmado. Aparece marcado como tal.</dd></dl>`],
+      ["privacidade", "Privacidade", `<p>Notas, favoritos e progresso ficam salvos só no seu navegador. Nenhum dado é enviado a servidor algum.</p>`],
+      ["sites", "Sites da LeoNet", `<ul class="ab-sites">${DIRECTORY.map((d) => `<li>${A(d.url, `${fav(d.url.split("/")[0], "fv ab-fv")}<b>${esc(d.name)}</b><span>${esc(d.desc)}</span>`)}</li>`).join("")}</ul>`],
+    ];
+    return { title: "Sobre o LEO OS", cls: "ab-page", html: `<div class="ab">
+      <header class="ab-head"><span class="ab-mark">LEO<i>/</i>OS</span><nav>${A("gator.lnd", "LeoBusca")}${A("leonidapedia.lnd", "Leonidapedia")}${A("leonidapedia.lnd/fontes", "Fontes")}</nav></header>
+      <div class="ab-wrap"><aside class="ab-toc"><p>Nesta página</p>${sec.map(([id, t]) => `<a href="#" data-ab="${id}">${t}</a>`).join("")}</aside>
+      <main class="ab-main"><p class="ab-kick">Projeto e aviso legal</p><h1>Um sistema de fã sobre Leonida, feito com fontes.</h1><p class="ab-lede">Projeto não oficial e sem fins lucrativos. Última revisão do texto: dezembro de 2026.</p>
+      ${sec.map(([id, t, h]) => `<section id="ab-${id}" class="ab-sec"><h2>${t}</h2>${h}</section>`).join("")}</main></div>
+      <footer class="ab-foot">LEO OS · projeto de fã · Grand Theft Auto © Rockstar Games / Take-Two Interactive</footer></div>`,
+      after(page) { page.querySelector(".ab-toc").onclick = (e) => { const a = e.target.closest("[data-ab]"); if (!a) return; e.preventDefault(); page.querySelector("#ab-" + a.dataset.ab)?.scrollIntoView({ behavior: "smooth", block: "start" }); }; } };
   },
 });
 
-/* ---------- search ---------- */
+/* ---------- busca ---------- */
 function allPages() {
   const out = [];
-  for (const [host, s] of Object.entries(SITES)) if (s.pages) for (const p of s.pages()) out.push({ ...p, host });
+  for (const [host, s] of Object.entries(SITES)) if (s.pages) { try { for (const p of s.pages()) out.push({ ...p, host }); } catch (e) { console.error(e); } }
   return out;
 }
-const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(DIA, "");
-function searchPage(q) {
+function rank(q) {
   const terms = norm(q).split(/\s+/).filter(Boolean);
-  const res = terms.length ? allPages().map((p) => { const t = norm(p.title), b = norm(p.text); let s = 0; for (const w of terms) { if (t.includes(w)) s += 5; if (b.includes(w)) s += 1 + Math.min(3, b.split(w).length - 2); else if (!t.includes(w)) s -= 4; } return { p, s }; }).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 30) : [];
-  const snip = (text) => { const b = norm(text); const i = Math.max(0, b.indexOf(terms[0] || "") - 60); return esc(text.slice(i, i + 200)) + "…"; };
-  return { title: `${q} · Busca`, html: `<div class="gf gf-res"><div class="gf-rbar">${A("gator.lnd", '<span class="gf-logo sm">Leo<b>Busca</b></span>')}<form class="gf-search" data-search><input name="q" value="${esc(q)}" aria-label="Buscar"><button>Buscar</button></form></div>
-  <p class="gf-count">${res.length ? `${res.length} resultado${res.length > 1 ? "s" : ""}` : `Nenhum resultado para “${esc(q)}”. Tente “Vice City”, “Jason” ou “jacaré”.`}</p>
-  <ol class="gf-list">${res.map(({ p }) => `<li><small>${esc(p.url)}</small>${A(p.url, esc(p.title))}<p>${snip(p.text)}</p></li>`).join("")}</ol>${ad("wide")}</div>` };
+  if (!terms.length) return [];
+  return allPages().map((p) => { const t = norm(p.title), b = norm(p.text); let s = 0; for (const w of terms) { if (t.includes(w)) s += 5; if (b.includes(w)) s += 1 + Math.min(3, b.split(w).length - 2); else if (!t.includes(w)) s -= 4; } return { p, s }; }).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 30);
+}
+let VOCAB = null;
+const lev = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let prev = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; };
+function didYouMean(q) {
+  if (!VOCAB) { VOCAB = new Map(); const add = (s) => String(s).split(/[^\p{L}\p{N}'-]+/u).forEach((w) => { if (w.length > 3) { const k = norm(w); if (!VOCAB.has(k)) VOCAB.set(k, w.toLowerCase()); } }); allPages().forEach((p) => add(p.title)); places().forEach((p) => add(p[0] + " " + p[1] + " " + p[2])); (L.people || []).forEach((p) => add(p.name)); }
+  const all = allPages().map((p) => norm(p.title + " " + p.text)).join(" ");
+  let changed = false;
+  const out = norm(q).split(/\s+/).filter(Boolean).map((w) => {
+    if (w.length < 4 || all.includes(w)) return w;
+    let best = null, bd = 3; for (const [k, v] of VOCAB) { const d = lev(w, k); if (d < bd) { bd = d; best = v; } }
+    if (best && bd <= (w.length > 6 ? 2 : 1)) { changed = true; return best; } return w;
+  });
+  return changed ? out.join(" ") : "";
+}
+function images() {
+  const M = window.LEO_MEDIA; if (!M) return [];
+  const R = (L.regions || []), P = (L.people || []);
+  return [
+    ...Object.entries(M.regions).map(([id, m]) => ({ src: m.src, alt: m.alt, page: m.page, url: "leonidapedia.lnd/regioes/" + id, k: (R.find((r) => r.id === id)?.name || id) + " " + m.alt })),
+    ...Object.entries(M.people).map(([id, m]) => ({ src: m.src, alt: m.alt, page: m.page, url: "leonidapedia.lnd/personagens/" + id, k: (P.find((p) => p.id === id)?.name || id) + " " + m.alt })),
+    ...M.gallery.map((g) => ({ src: g.src, alt: g.caption_pt, page: g.page, url: "leonidapedia.lnd/galeria", k: g.caption_pt })),
+  ];
+}
+const matchAll = (terms, s) => { const n = norm(s); return terms.every((w) => n.includes(w)); };
+const crumbs = (url) => { const [h, ...rest] = url.split("?")[0].split("/"); return `<span class="lb-cr"><b>${esc(siteName(h))}</b><span>${esc(h)}${rest.filter(Boolean).map((r) => " › " + esc(r)).join("")}</span></span>`; };
+function hilite(text, terms) {
+  let h = esc(text);
+  for (const w of terms) { if (w.length < 3 || ["amp", "quot", "039"].includes(w)) continue; const re = new RegExp("(" + w.replace(/[.*+?^{}()|[\]\\]/g, "\\$&").split("").map((c) => { const m = { a: "[aáàâã]", e: "[eéê]", i: "[ií]", o: "[oóôõ]", u: "[uúü]", c: "[cç]" }; return m[c] || c; }).join("") + ")", "gi"); h = h.replace(re, "<b>$1</b>"); }
+  return h;
+}
+function panel(terms) {
+  if (!terms.length) return "";
+  const M = window.LEO_MEDIA || { regions: {}, people: {}, img: () => "", creditLine: () => "" };
+  const r = (L.regions || []).find((x) => terms.some((w) => w.length > 3 && norm(x.name).includes(w)));
+  if (r) return `<aside class="lb-kp">${M.img("regions", r.id, { cls: "lb-kp-img" })}<div class="lb-kp-b"><h2>${esc(r.name)}</h2><p class="lb-kp-s">Região de Leonida · inspirada em ${esc(r.inspo)}</p><p class="lb-kp-t">“${esc(r.tag)}” <span>(${esc(r.tagPt)})</span> ${badge("OFFICIAL")}</p><p>${esc(r.desc)}</p><p class="lb-kp-src">${srcs(r.src)}</p>${M.creditLine(M.regions[r.id])}<p class="lb-kp-acts">${A("leonidapedia.lnd/regioes/" + r.id, "Leonidapedia")} <button type="button" data-mapq="${esc(r.id)}">Abrir no mapa</button></p></div></aside>`;
+  const p = (L.people || []).find((x) => terms.some((w) => w.length > 3 && norm(x.name).split(" ").includes(w)));
+  if (p) return `<aside class="lb-kp">${M.img("people", p.id, { cls: "lb-kp-img" })}<div class="lb-kp-b"><h2>${esc(p.name)}</h2><p class="lb-kp-s">${esc(p.role)}${p.voice ? " · voz: " + esc(p.voice) : ""}</p><p>${esc(p.bio)}</p><p class="lb-kp-src">${srcs(p.src)}</p>${M.creditLine(M.people[p.id])}<p class="lb-kp-acts">${A("leonidapedia.lnd/personagens/" + p.id, "Leonidapedia")}</p></div></aside>`;
+  return "";
+}
+function searchPage(q, tab) {
+  const terms = norm(q).split(/\s+/).filter(Boolean);
+  const res = rank(q);
+  const pl = [];
+  if (terms.length) for (const p of places()) { if (!matchAll(terms, p[0] + " " + p[1] + " " + p[2])) continue; if (pl.some((o) => o[0] === p[0] && Math.hypot(o[3] - p[3], o[4] - p[4]) < 400)) continue; pl.push(p); }
+  pl.sort((a, b) => (matchAll(terms, b[0]) ? 1 : 0) - (matchAll(terms, a[0]) ? 1 : 0));
+  const imAll = images(), im = terms.length ? imAll.filter((i) => matchAll(terms, i.k)) : [];
+  const dym = res.length < 3 ? didYouMean(q) : "";
+  const T = (id, label, n) => A("gator.lnd/busca?q=" + encodeURIComponent(q) + (id ? "&t=" + id : ""), `${label}${n != null ? ` <small>${n}</small>` : ""}`, "lb-tab" + ((tab || "") === id ? " on" : ""));
+  const head = `<header class="lb-rh">${A("gator.lnd", lbLogo(true), "lb-home-l")}${lbForm(q)}</header><nav class="lb-tabs">${T("", "Tudo")}${T("img", "Imagens", im.length)}${T("mapa", "Mapa", pl.length)}</nav>`;
+  const dymHtml = dym ? `<p class="lb-dym">Você quis dizer: ${A("gator.lnd/busca?q=" + encodeURIComponent(dym) + (tab ? "&t=" + tab : ""), `<b><i>${esc(dym)}</i></b>`)}</p>` : "";
+  const snip = (text) => { const b = norm(text); const i = Math.max(0, b.indexOf(terms[0] || "") - 60); return hilite((i ? "… " : "") + text.slice(i, i + 190), terms) + "…"; };
+  const imgTile = (i) => `<figure class="lb-im">${A(i.url, `<img src="${esc(i.src)}" alt="${esc(i.alt)}" loading="lazy" decoding="async">`)}<figcaption>${esc(i.alt)}<small>© Rockstar Games · ${X(i.page, "origem")}</small></figcaption></figure>`;
+  const plRow = (p) => `<li><span class="lb-pl-n">${esc(p[0])}</span><span class="lb-pl-w">${esc(where(p))}</span>${mapBtn(p, "lb-pl-b", "Abrir no mapa")}</li>`;
+  let body;
+  if (tab === "img") {
+    const list = im.length ? im : imAll;
+    body = `${dymHtml}<p class="lb-count">${im.length ? `${im.length} imagem${im.length > 1 ? "ns" : ""} oficiais` : `Nenhuma imagem para “${esc(q)}”. Mostrando a galeria oficial completa.`}</p><div class="lb-img-grid">${list.map(imgTile).join("")}</div><p class="lb-note">Imagens © Rockstar Games, de ${X("https://www.rockstargames.com/VI", "rockstargames.com/VI")}, usadas conforme a política da Rockstar.</p>`;
+  } else if (tab === "mapa") {
+    const top = pl.slice(0, 40);
+    body = `${dymHtml}<p class="lb-count">${pl.length ? `${pl.length} lugar${pl.length > 1 ? "es" : ""} no mapa de fãs${pl.length > top.length ? ` (mostrando ${top.length})` : ""}` : `Nenhum lugar com “${esc(q)}” no mapa.`}</p>${top.length ? `<div class="lb-map-wrap">${tmap(top.map((p, i) => ({ x: p[3], y: p[4], label: p[0], n: i + 1 })), { cls: "lb-tm" })}<ol class="lb-pl">${top.map(plRow).join("")}</ol></div>` : ""}<p class="lb-note">Lugares: ${X(GTADB, "GTA VI Landmarks Data — GTADB.ORG")}, CC BY 4.0. Reconstrução de fãs: pode diferir do jogo.</p>`;
+  } else {
+    body = `${dymHtml}<p class="lb-count">${res.length ? `Cerca de ${res.length} resultado${res.length > 1 ? "s" : ""}` : terms.length ? `Nenhuma página encontrada para “${esc(q)}”.` : "Digite algo para buscar."}</p>
+    <div class="lb-cols"><div class="lb-main">
+    ${pl.length ? `<section class="lb-box"><h3>Lugares no mapa</h3><ol class="lb-pl">${pl.slice(0, 4).map(plRow).join("")}</ol>${pl.length > 4 ? A("gator.lnd/busca?q=" + encodeURIComponent(q) + "&t=mapa", `Ver os ${pl.length} lugares →`, "lb-more") : ""}</section>` : ""}
+    <ol class="lb-list">${res.map(({ p }, i) => `${i === 2 && im.length ? `<li class="lb-box"><h3>Imagens</h3><div class="lb-strip">${im.slice(0, 5).map((x) => A(x.url, `<img src="${esc(x.src)}" alt="${esc(x.alt)}" loading="lazy" decoding="async">`)).join("")}</div>${A("gator.lnd/busca?q=" + encodeURIComponent(q) + "&t=img", "Ver todas as imagens →", "lb-more")}</li>` : ""}<li class="lb-r">${A(p.url, `<span class="lb-src">${fav(p.host, "fv lb-fv")}${crumbs(p.url)}</span><h3>${esc(p.title)}</h3>`)}<p>${snip(p.text)}</p></li>`).join("")}</ol>
+    ${!res.length && terms.length ? `<div class="lb-empty"><p>Sugestões:</p><ul><li>Confira a ortografia.</li><li>Tente termos mais gerais, como ${POP.slice(0, 3).map((s) => A("gator.lnd/busca?q=" + encodeURIComponent(s), esc(s))).join(", ")}.</li></ul></div>` : ""}
+    </div>${panel(terms)}</div>`;
+  }
+  return { title: `${q} · LeoBusca`, cls: "lb-page", html: `<div class="lb lb-res">${head}<div class="lb-body">${body}</div><footer class="lb-foot"><span>Leonida</span><span>${A("about.lnd", "Sobre")} · ${A("leonidapedia.lnd/fontes", "Fontes")}</span></footer></div>`,
+    after(page) { page.querySelectorAll("[data-mapq]").forEach((b) => (b.onclick = () => window.OS.open("map", b.dataset.mapq))); } };
 }
 
 /* ---------- browser app ---------- */
 window.LEO_SITES = SITES;
 window.LEO_SITE = site;
-window.LEO_UTIL = { A, X, badge, srcs, paras, ad, slug, st, allPages, dir: DIRECTORY };
+window.LEO_UTIL = { A, X, badge, srcs, paras, ad, slug, st, allPages, dir: DIRECTORY, fav, favOf, siteName, tmap, places, where, mapBtn, norm, GTADB };
 const HOME = "gator.lnd";
-const BOOKMARKS = [["gator.lnd", "Busca"], ["leonidapedia.lnd", "Leonidapedia"], ["leonidapedia.lnd/regioes", "Regiões"], ["leonidapedia.lnd/personagens", "Personagens"], ["leonidapedia.lnd/colecionaveis", "100%"], ["casos.lnd", "Investigações"]];
+const BOOKMARKS = [["gator.lnd", "LeoBusca"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["casos.lnd", "Investigações"]];
 window.APP_RENDER = window.APP_RENDER || {};
 window.APP_RENDER.browser = (body, win, start) => {
   const tabs = []; let cur = null;
@@ -89,11 +222,11 @@ window.APP_RENDER.browser = (body, win, start) => {
     <button data-b="back" aria-label="Voltar">${ICON.back}</button><button data-b="fwd" aria-label="Avançar">${ICON.fwd}</button><button data-b="reload" aria-label="Recarregar">${ICON.reload}</button><button data-b="home" aria-label="Página inicial">${ICON.home}</button>
     <form class="br-addr"><span class="br-lock">${ICON.lock}</span><input aria-label="Endereço" autocomplete="off" spellcheck="false"></form>
     <button data-b="fav" aria-label="Favoritar">${ICON.star}</button></div>
-    <div class="br-bm">${BOOKMARKS.map(([u, n]) => `<button data-bm="${u}">${n}</button>`).join("")}<span class="br-favs"></span></div>
+    <div class="br-bm">${BOOKMARKS.map(([u, n]) => `<button data-bm="${u}">${fav(u.split("/")[0], "fv br-fv")}${n}</button>`).join("")}<span class="br-favs"></span></div>
     <div class="br-load"><i></i></div><div class="br-page" tabindex="-1"></div></div>`;
   const page = body.querySelector(".br-page"), input = body.querySelector(".br-addr input"), load = body.querySelector(".br-load"), strip = body.querySelector(".br-tabs");
   const drawFavs = () => { body.querySelector(".br-favs").innerHTML = favs().map((f) => `<button data-bm="${esc(f.url)}">★ ${esc(f.title.split(" · ")[0].slice(0, 22))}</button>`).join(""); };
-  const drawTabs = () => { strip.innerHTML = tabs.map((t, i) => `<div class="br-tab ${t === cur ? "on" : ""}" role="tab" aria-selected="${t === cur}" data-tab="${i}" title="${esc(t.title)}"><span>${esc(t.title)}</span><button data-tx="${i}" aria-label="Fechar aba">${ICON.close}</button></div>`).join("") + `<button class="br-newtab" data-b="newtab" aria-label="Nova aba">${ICON.tab}</button>`; };
+  const drawTabs = () => { strip.innerHTML = tabs.map((t, i) => `<div class="br-tab ${t === cur ? "on" : ""}" role="tab" aria-selected="${t === cur}" data-tab="${i}" title="${esc(t.title)}">${t.host ? fav(t.host, "fv br-fv") : ""}<span>${esc(t.title)}</span><button data-tx="${i}" aria-label="Fechar aba">${ICON.close}</button></div>`).join("") + `<button class="br-newtab" data-b="newtab" aria-label="Nova aba">${ICON.tab}</button>`; };
   drawFavs();
   function resolve(raw) {
     const u = String(raw || HOME).trim().replace(/^https?:\/\//, "").replace(/^www\./, "");
@@ -112,7 +245,7 @@ window.APP_RENDER.browser = (body, win, start) => {
     page.innerHTML = r.html;
     page.scrollTop = keepScroll ? cur.scroll || 0 : 0;
     input.value = url;
-    cur.title = (r.title || url).split(" · ")[0];
+    cur.title = (r.title || url).split(" · ")[0]; cur.host = s ? host : "";
     win.title((r.title || url) + " — Wavelength");
     body.querySelector('[data-b="fav"]').classList.toggle("on", favs().some((f) => f.url === url));
     body.querySelector('[data-b="back"]').disabled = cur.idx <= 0;
@@ -151,6 +284,8 @@ window.APP_RENDER.browser = (body, win, start) => {
       if (k === "fav") { const url = cur.hist[cur.idx]; let f = favs(); if (f.some((x) => x.url === url)) f = f.filter((x) => x.url !== url); else f.push({ url, title: cur.title }); st.set("favs", f); drawFavs(); b.classList.toggle("on"); window.OS.toast(f.some((x) => x.url === url) ? "Adicionado aos favoritos" : "Removido dos favoritos"); }
       return;
     }
+    const mp = e.target.closest(".br-page [data-map]");
+    if (mp) { const [x, y] = mp.dataset.map.split(",").map(Number); window.OS.open("map", { x, y, z: 14, label: mp.dataset.label || "" }); return; }
     const bm = e.target.closest("[data-bm]");
     if (bm) { go(bm.dataset.bm); return; }
     const a = e.target.closest("a[data-href]");

@@ -33,8 +33,81 @@ const flat = (s) => String(s).replace(/<[^>]+>/g, " ");
 
 /* ---------- Leonidapedia ---------- */
 const LOGO = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#f8f9fa" stroke="#202122" stroke-width="1.5"/><path d="M8 24c4-3 8 3 12 0s8 3 12 0" stroke="#3366cc" stroke-width="2" fill="none"/><path d="M14 22c0-8 3-12 6-14 3 2 6 6 6 14" stroke="#202122" stroke-width="1.5" fill="none"/><circle cx="20" cy="14" r="2.5" fill="#ff6b5b"/></svg>`;
-const pdNav = () => `<nav class="pd-nav"><h4>Navegação</h4>${A("leonidapedia.lnd", "Página principal")}${A("leonidapedia.lnd/jogo", "O jogo")}${A("leonidapedia.lnd/linha-do-tempo", "Linha do tempo")}<h4>Leonida</h4>${A("leonidapedia.lnd/regioes", "Regiões")}${A("leonidapedia.lnd/condados", "Condados")}${A("leonidapedia.lnd/inspiracoes", "Inspirações reais")}${A("leonidapedia.lnd/galeria", "Galeria oficial")}<h4>Gente e cultura</h4>${A("leonidapedia.lnd/personagens", "Personagens")}${A("leonidapedia.lnd/radio", "Rádio")}${A("leonidapedia.lnd/marcas", "Marcas e apps")}<h4>Mundo</h4>${A("leonidapedia.lnd/mundo-vivo", "Mundo vivo")}${A("leonidapedia.lnd/veiculos", "Veículos e armas")}${A("leonidapedia.lnd/goodtime-state", "The Goodtime State")}<h4>Jogando</h4>${A("leonidapedia.lnd/guia", "Guia do jogador")}${A("leonidapedia.lnd/jogabilidade", "Jogabilidade")}${A("leonidapedia.lnd/extended-look", "An Extended Look")}${A("leonidapedia.lnd/critica", "Crítica")}${A("leonidapedia.lnd/colecionaveis", "Colecionáveis")}${A("casos.lnd", "Investigações")}<h4>Projeto</h4>${A("leonidapedia.lnd/fontes", "Fontes")}${A("leonidapedia.lnd/ajuda", "Ajuda")}${A("about.lnd", "Aviso legal")}</nav>`;
-const pd = (title, body) => ({ title: title + " · Leonidapedia", html: `<div class="pedia"><header class="pd-head">${A("leonidapedia.lnd", `${LOGO}<span><b>Leonidapedia</b><small>A enciclopédia livre de Leonida</small></span>`, "pd-logo")}<form data-search><input name="q" placeholder="Pesquisar na LeoNet" aria-label="Pesquisar"><button>Ir</button></form></header><div class="pd-wrap">${pdNav()}<article class="pd-art">${body}</article></div></div>` });
+const W = (u) => "leonidapedia.lnd" + (u ? "/" + u : "");
+/* Registro de artigos: chave = caminho depois de leonidapedia.lnd/. fn = construtor (motor de artigos); sem fn = página antiga em pages. */
+const ART = {};
+const reg = (key, meta, fn) => { ART[key] = { key, ...meta, fn: fn || ART[key]?.fn || null }; };
+const randomKey = () => { const k = Object.values(ART).filter((a) => !a.noRandom); return k.length ? k[Math.floor(Math.random() * k.length)].key : ""; };
+const NAV = [
+  ["Navegação", [["", "Página principal"], ["@rand", "Artigo aleatório"], ["todas", "Todas as páginas"], ["categorias", "Categorias"]]],
+  ["O jogo", [["jogo", "Grand Theft Auto VI"], ["desenvolvimento", "Desenvolvimento"], ["marketing", "Marketing e lançamento"], ["critica", "Recepção"], ["vendas", "Vendas e recordes"], ["controversias", "Controvérsias"], ["linha-do-tempo", "Linha do tempo"]]],
+  ["Leonida", [["leonida", "Estado de Leonida"], ["regioes", "Regiões"], ["condados", "Condados"], ["lugares", "Lugares (mapa)"], ["inspiracoes", "Inspirações reais"], ["galeria", "Galeria oficial"]]],
+  ["Gente e cultura", [["personagens", "Personagens"], ["elenco", "Elenco"], ["radio", "Rádio"], ["trilha-sonora", "Trilha sonora"], ["marcas", "Marcas e apps"], ["goodtime-state", "The Goodtime State"]]],
+  ["Sistemas", [["jogabilidade", "Jogabilidade"], ["procurado", "Procurado e Heat"], ["assaltos", "Roubos e assaltos"], ["celular", "Celular"], ["veiculos", "Veículos"], ["armas", "Armas"], ["mundo-vivo", "Mundo vivo"], ["fauna", "Fauna"]]],
+  ["Jogando", [["guia", "Guia do jogador"], ["extended-look", "An Extended Look"], ["colecionaveis", "Colecionáveis"], ["@casos", "Investigações"]]],
+  ["Projeto", [["fontes", "Fontes"], ["ajuda", "Ajuda"], ["@about", "Aviso legal"]]],
+];
+const navUrl = (k) => (k === "@rand" ? W(randomKey()) : k === "@casos" ? "casos.lnd" : k === "@about" ? "about.lnd" : W(k));
+const pdNav = () => `<nav class="pd-nav" aria-label="Navegação da Leonidapedia"><button type="button" class="pd-navbtn" data-pdnav aria-expanded="false">☰ Menu</button><div class="pd-navbody">${NAV.map(([h, l]) => `<h4>${h}</h4>${l.map(([k, t]) => A(navUrl(k), t, k === "@rand" ? "pd-rand" : "")).join("")}`).join("")}</div></nav>`;
+const pd = (title, body) => ({ title: title + " · Leonidapedia", html: `<div class="pedia"><header class="pd-head">${A("leonidapedia.lnd", `${LOGO}<span><b>Leonidapedia</b><small>A enciclopédia livre de Leonida</small></span>`, "pd-logo")}<form class="pd-qf" role="search" autocomplete="off"><input name="q" type="search" placeholder="Pesquisar na Leonidapedia" aria-label="Pesquisar na Leonidapedia"><button>Pesquisar</button><ul class="pd-sug" hidden></ul></form></header><div class="pd-wrap">${pdNav()}<article class="pd-art">${body}</article></div></div>` });
+
+/* ---------- motor de artigos (infobox, sumário, notas numeradas, categorias) ---------- */
+const DIA2 = new RegExp("[̀-ͯ]", "g");
+const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(DIA2, "");
+const slugify = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
+const REFT = {}; /* títulos conhecidos de fontes: url -> título */
+const refTitle = (u) => { if (REFT[u]) return REFT[u]; try { const p = new URL(u).pathname.split("/").filter(Boolean); let s = decodeURIComponent(p[p.length - 1] || host(u)).replace(/\.(html?|php)$/, "").replace(/[-_]+/g, " ").replace(/\s+[0-9a-f]{4,}$/i, "").replace(/\s+\d{6,}$/, "").trim(); if (!s || /^\d+$/.test(s)) s = host(u); return s.charAt(0).toUpperCase() + s.slice(1); } catch { return u; } };
+const catUrl = (c) => W("categoria/" + slugify(c));
+const spoil = (t, html) => `<details class="pd-spoil"><summary><b>Contém spoilers</b> <span>${t}</span></summary><div class="pd-spoilb">${html}</div></details>`;
+const lk = (k, t) => A(W(k), t || (ART[k] ? ART[k].title : k));
+function renderArt(key) {
+  const e = ART[key]; if (!e || !e.fn) return null;
+  const refs = [], rmap = new Map(), seen = new Set();
+  const r = (src) => (Array.isArray(src) ? src : [src]).filter(Boolean).map((u) => { let n = rmap.get(u); if (!n) { refs.push(u); n = refs.length; rmap.set(u, n); } const first = !seen.has(n); seen.add(n); return `<sup class="pd-fn"${first ? ` id="pdc-${n}"` : ""}><a href="#pdr-${n}" data-pdfn="${n}" title="${esc(host(u))}">[${n}]</a></sup>`; }).join("");
+  const a = e.fn({ r, lk, spoil, A, X, esc, badge, W });
+  if (!a) return null;
+  const secs = (a.secs || []).filter(Boolean);
+  const toc = secs.length >= 3 ? `<div class="pd-toc" role="navigation" aria-label="Conteúdo"><details open><summary>Conteúdo</summary><ol>${secs.map((s, i) => `<li><a href="#pds-${i + 1}" data-pdtoc="pds-${i + 1}"><span>${i + 1}</span> ${s.h}</a>${s.sub && s.sub.length ? `<ol>${s.sub.map((x, j) => `<li><a href="#pds-${i + 1}-${j + 1}" data-pdtoc="pds-${i + 1}-${j + 1}"><span>${i + 1}.${j + 1}</span> ${x.h}</a></li>`).join("")}</ol>` : ""}</li>`).join("")}<li><a href="#pds-ref" data-pdtoc="pds-ref"><span>${secs.length + 1}</span> Referências</a></li></ol></details></div>` : "";
+  const ib = a.ib ? `<aside class="pd-ib"><div class="pd-ib-h" style="background:${a.ib.color || "#3a1450"}">${a.ib.title || a.title}</div>${a.ib.img ? `<div class="pd-ib-img">${a.ib.img}${a.ib.cap ? `<p>${a.ib.cap}</p>` : ""}</div>` : ""}<table>${(a.ib.rows || []).filter(Boolean).map((row) => (row.length === 1 ? `<tr><th colspan="2" class="pd-ib-sec">${row[0]}</th></tr>` : `<tr><th>${row[0]}</th><td>${row[1]}</td></tr>`)).join("")}</table></aside>` : "";
+  const body = secs.map((s, i) => `<h2 id="pds-${i + 1}">${s.h}</h2>${s.html || ""}${(s.sub || []).map((x, j) => `<h3 id="pds-${i + 1}-${j + 1}">${x.h}</h3>${x.html || ""}`).join("")}`).join("");
+  const see = a.see && a.see.length ? `<h2>Ver também</h2><ul class="pd-see">${a.see.map((k) => (Array.isArray(k) ? `<li>${A(k[0], k[1])}</li>` : `<li>${lk(k)}</li>`)).join("")}</ul>` : "";
+  const ext = a.ext && a.ext.length ? `<h2>Ligações externas</h2><ul class="pd-see">${a.ext.map(([u, t]) => `<li>${X(u, t)}</li>`).join("")}</ul>` : "";
+  const refHtml = `<h2 id="pds-ref">Referências</h2>${refs.length ? `<ol class="pd-refs">${refs.map((u, i) => `<li id="pdr-${i + 1}"><a href="#pdc-${i + 1}" data-pdtoc="pdc-${i + 1}" class="pd-up" aria-label="Voltar ao texto">↑</a> ${X(u, "“" + esc(refTitle(u)) + "”")}. <i>${esc(host(u))}</i>. Consultado em 2 de dezembro de 2026.</li>`).join("")}</ol>` : `<p>Este artigo é uma lista gerada a partir dos dados citados no texto.</p>`}${a.refNote ? `<p class="pd-src">${a.refNote}</p>` : ""}`;
+  const cats = (e.cats || []).length ? `<div class="pd-cats"><b>${A(W("categorias"), "Categorias")}:</b> ${e.cats.map((c) => A(catUrl(c), esc(c))).join("<span> · </span>")}</div>` : "";
+  const foot = `<footer class="pd-foot">Esta página foi editada pela última vez em ${a.edited || "2 de dezembro de 2026"}. Conteúdo de fã sem fins lucrativos; cada afirmação traz nota com fonte. Imagens oficiais © Rockstar Games. ${A("about.lnd", "Aviso legal")}</footer>`;
+  const tabs = `<div class="pd-tabs"><span class="on">Artigo</span>${refs.length ? `<a href="#pds-ref" data-pdtoc="pds-ref">Referências (${refs.length})</a>` : ""}<span class="pd-tabs-sp"></span>${A(W(randomKey()), "Artigo aleatório", "pd-tab-r")}</div>`;
+  const pg = pd(a.title, `${tabs}<h1>${a.h1 || a.title}</h1><p class="from">Origem: Leonidapedia, a enciclopédia livre de Leonida${a.sub ? ` · ${a.sub}` : ""}</p>${a.hat ? `<div class="pd-hat">${a.hat}</div>` : ""}${ib}${a.lead || ""}${toc}${body}${see}${refHtml}${ext}<div class="pd-clear"></div>${cats}${foot}`);
+  if (a.after) pg.after = a.after;
+  pg.refs = refs; pg.plain = a;
+  return pg;
+}
+/* Comportamento comum a todas as páginas da Leonidapedia: busca interna, notas, sumário, menu no celular, links para o mapa. */
+function wire(page, nav) {
+  const root = page.querySelector(".pedia"); if (!root) return;
+  const go = (u) => (nav && nav.go ? nav.go(u) : window.OS.browse(u));
+  const jump = (id) => { const t = root.querySelector("#" + CSS.escape(id)); if (!t) return; const d = t.closest("details"); if (d && !d.open) d.open = true; t.scrollIntoView({ block: "center", behavior: "smooth" }); t.classList.remove("pd-flash"); void t.offsetWidth; t.classList.add("pd-flash"); };
+  root.addEventListener("click", (ev) => {
+    const fn = ev.target.closest("[data-pdfn]"); if (fn) { ev.preventDefault(); jump("pdr-" + fn.dataset.pdfn); return; }
+    const tc = ev.target.closest("[data-pdtoc]"); if (tc) { ev.preventDefault(); jump(tc.dataset.pdtoc); return; }
+    const mp = ev.target.closest("[data-pdmap]"); if (mp) { ev.preventDefault(); const v = mp.dataset.pdmap, [x, y] = v ? v.split(",").map(Number) : [NaN, NaN]; window.OS.open("map", Number.isFinite(x) ? { x, y, label: mp.dataset.l || "", z: 9 } : { q: mp.dataset.l }); return; }
+    const nb = ev.target.closest("[data-pdnav]"); if (nb) { const n = root.querySelector(".pd-nav"); const o = n.classList.toggle("pd-open"); nb.setAttribute("aria-expanded", o); }
+  });
+  const f = root.querySelector(".pd-qf"); if (!f) return;
+  const q = f.querySelector("input"), sug = f.querySelector(".pd-sug");
+  const all = () => index().filter((x) => x.title);
+  const draw = () => { const v = norm(q.value.trim()); if (!v) { sug.hidden = true; sug.innerHTML = ""; return; } const hits = all().filter((x) => norm(x.title).includes(v)).sort((a, b) => norm(a.title).indexOf(v) - norm(b.title).indexOf(v)).slice(0, 8); sug.innerHTML = hits.map((x) => `<li>${A(x.url, esc(x.title))}</li>`).join("") + `<li class="pd-sug-all">${A(W("busca?q=" + encodeURIComponent(q.value.trim())), `Pesquisar páginas com “${esc(q.value.trim())}”`)}</li>`; sug.hidden = false; };
+  q.addEventListener("input", draw);
+  q.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { sug.hidden = true; } if (ev.key === "ArrowDown") { const a = sug.querySelector("a"); if (a) { ev.preventDefault(); a.focus(); } } });
+  sug.addEventListener("keydown", (ev) => { const items = [...sug.querySelectorAll("a")]; const i = items.indexOf(document.activeElement); if (ev.key === "ArrowDown" && i < items.length - 1) { ev.preventDefault(); items[i + 1].focus(); } if (ev.key === "ArrowUp") { ev.preventDefault(); (i > 0 ? items[i - 1] : q).focus(); } if (ev.key === "Escape") { sug.hidden = true; q.focus(); } });
+  f.addEventListener("focusout", () => setTimeout(() => { if (!f.contains(document.activeElement)) sug.hidden = true; }, 120));
+  root.addEventListener("site-submit", (ev) => { if (ev.target !== f) return; const v = q.value.trim(); if (v) go(W("busca?q=" + encodeURIComponent(v))); });
+}
+/* Índice interno: páginas do site (com o texto completo dos artigos do registro). */
+const TXT = {};
+const artText = (key) => { if (TXT[key] == null) { try { const pg = renderArt(key); TXT[key] = pg ? flat((pg.html.split('<article class="pd-art">')[1] || "").replace(/<div class="pd-tabs">[\s\S]*?<\/h1>/, "").replace(/<p class="from">[\s\S]*?<\/p>/, "").replace(/<footer[\s\S]*$/, "")).replace(/\s+/g, " ") : ""; } catch (e) { console.error(e); TXT[key] = ""; } } return TXT[key]; };
+const index = () => SITE_PAGES().map((p) => ({ url: p.url, title: p.title.replace(/ · Leonidapedia$/, ""), text: p.text || "" }));
+let SITE_PAGES = () => [];
 /* Figura grande com imagem oficial e crédito (media.js). */
 const fig = (kind, id) => { const M = MD(), m = M?.[kind]?.[id]; return m ? `<figure class="md-fig">${M.img(kind, id, { w: 1280, h: 720 })}<figcaption>${esc(m.alt)}. ${M.creditLine(m)}</figcaption></figure>` : ""; };
 const srcLine = (s) => `<p class="pd-src">Fonte: ${srcs(s)}</p>`;
@@ -102,10 +175,17 @@ const pages = {
     return pg; },
   ajuda: () => pd("Ajuda", `<h1>Como usar o LEO OS</h1><h2>No computador</h2><ul><li>Clique duas vezes num ícone ou use o dock para abrir apps.</li><li>Arraste a janela pela barra de título; o canto inferior direito redimensiona. Duplo clique maximiza.</li><li>“Organizar janelas”, na barra superior, divide a tela entre as janelas abertas.</li></ul><h2>No celular</h2><ul><li>Toque num app na tela inicial. A barrinha no rodapé ou a seta no topo volta para o início.</li></ul><h2>No navegador Wavelength</h2><ul><li>Digite um endereço .lnd ou qualquer termo para buscar.</li></ul><h2>Investigações</h2><ul><li>Abra um caso no quadro, leia a premissa e tente resolver no jogo. Se travar, abra uma pista por vez: quanto menos pistas, mais estrelas.</li><li>No Mapa, os pinos mostram onde cada caso começa. Borda tracejada indica posição aproximada.</li><li>A estrela salva favoritos na barra.</li><li>Links com ↗ levam às fontes reais, fora de Leonida.</li></ul><h2>Seus dados</h2><p>Notas, favoritos, progresso e pistas lidas ficam salvos neste navegador.</p>`),
 };
-window.LEO_PEDIA = { pages, pd, srcLine, timelineHtml, extra: [] };
+window.LEO_PEDIA = { pages, pd, srcLine, timelineHtml, extra: [], ART, reg, renderArt, spoil, lk, W, norm, slugify, REFT, catUrl, index, fig, scene, avatar, fmtDate, flat };
 function timelineHtml(list) { return `<ol class="pd-tl">${list.map((t) => `<li><time>${fmtDate(t.date)}</time><b>${esc(t.title)}</b> ${badge(t.conf)}<p>${esc(t.text)}</p><span class="pd-src">${srcs(t.src)}</span></li>`).join("")}</ol>`; }
+SITE_PAGES = () => window.LEO_SITES["leonidapedia.lnd"].pages();
 site("leonidapedia.lnd", {
-  render(path) { const f = pages[path[0] || ""]; return f ? f(path[1]) : null; },
+  render(path, qs, nav) {
+    const key = path.join("/");
+    let r = ART[key] && ART[key].fn ? renderArt(key) : null;
+    if (!r) { const f = pages[path[0] || ""]; r = f ? f(path[1], qs, path) : null; }
+    if (r) { const a = r.after; r.after = (page, n) => { wire(page, n); if (a) a(page, n); }; }
+    return r;
+  },
   pages() {
     const out = [{ url: "leonidapedia.lnd", title: "Leonidapedia: página principal", text: "Leonida estado fictício GTA VI Flórida lançamento 19 de novembro 2026" },
       { url: "leonidapedia.lnd/jogo", title: "Grand Theft Auto VI: ficha técnica", text: L.release.map((r) => r.join(" ")).join(" ") + " " + L.noBrowser.text },
@@ -119,7 +199,9 @@ site("leonidapedia.lnd", {
     if (window.LEO_MEDIA) out.push({ url: "leonidapedia.lnd/galeria", title: "Galeria oficial · Leonidapedia", text: "galeria imagens fotos capturas screenshots oficiais Rockstar " + window.LEO_MEDIA.gallery.map((g) => g.caption_pt).join(" ") });
     L.regions.forEach((r) => out.push({ url: "leonidapedia.lnd/regioes/" + r.id, title: r.name + " · Leonidapedia", text: [r.tag, r.tagPt, r.desc, r.inspo, r.districts || "", ...r.places.map((p) => p[0] + " " + p[1])].join(" ") }));
     L.people.forEach((p) => out.push({ url: "leonidapedia.lnd/personagens/" + p.id, title: p.name + " · Leonidapedia", text: [p.role, p.quote, p.bio, p.voice].join(" ") }));
-    return out.concat(window.LEO_PEDIA.extra);
+    const list = out.concat(window.LEO_PEDIA.extra).map((p) => ({ ...p })), m = new Map(); list.forEach((p) => { if (!m.has(p.url)) m.set(p.url, p); });
+    Object.values(ART).forEach((a) => { const url = W(a.key), t = [a.text || "", (a.cats || []).join(" "), a.fn ? artText(a.key) : ""].join(" "); const o = m.get(url); if (o) { o.title = a.title; o.text += " " + t; } else list.push({ url, title: a.title, text: t }); });
+    return list;
   },
 });
 

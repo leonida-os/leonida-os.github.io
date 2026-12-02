@@ -151,3 +151,23 @@
   .lmx .lm-coord{display:none}
   .lmx .lm-ov{left:8px;right:56px;bottom:10px;width:auto;max-height:calc(100% - 120px);overflow:auto}
 }
+
+/* ---------- cartão de lugar: descrição (map-info.js) ---------- */
+.lmx-pi{margin:4px 0 2px;display:grid;gap:7px}
+.lmx-pi p{margin:0;line-height:1.45}
+.lmx-prich{color:#f4ecff;font-size:14px}
+.lmx-pgen{color:#d9cbe9;font-size:13px}
+.lmx-prw{color:#b9a9cc;font-size:12.5px;border-left:2px solid #ffffff26;padding-left:8px}
+.lmx-pbr{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#d9cbe9}
+.lmx-pnx{border:1px solid var(--lmx-line);background:#ffffff0d;color:#fff;border-radius:999px;padding:6px 11px;font:600 12px Archivo,sans-serif;cursor:pointer;min-height:32px}
+.lmx-pnx:hover,.lmx-pnx:focus-visible{background:#ffffff1f}
+.lmx-pcs{display:grid;gap:5px}
+.lmx-pcs>b{font:700 11px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--lmx-mut)}
+.lmx-pcase{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:1px solid var(--lmx-line);background:#ffffff0a;color:#f4ecff;border-radius:10px;padding:8px 10px;font:600 13px/1.25 Archivo,sans-serif;cursor:pointer;min-height:40px}
+.lmx-pcase:hover,.lmx-pcase:focus-visible{background:#ff3d7f26;border-color:#ff3d7f80}
+.lmx-pcase i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.lmx-pcase em{font-style:normal;color:#ffc861;font-weight:700;white-space:nowrap}
+.lmx-pcase small{margin-left:auto;padding-left:6px;color:#a898bb;font-weight:500;white-space:nowrap}
+.lmx-psrc{font-size:12px;color:#a898bb;overflow-wrap:anywhere}
+.lmx-psrc a{color:#7fd8ff}
+.lmx-top:has(.lmx-res:not([hidden])){z-index:8} /* resultados da busca acima do cartão de lugar, que ficou mais alto */

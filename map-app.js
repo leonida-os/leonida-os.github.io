@@ -220,10 +220,24 @@ R.map = (body, win, arg) => {
   function openCard(kind, html) { cardKind = kind; card.innerHTML = `<button class="lmx-x lmx-cx" data-cclose aria-label="Fechar">×</button>${html}`; card.hidden = false; }
   function closeCard() { if (cardKind === "edit" && hit?.draft) hit = null; cardKind = null; card.hidden = true; card.innerHTML = ""; draw(); }
   const cardActs = (gx, gy, extra = "") => `<div class="lmx-cacts">${extra}<button class="btn" data-mk="${gx},${gy}">Marcar aqui</button><button class="btn" data-from="${gx},${gy}">Medir daqui</button><button class="btn" data-share="${gx},${gy}">Link</button></div>`;
+  /* descrição do lugar (map-info.js): tipo, texto com fontes, correspondente real, mesma marca e casos por perto */
+  const host = (u) => { try { const x = new URL(u), seg = decodeURIComponent(x.pathname).split("/").filter(Boolean).pop() || ""; return x.hostname.replace(/^www\./, "") + (seg ? "/" + (seg.length > 28 ? seg.slice(0, 27) + "…" : seg) : ""); } catch { return u; } };
+  function placeInfoHtml(p, i) {
+    let I = null; try { I = window.LEO_PLACE_INFO?.info?.(p, i) || null; } catch { I = null; }
+    if (!I) return "";
+    const b = I.brand, nx = b ? b.items[b.at % b.n] : -1;
+    return `<div class="lmx-pi">${I.rich ? `<p class="lmx-prich">${esc(I.rich.text)}</p>` : ""}<p class="lmx-pgen">${esc(I.gen)}</p>${I.rwTxt ? `<p class="lmx-prw">${esc(I.rwTxt)}</p>` : ""}`
+      + (b ? `<p class="lmx-pbr"><span>${b.at} de ${b.n} pontos “${esc(b.label)}” no mapa da comunidade</span><button class="lmx-pnx" data-plgo="${nx}" aria-label="Ir para o próximo local ${esc(b.label)}">Próximo →</button></p>` : "")
+      + (I.cases.length ? `<div class="lmx-pcs"><b>Casos por perto</b>${I.cases.map((c) => `<button class="lmx-pcase" data-open="${esc(c.id)}"><i style="--c:${ST[caseSt(c.id)]}"></i><em>${esc(c.id)}</em> ${esc(c.title)}<small>${c.exact ? "" : "~"}${fmt(c.d)} un.</small></button>`).join("")}</div>` : "")
+      + (I.rich?.src?.length ? `<p class="lmx-psrc">Fontes: ${I.rich.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(host(u))}</a>`).join(" · ")}</p>` : "")
+      + `</div>`;
+  }
   function placeCard(i) {
     const p = PL[i]; if (!p) return; const c = CAT[p[5]] || CAT.outro;
+    let kind = c[0]; try { const k = window.LEO_PLACE_INFO?.kind?.(p); if (k && k !== "local") kind = k; } catch { /* */ }
     hit = { x: p[3], y: p[4], label: "" };
-    openCard("place", `<p class="lmx-ck"><i style="--c:${c[1]}"></i>${esc(c[0])}${p[6] ? " · interior acessível" : ""}</p><h3>${esc(p[0])}</h3><p class="lmx-cs">${esc([p[1], p[2]].filter(Boolean).join(" · ") || "Leonida")}</p><p class="lmx-cc">x ${p[3]} · y ${p[4]} · dados de fãs (GTADB), nome e posição podem mudar</p>${cardActs(p[3], p[4])}`);
+    openCard("place", `<p class="lmx-ck"><i style="--c:${c[1]}"></i>${esc(kind)}${p[6] ? " · interior acessível" : ""}</p><h3>${esc(p[0])}</h3><p class="lmx-cs">${esc([p[1], p[2]].filter(Boolean).join(" · ") || "Leonida")}</p>${placeInfoHtml(p, i)}<p class="lmx-cc">x ${p[3]} · y ${p[4]} · dados de fãs (GTADB, CC BY 4.0), nome e posição podem mudar</p>${cardActs(p[3], p[4])}`);
+    card.scrollTop = 0;
     draw();
   }
   function myCard(id) {
@@ -287,7 +301,7 @@ R.map = (body, win, arg) => {
   let IDX = null;
   function buildIdx() {
     const it = [], seen = new Set();
-    const add = (o) => { const k = o.t + "|" + norm(o.n); if (o.t !== "place" && seen.has(k)) return; seen.add(k); o.k = norm(o.n + " " + (o.sub || "")); o.kn = norm(o.n); it.push(o); };
+    const add = (o) => { const k = o.t + "|" + norm(o.n); if (o.t !== "place" && seen.has(k)) return; seen.add(k); o.k = norm(o.n + " " + (o.sub || "") + " " + (o.w || "")); o.kn = norm(o.n); it.push(o); };
     for (const r of L.regions) if (REG[r.id]) add({ t: "reg", n: r.name, sub: "Região" + (r.tagPt ? " · " + r.tagPt : ""), x: REG[r.id][0], y: REG[r.id][1], z: 2.6, ref: r.id });
     for (const [n, x, y] of HOODS) add({ t: "hood", n, sub: "Área", x, y, z: 5 });
     const grp = (key) => { const m = new Map(); for (const p of PL) { const n = key(p); if (!n) continue; let g = m.get(n); if (!g) m.set(n, (g = { n, xs: [], ys: [], d: p[2] })); g.xs.push(p[3]); g.ys.push(p[4]); } return m; };
@@ -295,7 +309,8 @@ R.map = (body, win, arg) => {
     for (const g of grp((p) => p[1]).values()) if (g.xs.length > 1) { const [x, y, z] = zFor(g); add({ t: "hood", n: g.n, sub: "Bairro" + (g.d ? " · " + g.d : "") + ` · ${g.xs.length} lugares`, x, y, z }); }
     for (const g of grp((p) => p[2]).values()) if (g.xs.length > 2) { const [x, y, z] = zFor(g); add({ t: "hood", n: g.n, sub: `Distrito · ${g.xs.length} lugares`, x, y, z }); }
     for (const c of C.cases) if (c.at) add({ t: "case", n: c.title, sub: "Caso " + c.id + " · " + c.region, x: c.at[0], y: c.at[1], z: 6, ref: c.id });
-    PL.forEach((p, i) => add({ t: "place", n: p[0], sub: [p[1], p[2]].filter(Boolean).join(" · ") || (CAT[p[5]] || CAT.outro)[0], x: p[3], y: p[4], z: 14, ref: i }));
+    const PI = window.LEO_PLACE_INFO, pw = (p) => { try { return PI?.words?.(p) || ""; } catch { return ""; } }, pk = (p) => { try { const k = PI?.kind?.(p); return k && k !== "local" ? k : (CAT[p[5]] || CAT.outro)[0]; } catch { return (CAT[p[5]] || CAT.outro)[0]; } };
+    PL.forEach((p, i) => add({ t: "place", n: p[0], sub: [pk(p), p[1], p[2]].filter(Boolean).join(" · "), w: pw(p), x: p[3], y: p[4], z: 14, ref: i }));
     return it;
   }
   const TN = { reg: "Região", hood: "Bairro", case: "Caso", place: "Lugar", pin: "Marcador" }, TP = { reg: 0, pin: 1, case: 2, hood: 3, place: 4 };
@@ -401,6 +416,7 @@ R.map = (body, win, arg) => {
     const ic = t.closest("[data-ic]"); if (ic) { card.dataset.selIc = ic.dataset.ic; card.querySelectorAll("[data-ic]").forEach((b) => { b.classList.toggle("on", b === ic); b.setAttribute("aria-checked", b === ic); }); return; }
     const col = t.closest("[data-col]"); if (col) { card.dataset.selCol = col.dataset.col; card.querySelectorAll("[data-col]").forEach((b) => { b.classList.toggle("on", b === col); b.setAttribute("aria-checked", b === col); }); return; }
     const pl = t.closest("[data-pl]"); if (pl) { placeCard(+pl.dataset.pl); return; }
+    const pg = t.closest("[data-plgo]"); if (pg) { const j = +pg.dataset.plgo, q = PL[j]; if (q) { if (!lay.places) { lay.places = true; syncLay(); } if (catOff.has(q[5])) { catOff.delete(q[5]); store.set("mapcat", [...catOff]); if (mode === "home") home(); } flyG(q[3], q[4], Math.max(s, 14)); placeCard(j); } return; }
     const cl = t.closest("[data-cl]"); if (cl) { const [x, y] = xy(cl.dataset.cl), [mx, my] = toMap(x, y); fly(mx, my, s * 2.4); return; }
     const my = t.closest("[data-my]"); if (my) { myCard(my.dataset.my); return; }
     const gm = t.closest("[data-gomy]"); if (gm) { const p = pins.find((q) => q.id === gm.dataset.gomy); if (p) { if (!lay.mine) { lay.mine = true; syncLay(); } flyG(p.x, p.y, Math.max(s, 8)); myCard(p.id); if (phone()) openSide(false); } return; }
