@@ -1,0 +1,194 @@
+/* Trilha de mistérios: peças comuns (trl-) + 6 sites com identidade própria */
+.trl-pin{font:600 12px/1 Archivo,sans-serif;border:1px dashed currentColor;background:transparent;color:inherit;opacity:.8;padding:5px 9px;border-radius:4px;cursor:pointer}
+.trl-pin:hover{opacity:1}.trl-pin:disabled{opacity:.55;cursor:default;border-style:solid}
+.trl-map{font:600 12px/1 Archivo,sans-serif;border:0;background:#0d5c3f;color:#fff;padding:6px 10px;border-radius:4px;cursor:pointer}
+.trl-gate{margin:18px 0;padding:14px;border:2px solid currentColor;border-radius:6px;display:grid;gap:10px;grid-template-columns:1fr auto;align-items:end}
+.trl-gate label{display:grid;gap:6px;font-weight:700}
+.trl-gate input{font:inherit;font-weight:400;padding:9px 10px;border:1px solid #888;border-radius:4px;background:#fff;color:#111;min-width:0}
+.trl-gate>button{font-family:inherit;font-weight:700;font-size:14px;line-height:1;padding:10px 16px;border:0;border-radius:4px;background:#111;color:#fff;cursor:pointer}
+.trl-gate-err{grid-column:1/-1;margin:0;color:#c62828;font-weight:700}
+.trl-gate-help{grid-column:1/-1;margin:0;font-size:12px;opacity:.75}
+.trl-gate-help button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font:inherit}
+.trl-gate.shake{animation:trl-shake .35s}
+@keyframes trl-shake{25%{translate:-6px}50%{translate:5px}75%{translate:-3px}}
+.trl-locked{display:flex;gap:12px;align-items:center;padding:16px;margin:12px 0;border:1px dashed currentColor;border-radius:6px;opacity:.85}
+.trl-locked i{font-style:normal;font-size:22px}.trl-locked p{margin:0}
+.trl-src{margin:6px 0 0;padding-left:18px;font-size:12px}
+.trl-sp{margin:14px 0;border:1px solid currentColor;border-radius:6px;padding:10px 12px}
+.trl-sp summary{cursor:pointer;font-weight:700}
+@media (prefers-reduced-motion:reduce){.trl-gate.shake{animation:none}}
+
+/* ---------- Leonida Oculta: fórum phpBB ---------- */
+.lof-page{background:#d9ddd2}
+.lof{font:13px/1.5 Verdana,Tahoma,sans-serif;color:#1e241e;max-width:980px;margin:0 auto;padding:12px}
+.lof a{color:#1f5e1f}
+.lof-head{background:linear-gradient(#22351f,#101a0f);color:#cfe8c3;padding:18px 20px;border-radius:8px 8px 0 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.lof-logo{display:flex;flex-direction:column;line-height:.9;font-family:Georgia,serif;letter-spacing:.12em}
+.lof-logo b{font-size:28px;color:#9cff57;text-shadow:0 0 12px rgba(156,255,87,.45)}.lof-logo span{font-size:15px;letter-spacing:.6em;color:#e6f7dc}
+.lof-head p{margin:0;font-style:italic;opacity:.8;flex:1;min-width:200px}
+.lof-nav{background:#c4cbbd;border:1px solid #9aa391;border-top:0;padding:6px 12px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px}
+.lof-nav span{margin-left:auto;opacity:.75}
+.lof-welcome{background:#fffbe0;border:1px solid #d6c96a;padding:8px 12px;margin:12px 0}
+.lof-tab{width:100%;border-collapse:collapse;background:#f4f6f1;border:1px solid #9aa391}
+.lof-tab th{background:#4b5d43;color:#fff;text-align:left;padding:6px 8px;font-size:12px}
+.lof-tab td{padding:8px;border-top:1px solid #c9cfc2;vertical-align:top}
+.lof-tab td small{display:block;opacity:.7;font-size:11px}
+.lof-ic{width:28px;text-align:center}.lof-n{width:70px;text-align:center}
+.lof-stats,.lof-intro{font-size:11px;opacity:.75;margin:10px 0}
+.lof-crumb{margin:12px 0 4px;font-size:12px}
+.lof-t{font:700 19px/1.3 Verdana,sans-serif;margin:0 0 10px;color:#22351f}
+.lof-post{display:grid;grid-template-columns:150px 1fr;background:#f4f6f1;border:1px solid #9aa391;margin-bottom:8px}
+.lof-post:nth-child(even){background:#ebefe6}
+.lof-user{padding:10px;border-right:1px solid #c9cfc2;display:flex;flex-direction:column;gap:2px;font-size:11px}
+.lof-user b{font-size:12px;color:#1f5e1f;word-break:break-all}
+.lof-av{width:48px;height:48px;border-radius:4px;background:var(--c);color:#fff;display:grid;place-items:center;font:700 22px Georgia,serif;margin-bottom:4px}
+.lof-body{padding:10px 14px;min-width:0}.lof-body p{margin:0 0 8px}
+.lof-when{font-size:11px;opacity:.6;border-bottom:1px solid #c9cfc2;padding-bottom:4px}
+.lof-act{display:flex;gap:8px;flex-wrap:wrap}
+.lof-hidden{background:#e3e7de;border:1px dashed #7f8a76;padding:8px 12px;font-size:12px;margin:8px 0}
+.lof .trl-gate{background:#fffbe0;border-color:#b5a640}
+.lof-my{background:#f4f6f1;border:1px solid #9aa391;padding:10px 14px;margin-bottom:8px}
+.lof-my h2{font-size:14px;margin:0 0 6px}.lof-my small{font-weight:400;opacity:.7}.lof-my ul{margin:0;padding-left:18px}
+.lof-foot{margin-top:18px;font-size:11px;opacity:.75;border-top:1px solid #9aa391;padding-top:8px}
+@media (max-width:620px){.lof-post{grid-template-columns:1fr}.lof-user{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;border-right:0;border-bottom:1px solid #c9cfc2}.lof-av{width:30px;height:30px;font-size:15px;margin:0}.lof-nav span{margin-left:0}}
+
+/* ---------- Apagaram Tudo: blog GeoCities ---------- */
+.apz-page{background:#000 repeating-linear-gradient(0deg,#000 0 3px,#050a05 3px 4px)}
+.apz{font:15px/1.6 "Times New Roman",Times,serif;color:#d8ffd0;max-width:900px;margin:0 auto;padding:14px}
+.apz a{color:#ff0}.apz a:visited{color:#ff9cff}
+.apz-head{text-align:center;border:3px double #39ff14;padding:8px 10px 14px;margin-bottom:14px}
+.apz-head marquee{font:12px "Courier New",monospace;color:#ff3b3b}
+.apz-head h1{font:700 44px/1 Impact,"Arial Black",sans-serif;letter-spacing:.05em;color:#39ff14;margin:8px 0 4px;text-shadow:3px 3px 0 #ff00a0}
+.apz-head p{margin:0;font:13px "Courier New",monospace;opacity:.8}
+.apz-wrap{display:grid;grid-template-columns:1fr 220px;gap:16px}
+.apz-post{border:1px solid #2c5f22;background:#061006;padding:14px 16px;margin-bottom:14px}
+.apz-post h2{margin:0 0 10px;font:700 24px Georgia,serif}.apz-post h2 a{color:#39ff14}
+.apz-date{margin:0;font:12px "Courier New",monospace;color:#ff3b3b;text-transform:uppercase}
+.apz-meta{font:11px "Courier New",monospace;opacity:.6;border-top:1px dotted #2c5f22;padding-top:6px;margin:12px 0 0}
+.apz-act{display:flex;gap:8px;flex-wrap:wrap}
+.apz-map{font:700 12px "Courier New",monospace;background:#39ff14;color:#000;border:0;padding:6px 10px;cursor:pointer}
+.apz-next{font-weight:700;background:#1a1a00;border-left:4px solid #ff0;padding:8px 12px}
+.apz .trl-gate{border-color:#ff3b3b;background:#140404}
+.apz .trl-gate>button{background:#ff3b3b;color:#000;font-family:"Courier New",monospace}
+.apz-side{display:flex;flex-direction:column;gap:12px}
+.apz-box{border:2px ridge #39ff14;padding:8px 10px;font-size:13px;background:#020802}
+.apz-box b{display:block;color:#ff0;font-family:"Courier New",monospace;margin-bottom:4px}
+.apz-box p,.apz-box ul{margin:0}.apz-box ul{padding-left:16px}
+.apz-x{opacity:.5;font-style:italic}
+.apz-count{font:12px "Courier New",monospace;text-align:center}
+.apz-count span{display:inline-block;background:#111;color:#ff3b3b;border:1px solid #444;padding:1px 4px;margin-left:2px;font-weight:700}
+.apz-foot{font:11px "Courier New",monospace;opacity:.7;text-align:center;border-top:1px dashed #2c5f22;margin-top:10px;padding-top:10px}
+.apz-foot .trl-src{display:inline-block;text-align:left}
+@media (max-width:700px){.apz-wrap{grid-template-columns:1fr}.apz-head h1{font-size:32px}}
+
+/* ---------- Hotel Marbelle: art déco abandonado ---------- */
+.mbl-page{background:#efe6d2}
+.mbl{font:16px/1.6 "Poiret One",Georgia,serif;font-weight:600;color:#3b2a22;max-width:900px;margin:0 auto;min-height:100%;transition:filter .8s}
+.mbl a{color:#7a1f2b}
+.mbl-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:16px 22px;border-bottom:3px double #b8925a}
+.mbl-logo{font:28px Limelight,serif;color:#7a1f2b;letter-spacing:.06em}
+.mbl-head nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;letter-spacing:.15em;text-transform:uppercase}
+.mbl-dead{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.mbl-hero{position:relative;text-align:center;padding:60px 20px 70px;background:radial-gradient(circle at 50% 120%,#d8c49a 0 30%,transparent 31%),repeating-linear-gradient(90deg,transparent 0 38px,rgba(184,146,90,.25) 38px 40px)}
+.mbl-hero h1{font:clamp(52px,12vw,104px)/1 Limelight,serif;margin:0;color:#7a1f2b}
+.mbl-kick,.mbl-sub{letter-spacing:.5em;text-transform:uppercase;margin:0;font-size:14px}
+.mbl-sale{position:absolute;right:6%;top:22px;rotate:8deg;background:#fff;color:#b71c1c;border:3px solid #b71c1c;padding:6px 14px;font:700 15px Archivo,sans-serif;letter-spacing:.12em;box-shadow:3px 4px 0 rgba(0,0,0,.2)}
+.mbl-off,.mbl-in{padding:24px 28px;margin:0 22px 22px;border:1px solid #b8925a;background:rgba(255,255,255,.4)}
+.mbl-off h2,.mbl-in h2{font:26px Limelight,serif;margin:0 0 8px;color:#7a1f2b}
+.mbl-addr{letter-spacing:.2em;text-transform:uppercase;font-size:13px}
+.mbl-map{font:600 13px Archivo,sans-serif;letter-spacing:.1em;background:#7a1f2b;color:#efe6d2;border:0;padding:9px 16px;cursor:pointer}
+.mbl-hint{font-style:italic;opacity:.75}
+.mbl .trl-gate{border-color:#b8925a;background:#fff8ea;grid-template-columns:1fr auto}
+.mbl .trl-gate input{font:24px/1 "Courier New",monospace;letter-spacing:.35em;text-align:center}
+.mbl .trl-gate>button{background:#7a1f2b;font-family:Archivo,sans-serif;letter-spacing:.1em}
+.mbl-ref{font-size:14px;opacity:.85;border-left:3px solid #7a1f2b;padding-left:12px}
+.mbl-foot{font:12px/1.5 Archivo,sans-serif;opacity:.7;padding:10px 22px 22px}
+/* depois do cofre: névoa, ferrugem, símbolos */
+.mbl-page.mbl-fog{background:#8a8580 radial-gradient(ellipse at 50% 0,#d9d6d0,#6e6a66 70%)}
+.mbl-fog .mbl{color:#1c1414;filter:sepia(.35) contrast(.95)}
+.mbl-fog .mbl-logo,.mbl-fog .mbl-hero h1,.mbl-fog .mbl-in h2{color:#5b0f0f}
+.mbl-fog .mbl-hero{background:none}
+.mbl-fog .mbl-in{background:rgba(230,226,220,.55);border-color:#5b0f0f;position:relative;overflow:hidden}
+.mbl-fog .mbl-in::before{content:"✠ ⟁ ✠";position:absolute;right:14px;top:6px;font-size:34px;color:rgba(140,10,10,.35);letter-spacing:.3em;pointer-events:none}
+.mbl-fog .mbl::after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(transparent,rgba(220,218,214,.35));animation:mbl-fog 7s ease-in-out infinite alternate}
+@keyframes mbl-fog{to{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.mbl-fog .mbl::after{animation:none}}
+@media (max-width:560px){.mbl-off,.mbl-in{margin:0 10px 14px;padding:16px}.mbl-sale{position:static;display:inline-block;margin-top:14px}}
+
+/* ---------- Classificados VC: jornal amarelo ---------- */
+.cvc-page{background:#f2efe4}
+.cvc{font:15px/1.5 Georgia,serif;color:#141414;max-width:980px;margin:0 auto;padding:16px}
+.cvc a{color:#111}
+.cvc-head{border-top:6px solid #111;border-bottom:2px solid #111;padding:10px 0;margin-bottom:16px}
+.cvc-head h1{font:900 clamp(32px,7vw,58px)/1 Archivo,sans-serif;letter-spacing:-.02em;margin:0}
+.cvc-head h1 span{background:#fff200;padding:0 8px;margin-left:8px}
+.cvc-head p{margin:4px 0 8px;font-style:italic}
+.cvc-head nav{display:flex;gap:6px;flex-wrap:wrap}
+.cvc-head nav span{font:700 12px Archivo,sans-serif;text-transform:uppercase;border:1px solid #111;padding:3px 8px}
+.cvc-head nav .on{background:#111;color:#fff200}
+.cvc-grid{columns:3 260px;column-gap:16px}
+.cvc-ad{break-inside:avoid;border:1px solid #111;background:#fff;padding:12px 14px;margin-bottom:16px}
+.cvc-big{background:#fff200;border-width:3px}
+.cvc-cat{font:700 11px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.1em;margin:0 0 4px}
+.cvc-ad h2{font:900 19px/1.15 Archivo,sans-serif;margin:0 0 8px;text-transform:uppercase}
+.cvc-big h2{font-size:24px}
+.cvc-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cvc .trl-map{background:#111;color:#fff200}
+.cvc-l{font:700 13px Archivo,sans-serif}
+.cvc-s{font-size:11px;opacity:.7;margin:6px 0 0}
+.cvc-foot{font-size:12px;opacity:.7;border-top:1px solid #111;padding-top:8px}
+
+/* ---------- Perdidos Leonida: mural de cartazes ---------- */
+.pdl-page{background:#8d6e4f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1' cy='1' r='.8' fill='%23000' opacity='.12'/%3E%3C/svg%3E")}
+.pdl{font:15px/1.5 Archivo,sans-serif;color:#1a1a1a;max-width:960px;margin:0 auto;padding:16px}
+.pdl a{color:inherit}
+.pdl-head{background:#111;color:#fff;padding:14px 18px;margin-bottom:18px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.pdl-head h1{margin:0;font:900 30px Archivo,sans-serif;letter-spacing:.06em}.pdl-head h1 b{color:#ff5252}
+.pdl-head p{margin:0;opacity:.75;flex:1}.pdl-head nav a{color:#fff}
+.pdl-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.pdl-card,.pdl-poster{background:#fbfaf5;padding:14px;box-shadow:0 6px 14px rgba(0,0,0,.35);text-align:center;position:relative}
+.pdl-card:nth-child(odd){rotate:-1.5deg}.pdl-card:nth-child(even){rotate:1.2deg}
+.pdl-card::before,.pdl-poster::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;border-radius:50%;background:#c62828;box-shadow:0 2px 2px rgba(0,0,0,.4);translate:-50%}
+.pdl-card a{text-decoration:none;display:block}
+.pdl-top{font:900 22px Archivo,sans-serif;color:#b71c1c;letter-spacing:.08em;margin:0 0 8px}
+.pdl-ph{aspect-ratio:4/5;background:#ddd repeating-linear-gradient(45deg,#d2d2d2 0 8px,#ddd 8px 16px);display:grid;place-items:center;font:900 60px Archivo,sans-serif;color:#999;margin-bottom:8px}
+.pdl-card h2,.pdl-poster h2{margin:0;font:900 20px Archivo,sans-serif;text-transform:uppercase}
+.pdl-blur h2{color:#999;letter-spacing:-.05em}
+.pdl-note{text-align:left}.pdl-note .pdl-top{font-size:15px}
+.pdl-soon{font-size:12px;font-style:italic;opacity:.7}
+.pdl .trl-map{background:#b71c1c}
+.pdl-one{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start}
+.pdl-txt{background:#fbfaf5;padding:16px 20px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.pdl-warn{font-size:13px;opacity:.75}
+.pdl-foot{margin-top:22px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:10px 14px}.pdl-foot a{color:#ffcdd2}
+.pdl .trl-locked{background:#fbfaf5}
+@media (max-width:620px){.pdl-one{grid-template-columns:1fr}}
+
+/* ---------- Clube de Mergulho de Leonida ---------- */
+.mgl-page{background:#e8f6f8}
+.mgl{font:15px/1.6 "DM Sans",Archivo,sans-serif;color:#06283d;min-height:100%}
+.mgl a{color:#00708a}
+.mgl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 22px;background:#003b5c;color:#e0f7fa}
+.mgl-logo{font:700 17px Rajdhani,sans-serif;letter-spacing:.12em}.mgl-logo b{color:#4dd0e1}
+.mgl-head nav{display:flex;gap:16px}.mgl-head nav a{color:#e0f7fa;font:600 14px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.mgl-hero{padding:48px 22px 56px;color:#e0f7fa;background:linear-gradient(180deg,#00577a,#002338);position:relative;overflow:hidden}
+.mgl-hero::after{content:"";position:absolute;inset:auto -10% -40px;height:80px;background:radial-gradient(ellipse at 50% 0,rgba(77,208,225,.35),transparent 70%)}
+.mgl-cave{background:radial-gradient(circle at 70% 70%,rgba(255,64,129,.28),transparent 22%),radial-gradient(circle at 30% 40%,rgba(255,82,82,.22),transparent 14%),linear-gradient(180deg,#0a2a2a,#020c10)}
+.mgl-hero h1{font:700 clamp(36px,7vw,60px)/1 Rajdhani,sans-serif;margin:4px 0 8px;letter-spacing:.02em}
+.mgl-hero p{max-width:560px;margin:0 0 12px}
+.mgl-kick{font:700 12px Rajdhani,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#4dd0e1}
+.mgl-map{font:700 13px Rajdhani,sans-serif;letter-spacing:.08em;background:#4dd0e1;color:#002338;border:0;border-radius:20px;padding:8px 16px;cursor:pointer}
+.mgl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;padding:22px;max-width:1040px;margin:0 auto}
+.mgl-c{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 4px 16px rgba(0,59,92,.12)}
+.mgl-c h3{font:700 22px Rajdhani,sans-serif;margin:0 0 6px}
+.mgl-dark{background:#0b1d26;color:#cfe8ee}.mgl-dark a{color:#4dd0e1}
+.mgl-tag{font:600 12px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.mgl-route,.mgl-log{max-width:820px;margin:22px auto;padding:0 22px}
+.mgl-route h2,.mgl-log h2{font:700 26px Rajdhani,sans-serif;margin:0 0 8px}
+.mgl-route ol{counter-reset:s;list-style:none;padding:0;margin:0;border-left:3px solid #4dd0e1}
+.mgl-route li{counter-increment:s;position:relative;padding:6px 0 12px 32px}
+.mgl-route li::before{content:counter(s);position:absolute;left:-14px;top:6px;width:24px;height:24px;border-radius:50%;background:#003b5c;color:#4dd0e1;display:grid;place-items:center;font:700 13px Rajdhani,sans-serif}
+.mgl-warn{font-size:13px;background:#fff8e1;border-left:4px solid #ffb300;padding:8px 12px}
+.mgl-btn{font:700 15px Rajdhani,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:#003b5c;color:#4dd0e1;border:0;border-radius:20px;padding:10px 20px;cursor:pointer}
+.mgl-ok{font-weight:700;color:#00796b}
+.mgl-foot{font-size:12px;opacity:.75;padding:14px 22px 24px;max-width:1040px;margin:0 auto}

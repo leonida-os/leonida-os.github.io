@@ -74,7 +74,7 @@ const EYE = `<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 14C8 4 32 4
 const lbLogo = (sm) => `<span class="lb-logo${sm ? " sm" : ""}"><i>${EYE}</i>leo<b>busca</b></span>`;
 const SRCH = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
 const lbForm = (q = "", big) => `<form class="lb-q${big ? " big" : ""}" data-search role="search"><span class="lb-qi">${SRCH}</span><input name="q" value="${esc(q)}" aria-label="Buscar na LeoNet" placeholder="${big ? "Pesquise Leonida: Vice City, Lucia, Xero, troféus…" : ""}" autocomplete="off" spellcheck="false"><button aria-label="Buscar">${big ? "Buscar" : SRCH}</button></form>`;
-const POP = ["Vice City", "Lucia Caminos", "Fleeca", "hotel Ocean Beach", "troféus", "lançamento", "Port Gellhorn"];
+const POP = ["Vice City", "hotel abandonado", "Fleeca", "farol", "troféus", "lançamento", "Port Gellhorn"];
 
 site("gator.lnd", {
   name: "LeoBusca",

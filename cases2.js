@@ -38,11 +38,11 @@ const add = [
     summary: "Muito antes de Jason e Lucia, outro casal fora da lei aterrorizou Leonida e nunca foi pego. O rastro deles continua escondido no noroeste do estado.",
     clues: ["Procure uma cidade fantasma com cara de velho oeste no noroeste, em Lummox County, onde uma placa homenageia policiais mortos em 1964.", "Na região de Bonanza há um galpão de portas trancadas e, a leste, uma cabana abandonada com porão.", "Entre no galpão pela porta lateral: há um muscle car e um álbum de recortes sobre os 'Leonida Lovebirds'. Na cabana, entre pelo alçapão externo do porão.", "Solução: abra o porta-malas antes de vender ou registrar o carro para pegar o revólver Lyle's H&L .38, e leve o Martha's Vamos. Na lareira da cabana cai a Martha's 1922 Pistol. Registrar o carro na Pay N' Spray tira o nome único dele."],
     tags: ["bonnie", "clyde", "martha", "lyle", "bonanza", "lovebirds"], at: [-6600, 6500], exact: false },
-  { id: "LCF-019", title: "A gruta da Selkie", region: "Kelly County", kind: "collectible hunt", min: 30, diff: "Moderada", req: "Equipamento de mergulho · melhor à noite", ver: "verified",
+  { id: "LCF-019", title: "A gruta da Selkie", region: "Emerald Springs", kind: "collectible hunt", min: 30, diff: "Moderada", req: "Equipamento de mergulho · melhor à noite", ver: "single",
     src: "https://www.gtabase.com/gta-6/map/?feature=meteorite",
     summary: "Cavernas alagadas em Emerald Springs escondem algo que brilha no fundo, para quem tiver fôlego para chegar lá.",
-    clues: ["Nem todo tesouro de Leonida está no mar: algumas águas doces escondem cavernas.", "Procure em Emerald Springs uma caverna subaquática chamada Selkie Hole. Leve equipamento de mergulho e vá à noite, quando dá para ver o brilho.", "Na rota de mergulho há um fragmento na entrada e outro na saída, além de outros no túnel e dentro da caverna.", "Solução: são as entradas #78 a #83 do mapa do GTABase, incluindo uma poça subterrânea (mergulhe na parte escura). Os meteoritos podem ser vendidos a Kenton Rees."],
-    tags: ["selkie", "caverna", "mergulho", "meteorito", "emerald springs"], at: [-5300, 4500], exact: false },
+    clues: ["Nem todo tesouro de Leonida está no mar: algumas águas doces escondem cavernas.", "Procure em Emerald Springs uma caverna subaquática chamada Selkie Hole. Leve equipamento de mergulho e vá à noite, quando dá para ver o brilho.", "Na rota de mergulho há um fragmento na entrada e outro na saída, além de outros no túnel e dentro da caverna.", "Solução: são as entradas #78 a #83 do mapa do GTABase, incluindo uma poça subterrânea (mergulhe na parte escura). A lista de fragmentos é do mapa comunitário do GTABase."],
+    tags: ["selkie", "caverna", "mergulho", "meteorito", "emerald springs"], at: [-4529, 2691], exact: false },
   { id: "LCF-020", title: "Pedras que caíram do céu", region: "Leonida", kind: "collectible hunt", min: 120, diff: "Alta", req: "Detector de metais (após 'Island Dreams') ajuda", ver: "corroborated",
     src: ["https://www.gtabase.com/gta-6/map/?feature=meteorite", "https://www.powerpyx.com/gta-6-kenton-rees-character/"],
     summary: "Fragmentos que brilham no escuro estão espalhados por Leonida, sob árvores mortas, entre pedras e no fundo do mar. E alguém paga por eles.",
@@ -70,7 +70,7 @@ const add = [
     tags: ["kitty litter", "tyrone", "laboratório", "gás rosa", "dook"], at: [-2246, 587], exact: false },
 ];
 const AT = {
-  "LCF-001": [-6243, 3961, 0], "LCF-002": [-5000, 4300, 0], "LCF-003": [-4000, -2600, 0], "LCF-004": [-647, 1156, 0], "LCF-005": [-7100, -6500, 0],
+  "LCF-001": [-6243, 3961, 0], "LCF-002": [-5000, 4300, 0], "LCF-003": [-4000, -2600, 0], "LCF-004": [-648, 665, 1], "LCF-005": [664, 6331, 1],
   "LCF-006": [-900, 0, 0], "LCF-007": null, "LCF-009": [-3600, 6900, 0], "LCF-011": [-6000, -2100, 0], "LCF-014": [-2300, -5650, 0],
   "LCF-022": [-2900, -6300, 0], "LCF-027": [-6450, 3700, 0], "LCF-028": [-1300, 600, 0], "LCF-029": [-2789, 7371, 0],
 };
