@@ -262,8 +262,9 @@ function lockHTML() {
   </div>`;
 }
 function lockNotes() {
-  const { C, done, going, fresh } = INVs();
-  const n = [{ app: "browser", from: "Leonida Oculta", text: `${done.length} de ${C.cases.length} mistérios resolvidos.` + (going[0] ? ` Em andamento: ${going[0].title}.` : ` Novo tópico: ${fresh[0]?.title || "—"}.`), when: "agora" }, { app: "map", from: "Leoogle Maps", text: "Lojas, serviços, atividades e os lugares dos mistérios no mapa de Leonida.", when: "novo" }];
+  const { C, done, going } = INVs(), when = ["agora", "5 min", "18 min", "1 h"];
+  const b = (window.LEO_BUZZ?.(3) || []).map((x, i) => ({ app: x.app || (x.from === "Leoogle Maps" ? "map" : "browser"), from: x.from, text: `${x.head}: ${x.text}`, when: when[i + 1] }));
+  const n = [...(done.length || going.length ? [{ app: "browser", from: "Leonida Oculta", text: `${done.length} de ${C.cases.length} mistérios resolvidos.` + (going[0] ? ` Em andamento: ${going[0].title}.` : ""), when: "agora" }] : []), ...b].slice(0, 3);
   return n.map((x) => `<div class="ntf">${tile(x.app)}<div><b>${esc(x.from)}</b><p>${esc(x.text)}</p></div><small>${esc(x.when)}</small></div>`).join("");
 }
 function tick() {
@@ -624,6 +625,7 @@ function panel(id, force) {
 function toggleCenter(force) { panel("center", force); }
 const AMBIENT = () => {
   const { going, fresh } = INVs(), pick = (a) => a[Math.floor(Math.random() * a.length)];
+  if (Math.random() < 0.6) { const x = window.LEO_BUZZ?.(4)?.[Math.floor(Math.random() * 3) + 1]; if (x) return { app: x.app || (x.from === "Leoogle Maps" ? "map" : "browser"), from: x.from, text: `${x.head}: ${x.text}`, open: "browser", arg: x.arg }; }
   const c = going.length && Math.random() < 0.5 ? pick(going) : pick(fresh);
   if (!c) return null;
   return going.includes(c) ? { app: "browser", from: "Leonida Oculta", text: `Nova resposta em “${c.title}”. Ainda há pistas fechadas.`, open: "browser", arg: c.start } : { app: "browser", from: "Leonida Oculta", text: `Tópico em alta: ${c.title}`, open: "browser", arg: c.start };
@@ -954,7 +956,7 @@ function unlock() {
   setTimeout(() => l.remove(), reduced() ? 0 : 560);
   if (!first) return;
   setTimeout(() => { const u = window.LEO_UPD?.latest(); let seen = null; try { seen = localStorage.getItem("leo:updSeen"); localStorage.setItem("leo:updSeen", u?.d || ""); } catch { /* */ } if (u && seen && seen !== u.d) notify({ app: "browser", from: "LeoNet", text: `Atualização da semana: ${u.t}`, open: "browser", arg: "leoogle.lnd/novidades" }); }, 6500);
-  setTimeout(() => { const { C } = INVs(); notify({ app: "browser", from: "Leonida Oculta", text: `${C.cases.length} mistérios espalhados pela LeoNet. No Leoogle, toque na região onde você está para ver os boatos de lá.`, open: "browser", arg: "leoogle.lnd" }); }, 3500);
+  setTimeout(() => { const { C } = INVs(); notify({ app: "browser", from: "LeoNet", text: `Oi, ${USERS[who()].split(" ")[0]}. ${C.cases.length} mistérios espalhados pela LeoNet. No Leoogle, toque na região onde você está para ver os boatos de lá.`, open: "browser", arg: "leoogle.lnd" }); }, 3500);
   ambient(); wake();
   setTimeout(() => { const h = location.hash.slice(1); if (h.startsWith("web-")) { try { history.replaceState(null, "", location.pathname + location.search); } catch { /* */ } } else if (h.startsWith("map=")) openApp("map"); }, 450);
 }

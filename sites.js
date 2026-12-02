@@ -105,6 +105,7 @@ site("leoogle.lnd", {
       <div class="lb-hero">${lbLogo()}${lbForm("", true)}
       <div class="lb-btns"><button type="button" class="lb-b" data-lb-go>Pesquisa Leoogle</button><button type="button" class="lb-b" data-lb-lucky>Estou com sorte</button></div>
       <p class="lb-pop">Perto de você: ${(LEO.regions || []).map((r) => A("leoogle.lnd/local/" + r.id, esc(r.name))).join("")}</p>${window.LEO_UPD ? `<p class="lb-upd">Novidades da semana: ${A("leoogle.lnd/novidades", esc(window.LEO_UPD.latest().t) + " →")}</p>` : ""}</div>
+      ${(() => { const t = window.LEO_TODAY?.(); if (!t) return ""; const c = (k, x, lbl) => x ? A(x.arg, `<small>${lbl}</small><b>${esc(x.head)}</b><span>${esc(x.text)}</span>`, "lb-td lb-td-" + k) : ""; return `<section class="lb-today" aria-label="Hoje em Leonida"><h2>Hoje em Leonida</h2><div>${c("r", t.rumor, "Boato do dia" + (t.rumor?.where ? " · " + esc(t.rumor.where) : ""))}${c("p", t.person, "Quem é")}${c("n", t.num, "Em números")}</div></section>`; })()}
       <section class="lb-tiles" aria-label="Sites da LeoNet"><ul>${dir}</ul></section>
       <footer class="lb-foot"><span>Leonida</span><span>${A("about.lnd", "Projeto de fã não oficial")} · sem afiliação com a Rockstar Games · ${A("leonidapedia.lnd/fontes", "Fontes")}</span></footer></div>`,
       after(page, nav) {

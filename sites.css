@@ -524,3 +524,14 @@ mark.br-hit.on{background:#ff8a2a;outline:2px solid #ff8a2a}
 .lb-chips .lb-chip{padding:7px 14px;border:1px solid #dadce0;border-radius:18px;color:#1a0dab;text-decoration:none;font-size:14px}
 .lb-chips .lb-chip:hover{background:#f1f3f4}
 @media (prefers-reduced-motion:reduce){.lb-q.need,.br-addr.need,.lmx-search.need{animation:none}}
+
+/* Hoje em Leonida */
+.lb-today{width:100%;max-width:880px;margin:8px auto 22px;padding:0 16px;box-sizing:border-box}
+.lb-today h2{font:600 15px Archivo,sans-serif;color:#5f6368;margin:0 0 10px;text-align:center}
+.lb-today>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.lb-td{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid #dadce0;border-radius:12px;background:#fff;text-decoration:none;color:#202124;transition:box-shadow .15s}
+.lb-td:hover{box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.lb-td small{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.lb-td-r small{color:#ea4335}.lb-td-p small{color:#4285f4}.lb-td-n small{color:#34a853}
+.lb-td b{font-size:15.5px;color:#1a0dab}
+.lb-td span{font-size:13.5px;line-height:1.45;color:#4d5156;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
