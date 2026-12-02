@@ -1,0 +1,85 @@
+{
+const esc = window.esc;
+const R = (window.APP_RENDER = window.APP_RENDER || {});
+const L = window.LEO, C = window.LEO_CASES || { cases: [], targets: [] };
+const st = {
+  get(k, d) { try { const v = localStorage.getItem("leo:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("leo:" + k, JSON.stringify(v)); } catch { /* */ } },
+};
+const art = () => window.LEO_ART;
+const OS = () => window.OS;
+
+/* ---------- Pessoas ---------- */
+R.people = (body, win) => {
+  body.innerHTML = `<div class="ppl"><div class="ppl-list"><h2 class="apph">Pessoas</h2><p class="sub">Apresentadas pela Rockstar em “Only in Leonida”.${window.LEO_MEDIA ? " Retratos oficiais © Rockstar Games." : ""}</p>${L.people.map((p) => `<button data-p="${p.id}"><span class="ppl-av">${art().avatar(p, 60, 60)}</span><b>${esc(p.name)}<small>${esc(p.role)}</small></b></button>`).join("")}</div><div class="ppl-card"></div></div>`;
+  const card = body.querySelector(".ppl-card"), root = body.querySelector(".ppl");
+  const show = (id) => {
+    const p = L.people.find((x) => x.id === id) || L.people[0];
+    body.querySelectorAll("[data-p]").forEach((b) => b.classList.toggle("on", b.dataset.p === p.id));
+    const md = window.LEO_MEDIA?.people?.[p.id];
+    card.innerHTML = `<button class="btn ppl-back">← Pessoas</button><div class="ppl-hero${md ? " md-ppl-hero" : ""}">${art().avatar(p, 640, 360)}</div>${md ? `<p class="md-ppl-cred">${esc(md.alt)}. ${window.LEO_MEDIA.creditLine(md)}</p>` : ""}<h2 class="apph">${esc(p.name)}</h2><p class="sub">${esc(p.role)}</p>${p.quote ? `<blockquote>“${esc(p.quote)}”</blockquote>` : ""}<p>${esc(p.bio)}</p>${p.voice ? `<p class="sub">Voz: ${esc(p.voice)} <span class="chip rep">Imprensa</span></p>` : ""}<div class="map-acts"><button class="btn hot" data-go="leonidapedia.lnd/personagens/${p.id}">Leonidapedia</button></div>${md ? "" : `<p class="ppl-note">Silhueta ilustrativa.</p>`}`;
+    root.classList.add("detail");
+  };
+  body.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) show(b.dataset.p); if (e.target.closest(".ppl-back")) root.classList.remove("detail"); const go = e.target.closest("[data-go]"); if (go) OS().browse(go.dataset.go); });
+  show(L.people[0].id); root.classList.remove("detail");
+  return { back: () => { if (root.classList.contains("detail") && matchMedia("(max-width:820px)").matches) { root.classList.remove("detail"); return true; } return false; } };
+};
+
+/* ---------- Notas ---------- */
+const SEED = [{ id: "n1", t: "Roteiro em Leonida", b: "Coisas para ver:\n- Pôr do sol em Ocean Beach\n- Panadería em Little Cuba\n- Aerobarco em Grassrivers (levar repelente)\n- Letreiro do Starlet Motel em Port Gellhorn\n- Trilha off-road em Mount Kalaga\n- Mudslide ao pôr do sol nas Keys", d: Date.now() }];
+R.notes = (body) => {
+  let notes = st.get("notes", SEED), sel = notes[0]?.id;
+  body.innerHTML = `<div class="nt"><div class="nt-list"><div class="nt-h"><h2 class="apph">Notas</h2><button class="btn" data-new aria-label="Nova nota">${window.ICON.plus}</button></div><div class="nt-items"></div></div><div class="nt-ed"><div class="nt-tools"><button class="btn nt-back">← Notas</button><span class="sub" data-saved></span><button class="btn" data-del aria-label="Apagar nota">${window.ICON.trash}</button></div><input id="nt-title" class="nt-t" aria-label="Título" placeholder="Título"><textarea id="nt-body" class="nt-b" aria-label="Texto da nota" placeholder="Escreva aqui…"></textarea></div></div>`;
+  const $ = (s) => body.querySelector(s), root = $(".nt");
+  const save = () => { st.set("notes", notes); $("[data-saved]").textContent = "Salvo neste aparelho"; };
+  const list = () => { $(".nt-items").innerHTML = notes.map((n) => `<button data-n="${n.id}" class="${n.id === sel ? "on" : ""}"><b>${esc(n.t || "Sem título")}</b><small>${new Date(n.d).toLocaleDateString("pt-BR")} · ${esc((n.b || "").split("\n")[0].slice(0, 40))}</small></button>`).join("") || `<p class="empty">Nenhuma nota.</p>`; };
+  const open = (id) => { sel = id; const n = notes.find((x) => x.id === id); $("#nt-title").value = n?.t || ""; $("#nt-body").value = n?.b || ""; $(".nt-ed").hidden = !n; list(); };
+  body.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-n]"); if (b) { open(b.dataset.n); root.classList.add("detail"); }
+    if (e.target.closest("[data-new]")) { const n = { id: "n" + Date.now(), t: "", b: "", d: Date.now() }; notes.unshift(n); save(); open(n.id); root.classList.add("detail"); $("#nt-title").focus(); }
+    const del = e.target.closest("[data-del]");
+    if (del) { if (del.dataset.sure) { notes = notes.filter((n) => n.id !== sel); save(); open(notes[0]?.id); root.classList.remove("detail"); delete del.dataset.sure; del.innerHTML = window.ICON.trash; } else { del.dataset.sure = 1; del.textContent = "Apagar?"; setTimeout(() => { delete del.dataset.sure; del.innerHTML = window.ICON.trash; }, 2500); } }
+    if (e.target.closest(".nt-back")) root.classList.remove("detail");
+  });
+  const edit = () => { const n = notes.find((x) => x.id === sel); if (!n) return; n.t = $("#nt-title").value; n.b = $("#nt-body").value; n.d = Date.now(); save(); list(); };
+  $("#nt-title").addEventListener("input", edit); $("#nt-body").addEventListener("input", edit);
+  open(sel);
+  return { create: () => body.querySelector("[data-new]").click(), back: () => { if (root.classList.contains("detail") && matchMedia("(max-width:820px)").matches) { root.classList.remove("detail"); return true; } return false; } };
+};
+
+/* ---------- 100% ---------- */
+R.progress = (body) => {
+  const prog = st.get("progress", {});
+  const groups = [...new Set(C.targets.map((t) => t.group))];
+  const pct = () => { const done = C.targets.filter((t) => (prog[t.id] || 0) >= t.target).length; return [done, Math.round((C.targets.reduce((a, t) => a + Math.min(1, (prog[t.id] || 0) / t.target), 0) / C.targets.length) * 100)]; };
+  const render = () => {
+    const [done, p] = pct();
+    body.innerHTML = `<div class="pg"><div class="pg-top"><div class="pg-ring" style="--p:${p}"><b>${p}%</b></div><div><h2 class="apph">Rumo aos 100%</h2><p class="sub">${done} de ${C.targets.length} metas completas. Metas do guia de 100% da PowerPyx; seu avanço fica salvo neste aparelho.</p></div></div>${groups.map((g) => `<h3 class="pg-g">${esc(g)}</h3><div class="pg-list">${C.targets.filter((t) => t.group === g).map((t) => { const v = prog[t.id] || 0, big = t.target > 1000, ok = v >= t.target; return `<div class="pg-row ${ok ? "ok" : ""}"><div class="pg-l"><b>${esc(t.title)}</b><small>${big ? "US$ " : ""}${v.toLocaleString("pt-BR")} / ${t.target.toLocaleString("pt-BR")}${t.total ? ` · total no jogo ${t.total}` : ""}</small><span class="pg-bar"><i style="width:${Math.min(100, (v / t.target) * 100)}%"></i></span></div><div class="pg-c"><button data-d="${t.id}" data-s="-${big ? 10000 : 1}" aria-label="Diminuir">−</button><button data-d="${t.id}" data-s="${big ? 10000 : 1}" aria-label="Aumentar">+</button><button data-d="${t.id}" data-s="max" aria-label="Marcar completo">✓</button></div></div>`; }).join("")}</div>`).join("")}</div>`;
+  };
+  body.addEventListener("click", (e) => { const b = e.target.closest("[data-d]"); if (!b) return; const t = C.targets.find((x) => x.id === b.dataset.d); const v = prog[t.id] || 0; prog[t.id] = b.dataset.s === "max" ? (v >= t.target ? 0 : t.target) : Math.max(0, Math.min(t.total || t.target * 10, v + +b.dataset.s)); st.set("progress", prog); const y = body.scrollTop; render(); body.scrollTop = y; window.OS.blip("tick"); });
+  render();
+};
+
+/* ---------- Ajustes ---------- */
+/* Papéis de parede oficiais (media.js). Se o app.js ainda não os conhece, pinta direto. */
+const OFW = () => window.LEO_MEDIA?.walls || [];
+const paintOfficial = () => { const w = OFW().find(([k]) => k === window.OS.prefs.wall); if (!w) return; document.querySelectorAll(".wall").forEach((el) => { if (!el.style.backgroundImage) el.style.backgroundImage = `url(${w[2]})`; }); };
+window.addEventListener("load", () => setTimeout(() => { try { paintOfficial(); } catch { /* */ } }, 50));
+R.settings = (body) => {
+  const P = window.OS.prefs;
+  const render = () => {
+    body.innerHTML = `<div class="set"><div class="set-id"><div class="boot-mark sm"><b>LEO</b><span>OS</span></div><p>Versão 6.0 “Mangue” · Palmetto Systems<br><span class="sub">Computação, do jeito de Leonida</span></p></div>
+    <h3>Papel de parede</h3><div class="set-walls">${[["dynamic", "Céu ao vivo"], ["sunset", "Pôr do sol"]].map(([k, n]) => `<button data-wall="${k}" class="${P.wall === k ? "on" : ""}" aria-label="${n}"><span class="${k === "sunset" ? "sw-sun" : k === "dynamic" ? "sw-dyn" : ""}" style="${k !== "sunset" && k !== "dynamic" ? `background-image:url(${k}.jpg)` : ""}"></span>${n}</button>`).join("")}${OFW().map(([k, n, src]) => `<button data-wall="${k}" data-wsrc="${esc(src)}" class="${P.wall === k ? "on" : ""}" aria-label="${esc(n)} (imagem oficial)"><span style="background-image:url(${esc(src)})"></span>${esc(n)}</button>`).join("")}</div>${OFW().length ? `<p class="sub">As imagens são oficiais © Rockstar Games, em alta resolução.</p>` : ""}
+    <h3>Sistema</h3><label class="set-row"><span>Sons do sistema</span><input type="checkbox" data-pref="sound" ${P.sound ? "checked" : ""}></label><label class="set-row"><span>Animação de inicialização</span><input type="checkbox" data-pref="boot" ${P.boot ? "checked" : ""}></label>
+    <h3>Seus dados</h3><p class="sub">Notas, favoritos, progresso, pistas lidas e posts ficam só neste navegador.</p><button class="btn" data-wipe>Apagar meus dados</button>
+    <h3>Sobre</h3><p class="set-legal"><b>Projeto de fã não oficial.</b> Sem afiliação com a Rockstar Games ou a Take-Two Interactive. Grand Theft Auto, GTA VI, Leonida e marcas relacionadas pertencem aos seus donos. ${window.LEO_MEDIA ? "Imagens oficiais © Rockstar Games, usadas sem fins lucrativos conforme a política da Rockstar para material dos jogos, sempre com crédito e link para a origem." : "Nenhum logotipo, arte ou captura do jogo é usado."} Fatos com fonte na Leonidapedia; sátira original nos demais sites.</p><button class="btn hot" data-go="about.lnd">Aviso legal completo</button> <button class="btn" data-go="leonidapedia.lnd/fontes">Fontes</button></div>`;
+  };
+  body.addEventListener("click", (e) => {
+    const w = e.target.closest("[data-wall]"); if (w) { P.wall = w.dataset.wall; window.OS.savePrefs(); window.OS.applyWall(); paintOfficial(); render(); }
+    const go = e.target.closest("[data-go]"); if (go) OS().browse(go.dataset.go);
+    const wp = e.target.closest("[data-wipe]"); if (wp) { if (wp.dataset.sure) { try { Object.keys(localStorage).filter((k) => k.startsWith("leo:")).forEach((k) => localStorage.removeItem(k)); } catch { /* */ } OS().toast("Dados apagados. Leonida esqueceu você."); render(); } else { wp.dataset.sure = 1; wp.textContent = "Toque de novo para confirmar"; } }
+  });
+  body.addEventListener("change", (e) => { const k = e.target.dataset.pref; if (k) { P[k] = e.target.checked; window.OS.savePrefs(); } });
+  render();
+};
+}
