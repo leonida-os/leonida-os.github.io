@@ -279,10 +279,10 @@ const geoms = store.get("winpos", {});
 const saveGeoms = () => store.set("winpos", geoms);
 function rectOf(el) { return { l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; }
 function snapRect(zone) {
-  const W = innerWidth, H = innerHeight, t = barH(), g = 8, bottom = H - DOCK_RES;
-  if (zone === "max") return { l: 0, t, w: W, h: bottom - t + 8 };
-  if (zone === "left") return { l: g, t: t + g, w: Math.round(W / 2 - g * 1.5), h: bottom - t - g };
-  if (zone === "right") return { l: Math.round(W / 2 + g / 2), t: t + g, w: Math.round(W / 2 - g * 1.5), h: bottom - t - g };
+  const W = innerWidth, H = innerHeight, t = barH(), g = 8, bottom = H; /* o dock flutua por cima */
+  if (zone === "max") return { l: 0, t, w: W, h: bottom - t };
+  if (zone === "left") return { l: g, t: t + g, w: Math.round(W / 2 - g * 1.5), h: bottom - t - g * 2 };
+  if (zone === "right") return { l: Math.round(W / 2 + g / 2), t: t + g, w: Math.round(W / 2 - g * 1.5), h: bottom - t - g * 2 };
   return null;
 }
 function clampRect(r) {
