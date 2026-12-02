@@ -1021,13 +1021,13 @@ function boot() {
   ];
   const pre = $("#bootpost"), logo = $(".crk-logo"), log = $("#bootlog"); let i = 0, t1 = 0, t2 = 0;
   const fast = !prefs.boot || reduced();
-  const LOGO = 1100, total = post.reduce((n, l) => n + l[1], 0) + LOGO;
+  const LOGO = 2600, total = LOGO;
   const showLogo = () => { pre.hidden = true; logo.hidden = false; const ls = ["montando LeoNet…", "carregando Leoogle…", "abrindo Leonida…"]; let j = 0; log.textContent = ls[0]; t2 = setInterval(() => { log.textContent = ls[Math.min(++j, ls.length - 1)]; }, LOGO / 3); };
   const next = () => { if (i < post.length) { pre.innerHTML += post[i][0] + "\n"; t1 = setTimeout(next, post[i++][1]); } else showLogo(); };
-  if (fast) showLogo(); else next();
+  showLogo();
   const done = () => { clearTimeout(t1); clearInterval(t2); const b = $("#boot"); if (!b) return; b.classList.add("gone"); setTimeout(() => b.remove(), 600); };
   $("#boot").addEventListener("click", done);
-  setTimeout(done, fast ? 900 : total);
+  setTimeout(done, fast ? 1200 : total);
   root.classList.add("locked");
   wireLock($("#lock")); wireHomebar(); wireCards();
 }
