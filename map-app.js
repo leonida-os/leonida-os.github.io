@@ -33,12 +33,18 @@ const SVG = {
 
 /* pinos desenhados pelo Open GTA 6 Map (CC BY 4.0), em media/pins; sem pino, fica o glifo colorido */
 const PINS = { ammunation: "ammu-nation", paynspray: "pay-n-spray", modshop: "garage", clothes: "clothing", barber: "haircut", tattoo: "tattoo", hospital: "hospital", police: "police-station", gas: "gas-station", safehouse: "safehouse", bank: "bank", club: "nightclub", gym: "gym", marina: "marina", other: "landmark", package: "hidden-package", meteorite: "meteorite", card: "collectible-card", treasure: "treasure", waink: "waink-landmark", magazine: "magazine", streetart: "ahol-street-art", mural: "mural", bottle: "message-bottle", bookswap: "book-swap", playlist: "playlist", stunt: "stunt-jump", race: "race", drone: "drone-race", bridge: "under-the-bridge", knife: "knife-flight", basejump: "base-jump", fishing: "fishing", hunting: "hunting", range: "shooting-range", arcade: "arcade", hoop: "basketball", safe: "safe", weapon: "weapon-spawn", towatm: "towable-atm", smash: "smash-n-grab" };
+/* região de um ponto = centro regional mais próximo; pendente = coordenada válida + região + ainda não marcado */
+window.LEO_REGOF = (x, y) => { if (!Number.isFinite(x) || !Number.isFinite(y)) return ""; let best = "", d = Infinity; for (const [id, c] of Object.entries(REG)) { const dd = Math.hypot(c[0] - x, c[1] - y); if (dd < d) { d = dd; best = id; } } return best; };
+window.LEO_PENDING = (key, x, y, rid, vis) => !!rid && window.LEO_REGOF(x, y) === rid && !vis.has(key);
+window.LEO_PIN = (k) => (PINS[k] ? `media/pins/${PINS[k]}.webp` : "");
 const pinImg = (k, fb) => (PINS[k] ? `<img class="lmx-pin" src="media/pins/${PINS[k]}.webp" alt="" width="28" height="32" loading="lazy" draggable="false">` : fb);
 R.map = (body, win, arg) => {
   const L = window.LEO, C = window.LEO_CASES || { cases: [] }, INV = () => window.LEO_INV?.state() || { cases: {} };
   const PL = window.LEO_PLACES || [];
   const PO = window.LEO_POIS || { cats: {}, list: [], nums: [], src: [] }; let poiCat = null;
   const CO = window.LEO_COLLECT || { kinds: [], src: [] }; let colKind = null;
+  let flt = null, undo = null; /* flt = { r } quando aberto pelo Agora; undo = último item marcado nesse modo */
+  const fok = (key, x, y) => !flt || window.LEO_PENDING(key, x, y, flt.r, vis);
   const colMeta = (k) => CO.kinds.find((x) => x[0] === k);
   const colLoad = window.LEO_COLLOAD;
   const poiSrc = (ix) => (ix || []).map((i) => PO.src[i]).filter(Boolean).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a>`).join(" · ");
@@ -61,7 +67,7 @@ R.map = (body, win, arg) => {
         <label>Opacidade <input type="range" data-ov="op" min="0" max="1" step=".05"></label><label>Escala <input type="range" data-ov="sc" min=".5" max="1.6" step=".005"></label><label>Horizontal <input type="range" data-ov="dx" min="-150" max="150" step="1"></label><label>Vertical <input type="range" data-ov="dy" min="-150" max="150" step="1"></label><button class="btn" data-ovreset>Restaurar ajuste</button></div>
     </div>
     <aside class="lm-side lmx-side"><button class="lmx-grip" data-tool="panel" aria-expanded="false"><i></i><span>Painel do mapa</span></button><div class="lmx-sbody" aria-live="polite"></div></aside>
-    <p class="lm-attr">Mapa base e lugares: <a href="https://map.gtadb.org" target="_blank" rel="noopener noreferrer">GTA VI Map Tiles &amp; Landmarks Data — GTADB.ORG &amp; GTA VI Mapping Community</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · tiles modificados nos estilos alternativos · reconstrução de fãs, recortada e resumida. Pode diferir do jogo.</p></div>`;
+    <p class="lm-attr">Mapa base e lugares: <a href="https://map.gtadb.org" target="_blank" rel="noopener noreferrer">GTA VI Map Tiles &amp; Landmarks Data — GTADB.ORG &amp; GTA VI Mapping Community</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · reconstrução de fãs, recortada e resumida. Pode diferir do jogo.</p></div>`;
   const $ = (q) => body.querySelector(q);
   const root = $(".lmap"), view = $(".lm-view"), tilesEl = $(".lm-tiles"), marks = $(".lm-marks"), svgEl = $(".lmx-svg"), sbody = $(".lmx-sbody"), uimg = $(".lm-user");
   const qIn = $(".lmx-q"), resEl = $(".lmx-res"), card = $(".lmx-card"), tip = $(".lmx-tip"), coordEl = $(".lm-coord");
@@ -72,8 +78,6 @@ R.map = (body, win, arg) => {
   const catOff = new Set(store.get("mapcat", []));
   let pins = store.get("mappins", []); if (!Array.isArray(pins)) pins = [];
   let s = 1, cx = 415, cy = 490, W = 0, H = 0, raf = 0, sel = null, mode = "home", hit = null, measure = false, ruler = { a: null, b: null, h: null }, cardKind = null, saveT = 0;
-  const estilos = { original: "Original", claro: "Claro", escuro: "Escuro", realista: "Realista", tatico: "Tático", cad: "CAD/planta" };
-  let estilo = store.get("mapestilo", "original"); if (!Object.hasOwn(estilos, estilo)) estilo = "original";
   const cache = new Map();
   const OVD = { op: 0.6, sc: 1, dx: 0, dy: 0 };
   let ov = { ...OVD, ...store.get("mapov", {}) };
@@ -88,8 +92,8 @@ R.map = (body, win, arg) => {
 
   /* ---------- tiles ---------- */
   function tile(z, k) {
-    const id = estilo + "/" + z + "/" + k; let im = cache.get(id);
-    if (!im) { im = new Image(); im.decoding = "async"; im.alt = ""; im.draggable = false; im.className = "lm-t"; im.onload = () => im.classList.add("ok"); im.src = `${estilo === "original" ? "tiles" : "tiles-" + estilo}/${z}/${k}.jpg`; cache.set(id, im); }
+    const id = z + "/" + k; let im = cache.get(id);
+    if (!im) { im = new Image(); im.decoding = "async"; im.alt = ""; im.draggable = false; im.className = "lm-t"; im.onload = () => im.classList.add("ok"); im.src = `tiles/${z}/${k}.jpg`; cache.set(id, im); }
     return im;
   }
   function drawLevel(z, frag) {
@@ -160,10 +164,10 @@ R.map = (body, win, arg) => {
     if (s < 3.2) { const R2 = 34, groups = []; for (const p of casePins) { const g = groups.find((g) => Math.hypot(g.x - p.x, g.y - p.y) < R2); if (g) { g.list.push(p); } else groups.push({ x: p.x, y: p.y, list: [p] }); }
       for (const g of groups) { if (g.list.length === 1) { out.push(g.list[0].h); continue; } const gx = g.list.reduce((n, p) => n + p.at[0], 0) / g.list.length, gy = g.list.reduce((n, p) => n + p.at[1], 0) / g.list.length; out.push(`<button class="lm-clu" data-clu="${gx},${gy}" style="transform:translate3d(${g.x}px,${g.y}px,0)" aria-label="${g.list.length} mistérios aqui, toque para aproximar">${g.list.length}</button>`); } }
     else for (const p of casePins) out.push(p.h);
-    if (poiCat) PO.list.forEach((p, i) => { if (p[0] !== poiCat || p[4] == null) return; const [x, y] = gScr(p[4], p[5]); if (off(x, y)) return; const c = PO.cats[p[0]]; out.push(`<button class="lmx-poi${p[7] ? " ap" : ""}${vis.has(vkey(p)) ? " v" : ""}" data-poigo="${i}" style="--c:${c[1]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(p[1])}" title="${esc(p[1])}">${c[2]}${TX}</button>`); });
+    if (poiCat) PO.list.forEach((p, i) => { if (p[0] !== poiCat || p[4] == null || !fok(vkey(p), p[4], p[5])) return; const [x, y] = gScr(p[4], p[5]); if (off(x, y)) return; const c = PO.cats[p[0]]; out.push(`<button class="lmx-poi${PINS[p[0]] ? " pin" : ""}${p[7] ? " ap" : ""}${vis.has(vkey(p)) ? " v" : ""}" data-poigo="${i}" style="--c:${c[1]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(p[1])}" title="${esc(p[1])}">${pinImg(p[0], c[2] + TX)}</button>`); });
     if (colKind && window.LEO_COL?.[colKind]) { const m = colMeta(colKind), pts = [];
-      window.LEO_COL[colKind].forEach((r, i) => { const [x, y] = gScr(r[0], r[1]); if (off(x, y)) return; pts.push({ x, y, i, v: vis.has("c:" + colKind + ":" + r[5]) }); });
-      const one = (p) => `<button class="lmx-poi lmx-col${p.v ? " v" : ""}" data-colgo="${p.i}" style="--c:${m[4]};transform:translate3d(${p.x}px,${p.y}px,0)" title="${esc(window.LEO_COL[colKind][p.i][2])}">${m[3]}</button>`;
+      window.LEO_COL[colKind].forEach((r, i) => { if (!fok("c:" + colKind + ":" + r[5], r[0], r[1])) return; const [x, y] = gScr(r[0], r[1]); if (off(x, y)) return; pts.push({ x, y, i, v: vis.has("c:" + colKind + ":" + r[5]) }); });
+      const one = (p) => `<button class="lmx-poi lmx-col${PINS[colKind] ? " pin" : ""}${p.v ? " v" : ""}" data-colgo="${p.i}" style="--c:${m[4]};transform:translate3d(${p.x}px,${p.y}px,0)" title="${esc(window.LEO_COL[colKind][p.i][2])}">${pinImg(colKind, m[3])}</button>`;
       if (s < 3.2 && pts.length > 40) { const groups = []; for (const p of pts) { const g = groups.find((g) => Math.hypot(g.x - p.x, g.y - p.y) < 30); if (g) g.list.push(p); else groups.push({ x: p.x, y: p.y, list: [p] }); }
         for (const g of groups) { if (g.list.length === 1) { out.push(one(g.list[0])); continue; } const rr = g.list.map((p) => window.LEO_COL[colKind][p.i]); out.push(`<button class="lm-clu lmx-cclu" style="--c:${m[4]};transform:translate3d(${g.x}px,${g.y}px,0)" data-clu="${rr.reduce((n, r) => n + r[0], 0) / rr.length},${rr.reduce((n, r) => n + r[1], 0) / rr.length}">${g.list.length}</button>`); } }
       else pts.forEach((p) => out.push(one(p))); }
@@ -259,7 +263,8 @@ R.map = (body, win, arg) => {
     const p = PL[i]; if (!p) return; const c = CAT[p[5]] || CAT.outro;
     let kind = c[0]; try { const k = window.LEO_PLACE_INFO?.kind?.(p); if (k && k !== "local") kind = k; } catch { /* */ }
     hit = { x: p[3], y: p[4], label: "" };
-    openCard("place", `<p class="lmx-ck"><i style="--c:${c[1]}"></i>${esc(kind)}</p><p class="lmx-inter">${window.LEO_INTER ? window.LEO_INTER.chip(p[6] ? "in" : "no") : ""}</p><h3>${esc(p[0])}</h3><p class="lmx-cs">${esc([p[1], p[2]].filter(Boolean).join(" · ") || "Leonida")}</p>${placeInfoHtml(p, i)}<p class="lmx-cc">x ${p[3]} · y ${p[4]} · dados de fãs (GTADB, CC BY 4.0), nome e posição podem mudar</p>${cardActs(p[3], p[4])}`);
+    const pk = { casa: "safehouse", posto: "gas", saude: "hospital", policia: "police", armas: "ammunation", oficina: "modshop", marco: "other" }[p[5]];
+    openCard("place", `<p class="lmx-ck">${pk ? pinImg(pk) : `<i style="--c:${c[1]}"></i>`}${esc(kind)}</p><p class="lmx-inter">${window.LEO_INTER ? window.LEO_INTER.chip(p[6] ? "in" : "no") : ""}</p><h3>${esc(p[0])}</h3><p class="lmx-cs">${esc([p[1], p[2]].filter(Boolean).join(" · ") || "Leonida")}</p>${placeInfoHtml(p, i)}<p class="lmx-cc">x ${p[3]} · y ${p[4]} · dados de fãs (GTADB, CC BY 4.0), nome e posição podem mudar</p>${cardActs(p[3], p[4])}`);
     card.scrollTop = 0;
     draw();
   }
@@ -376,13 +381,10 @@ R.map = (body, win, arg) => {
   const LAYS = [["cases", "Mistérios"], ["places", "Lugares"], ["hoods", "Bairros"], ["mine", "Meus pinos"], ["user", "Meu mapa"]];
   function syncLay() {
     $(".lmx-lay").innerHTML = LAYS.map(([k, t]) => `<button data-lay="${k}" class="${lay[k] ? "on" : ""}" aria-pressed="${!!lay[k]}">${t}</button>`).join("");
-    $(".lmx-lay").insertAdjacentHTML("beforeend", `<label style="display:inline-flex;align-items:center;gap:4px">Estilo <select data-estilo aria-label="Estilo do mapa">${Object.entries(estilos).map(([k, nome]) => `<option value="${k}"${k === estilo ? " selected" : ""}>${nome}</option>`).join("")}</select></label>`);
     $(".lmx-ov").hidden = !lay.user;
     const { user, ...keep } = lay; store.set("maplay", keep);
     draw();
   }
-
-  $(".lmx-lay").addEventListener("change", (e) => { if (!e.target.matches("[data-estilo]") || !Object.hasOwn(estilos, e.target.value)) return; estilo = e.target.value; store.set("mapestilo", estilo); draw(); });
 
   /* ---------- painel lateral ---------- */
   const casesIn = (rid) => C.cases.filter((c) => { const g = REG[rid]; if (!c.at || !g) return false; const near = Object.entries(REG).map(([id, q]) => [id, Math.hypot(q[0] - c.at[0], q[1] - c.at[1])]).sort((a, b) => a[1] - b[1])[0][0]; return near === rid; });
@@ -390,7 +392,7 @@ R.map = (body, win, arg) => {
   const setGrip = (t) => { $(".lmx-grip span").textContent = t; };
   const openSide = (on) => { root.classList.toggle("lmx-open", on); $(".lmx-grip").setAttribute("aria-expanded", on); };
   function home() {
-    mode = "home"; sel = null; poiCat = null; colKind = null; root.classList.remove("detail");
+    mode = "home"; sel = null; poiCat = null; colKind = null; flt = null; undo = null; root.classList.remove("detail");
     const cnt = { novo: 0, andamento: 0, resolvido: 0 }; let onMap = 0;
     for (const c of C.cases) { cnt[caseSt(c.id)]++; if (c.at) onMap++; }
     const catN = {}; for (const p of PL) catN[p[5]] = (catN[p[5]] || 0) + 1;
@@ -419,29 +421,33 @@ R.map = (body, win, arg) => {
   const VK = "leo:poiv", vis = (() => { try { return new Set(JSON.parse(localStorage.getItem(VK) || "[]")); } catch { return new Set(); } })();
   const vkey = (p) => p[0] + ":" + p[1];
   const vtoggle = (p) => { const k = vkey(p); if (vis.has(k)) vis.delete(k); else vis.add(k); try { localStorage.setItem(VK, JSON.stringify([...vis])); } catch { /* */ } };
-  async function showCol(k) {
+  const regName = (id) => (L.regions.find((r) => r.id === id) || {}).name || id;
+  const fltHead = (kind, k, n) => `<p class="lmx-vis lmx-pend"><b>${n}</b> pendente${n === 1 ? "" : "s"} em ${esc(regName(flt.r))}</p>${undo ? `<p class="lmx-undo" role="status">Marcado: <b>${esc(undo.name)}</b> <button class="lmx-mini" data-undo>Desfazer</button></p>` : ""}<p class="sub">Toque no círculo quando pegar. <button class="lmx-mini" data-${kind}all="${k}">Ver toda Leonida</button></p>`;
+  async function showCol(k, f = null) {
     const m = colMeta(k); if (!m) return;
     const rows = await colLoad(k);
-    mode = "col"; sel = null; poiCat = null; colKind = k; hit = null; closeCard();
+    if (f !== flt || k !== colKind) undo = null;
+    flt = f; mode = "col"; sel = null; poiCat = null; colKind = k; hit = null; closeCard();
     const key = (r) => "c:" + k + ":" + r[5], nv = rows.filter((r) => vis.has(key(r))).length;
     const here = window.LEO_HERE?.get(), hereName = (L.regions.find((r) => r.id === here) || {}).name;
     const near = (r) => { let best = "", d = Infinity; for (const g of L.regions) { const c = REG[g.id]; if (!c) continue; const dd = Math.hypot(c[0] - r[0], c[1] - r[1]); if (dd < d) { d = dd; best = g.name; } } return best; };
-    const order = rows.map((r, i) => [r[4] || near(r), r, i]).sort((a, b) => (a[0] === hereName ? -1 : 0) - (b[0] === hereName ? -1 : 0) || a[0].localeCompare(b[0]) || a[1][2].localeCompare(b[1][2]));
+    const order = rows.map((r, i) => [r[4] || near(r), r, i]).filter(([, r]) => fok(key(r), r[0], r[1])).sort((a, b) => (a[0] === hereName ? -1 : 0) - (b[0] === hereName ? -1 : 0) || a[0].localeCompare(b[0]) || a[1][2].localeCompare(b[1][2]));
     let lastArea = null;
-    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${m[3]} ${esc(m[1])}</h2><p class="lmx-vis"><b>${nv}/${rows.length}</b> marcados<i style="--p:${rows.length ? (nv / rows.length) * 100 : 0}%"></i></p>
-      <p class="sub">Toque no círculo para marcar o que já pegou. Fica salvo neste navegador.${hereName ? ` Você está em ${esc(hereName)}.` : ""}</p>
-      <ol class="lmx-poilist">${order.map(([ar, r, i]) => { const head = ar !== lastArea ? `<li class="lmx-area">${esc(ar || "Leonida")}${ar === hereName ? " · você está aqui" : ""}</li>` : ""; lastArea = ar; return head + `<li class="${vis.has(key(r)) ? "v" : ""}"><button class="lmx-vb" data-colv="${i}" aria-pressed="${vis.has(key(r))}" aria-label="Marcar: ${esc(r[2])}">✓</button><span class="lmx-ic" style="--c:${m[4]}">${m[3]}</span><div><b>${esc(r[2])}</b>${r[3] ? `<p lang="en">${esc(r[3])}</p>` : ""}</div><button class="lmx-mini" data-colgo="${i}">Ver no mapa</button></li>`; }).join("")}</ol>
+    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph lmx-hpin">${pinImg(k, m[3])} ${esc(m[1])}</h2>${flt ? fltHead("col", k, order.length) : `<p class="lmx-vis"><b>${nv}/${rows.length}</b> marcados<i style="--p:${rows.length ? (nv / rows.length) * 100 : 0}%"></i></p>
+      <p class="sub">Toque no círculo para marcar o que já pegou. Fica salvo neste navegador.${hereName ? ` Você está em ${esc(hereName)}.` : ""}</p>`}${flt && !order.length ? `<p class="lmx-empty">Nada pendente aqui.</p>` : ""}
+      <ol class="lmx-poilist">${order.map(([ar, r, i]) => { const head = ar !== lastArea ? `<li class="lmx-area">${esc(ar || "Leonida")}${ar === hereName ? " · você está aqui" : ""}</li>` : ""; lastArea = ar; return head + `<li class="${vis.has(key(r)) ? "v" : ""}"><button class="lmx-vb" data-colv="${i}" aria-pressed="${vis.has(key(r))}" aria-label="Marcar: ${esc(r[2])}">✓</button>${pinImg(k, `<span class="lmx-ic" style="--c:${m[4]}">${m[3]}</span>`)}<div><b>${esc(r[2])}</b>${r[3] ? `<p lang="en">${esc(r[3])}</p>` : ""}</div><button class="lmx-mini" data-colgo="${i}">Ver no mapa</button></li>`; }).join("")}</ol>
       <p class="lmx-src">Fonte: ${esc(CO.src[0])}, CC BY 4.0. Posições da comunidade: podem diferir um pouco do jogo.</p>`;
     sbody.scrollTop = 0; root.classList.add("detail"); setGrip(m[1]); openSide(true); draw();
   }
-  function showPoi(k) { colKind = null;
+  function showPoi(k, f = null) { colKind = null;
     const c = PO.cats[k]; if (!c) return;
-    mode = "poi"; sel = null; poiCat = k; hit = null; closeCard();
-    const rows = PO.list.map((p, i) => [p, i]).filter(([p]) => p[0] === k).sort((a, b) => (a[0][4] == null) - (b[0][4] == null) || a[0][2].localeCompare(b[0][2]));
+    if (f !== flt || k !== poiCat) undo = null;
+    flt = f; mode = "poi"; sel = null; poiCat = k; hit = null; closeCard();
+    const rows = PO.list.map((p, i) => [p, i]).filter(([p]) => p[0] === k && (!flt || fok(vkey(p), p[4], p[5]))).sort((a, b) => (a[0][4] == null) - (b[0][4] == null) || a[0][2].localeCompare(b[0][2]));
     const onMap = rows.filter(([p]) => p[4] != null).length, nv = rows.filter(([p]) => vis.has(vkey(p))).length;
-    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${esc(c[0])}</h2><p class="lmx-vis"><b>${nv}/${rows.length}</b> visitad${k === "clothes" || k === "barber" ? "as" : "os"}<i style="--p:${rows.length ? (nv / rows.length) * 100 : 0}%"></i></p>
+    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${esc(c[0])}</h2>${flt ? fltHead("poi", k, rows.length) + (rows.length ? "" : `<p class="lmx-empty">Nada pendente aqui.</p>`) : ""}<p class="lmx-vis"${flt ? " hidden" : ""}><b>${nv}/${rows.length}</b> visitad${k === "clothes" || k === "barber" ? "as" : "os"}<i style="--p:${rows.length ? (nv / rows.length) * 100 : 0}%"></i></p>
       <p class="sub">${c[3] ? `${c[3]} em Leonida · ${rows.length} com nome aqui` : `${rows.length} com nome aqui`} · ${onMap} com posição no mapa${onMap < rows.length ? ". Os demais: use “Procurar a área”" : ""}.${c[4] ? " " + esc(c[4]) : ""}</p>
-      <ol class="lmx-poilist">${rows.map(([p, i]) => `<li class="${vis.has(vkey(p)) ? "v" : ""}"><button class="lmx-vb" data-poiv="${i}" aria-pressed="${vis.has(vkey(p))}" title="Marcar como visitado" aria-label="${vis.has(vkey(p)) ? "Visitado" : "Marcar como visitado"}: ${esc(p[1])}">✓</button><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><div><b>${esc(p[1])}</b><small>${esc(p[2] || "área não informada")}${p[7] ? " · posição aproximada (centro do bairro)" : ""}</small>${window.LEO_INTER ? window.LEO_INTER.chip(window.LEO_INTER.of({ cat: p[0] })) : ""}${p[3] ? `<p>${esc(p[3])}</p>` : ""}<p class="lmx-src">${poiSrc(p[6])}</p></div>${p[4] != null ? `<button class="lmx-mini" data-poigo="${i}">Ver no mapa</button>` : p[2] ? `<button class="lmx-mini" data-poiq="${esc(p[2].split(",")[0])}">Procurar a área</button>` : ""}</li>`).join("")}</ol>
+      <ol class="lmx-poilist">${rows.map(([p, i]) => `<li class="${vis.has(vkey(p)) ? "v" : ""}"><button class="lmx-vb" data-poiv="${i}" aria-pressed="${vis.has(vkey(p))}" title="Marcar como visitado" aria-label="${vis.has(vkey(p)) ? "Visitado" : "Marcar como visitado"}: ${esc(p[1])}">✓</button>${pinImg(k, `<span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span>`)}<div><b>${esc(p[1])}</b><small>${esc(p[2] || "área não informada")}${p[7] ? " · posição aproximada (centro do bairro)" : ""}</small>${window.LEO_INTER ? window.LEO_INTER.chip(window.LEO_INTER.of({ cat: p[0] })) : ""}${p[3] ? `<p>${esc(p[3])}</p>` : ""}<p class="lmx-src">${poiSrc(p[6])}</p></div>${p[4] != null ? `<button class="lmx-mini" data-poigo="${i}">Ver no mapa</button>` : p[2] ? `<button class="lmx-mini" data-poiq="${esc(p[2].split(",")[0])}">Procurar a área</button>` : ""}</li>`).join("")}</ol>
       <p class="lmx-src">Posições: mapeamento de fãs (GTADB, CC BY 4.0), pode diferir do jogo final.</p>`;
     sbody.scrollTop = 0; root.classList.add("detail"); setGrip(c[0]); openSide(true); draw();
   }
@@ -480,10 +486,13 @@ R.map = (body, win, arg) => {
     const my = t.closest("[data-my]"); if (my) { myCard(my.dataset.my); return; }
     const pc = t.closest("[data-poi]"); if (pc) { showPoi(pc.dataset.poi); return; }
     const cc = t.closest("[data-colk]"); if (cc) { showCol(cc.dataset.colk); return; }
-    const cv = t.closest("[data-colv]"); if (cv && colKind) { const r = window.LEO_COL[colKind][+cv.dataset.colv]; const k = "c:" + colKind + ":" + r[5]; if (vis.has(k)) vis.delete(k); else vis.add(k); try { localStorage.setItem(VK, JSON.stringify([...vis])); } catch { /* */ } const y = sbody.scrollTop; showCol(colKind).then(() => { sbody.scrollTop = y; }); return; }
+    const cv = t.closest("[data-colv]"); if (cv && colKind) { const r = window.LEO_COL[colKind][+cv.dataset.colv]; const k = "c:" + colKind + ":" + r[5]; if (vis.has(k)) vis.delete(k); else vis.add(k); try { localStorage.setItem(VK, JSON.stringify([...vis])); } catch { /* */ } if (flt) undo = vis.has(k) ? { key: k, kind: "col", cat: colKind, name: r[2] } : null; const y = sbody.scrollTop; showCol(colKind, flt).then(() => { sbody.scrollTop = y; }); return; }
+    const ud = t.closest("[data-undo]"); if (ud && undo) { const u = undo; undo = null; vis.delete(u.key); try { localStorage.setItem(VK, JSON.stringify([...vis])); } catch { /* */ } const y = sbody.scrollTop; if (u.kind === "col") showCol(u.cat, flt).then(() => { sbody.scrollTop = y; }); else { showPoi(u.cat, flt); sbody.scrollTop = y; } return; }
+    const cal = t.closest("[data-colall]"); if (cal) { showCol(cal.dataset.colall); return; }
+    const pa = t.closest("[data-poiall]"); if (pa) { showPoi(pa.dataset.poiall); return; }
     const cg = t.closest("[data-colgo]"); if (cg && colKind) { const r = window.LEO_COL[colKind][+cg.dataset.colgo]; closeCard(); hit = { x: r[0], y: r[1], label: r[2] }; flyG(r[0], r[1], Math.max(s, 7)); if (phone()) openSide(false); return; }
     const clu = t.closest("[data-clu]"); if (clu) { const [gx, gy] = clu.dataset.clu.split(",").map(Number); flyG(gx, gy, Math.max(s * 2.2, 3.4)); return; }
-    const pv = t.closest("[data-poiv]"); if (pv) { const p = PO.list[+pv.dataset.poiv]; if (p) { const y = sbody.scrollTop; vtoggle(p); showPoi(p[0]); sbody.scrollTop = y; } return; }
+    const pv = t.closest("[data-poiv]"); if (pv) { const p = PO.list[+pv.dataset.poiv]; if (p) { const y = sbody.scrollTop; vtoggle(p); if (flt) undo = vis.has(vkey(p)) ? { key: vkey(p), kind: "poi", cat: p[0], name: p[1] } : null; showPoi(p[0], flt); sbody.scrollTop = y; } return; }
     const pgo = t.closest("[data-poigo]"); if (pgo) { const p = PO.list[+pgo.dataset.poigo]; if (p) { closeCard(); hit = { x: p[4], y: p[5], label: p[1] + (p[7] ? " (bairro aprox.)" : "") }; flyG(p[4], p[5], Math.max(s, p[7] ? 5 : 6)); if (phone()) openSide(false); } return; }
     const pq = t.closest("[data-poiq]"); if (pq) { qIn.value = pq.dataset.poiq; search(pq.dataset.poiq); qIn.focus(); if (phone()) openSide(false); return; }
     const gm = t.closest("[data-gomy]"); if (gm) { const p = pins.find((q) => q.id === gm.dataset.gomy); if (p) { if (!lay.mine) { lay.mine = true; syncLay(); } flyG(p.x, p.y, Math.max(s, 8)); myCard(p.id); if (phone()) openSide(false); } return; }
@@ -525,7 +534,7 @@ R.map = (body, win, arg) => {
     if (!x) return;
     if (typeof x === "string" && x.startsWith("LCF")) showCase(x);
     else if (typeof x === "string") showRegion(x);
-    else if (typeof x === "object") { if (x.col) showCol(x.col); else if (x.poi) showPoi(x.poi); else if (x.q) { qIn.value = x.q; search(x.q); qIn.focus(); } else if (Number.isFinite(x.x) && Number.isFinite(x.y)) { hit = { x: x.x, y: x.y, label: x.label || "" }; flyG(x.x, x.y, x.z || 8); } }
+    else if (typeof x === "object") { if (x.col || x.poi) { const f = x.pend && REG[x.r] ? { r: x.r } : null; if (x.col) showCol(x.col, f); else showPoi(x.poi, f); if (f) flyG(REG[x.r][0], REG[x.r][1], 2.6); } else if (x.q) { qIn.value = x.q; search(x.q); qIn.focus(); } else if (Number.isFinite(x.x) && Number.isFinite(x.y)) { hit = { x: x.x, y: x.y, label: x.label || "" }; flyG(x.x, x.y, x.z || 8); } }
   };
   setTimeout(() => go(arg), 60);
   return {

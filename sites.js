@@ -83,7 +83,7 @@ window.LEO_HERE = {
   set: (id) => { try { if (id) localStorage.setItem("leo:here", id); else localStorage.removeItem("leo:here"); } catch { /* */ } },
 };
 function mapsPage(q) {
-  const arg = q.get("c") || q.get("r") || (q.get("col") ? { col: q.get("col") } : q.get("poi") ? { poi: q.get("poi") } : null) || (q.get("q") ? { q: q.get("q") } : q.get("x") ? { x: +q.get("x"), y: +q.get("y"), z: +q.get("z") || 14, label: q.get("l") || "" } : null) || (window.LEO_HERE.get() || null);
+  const arg = (q.get("col") || q.get("poi") ? { col: q.get("col") || "", poi: q.get("poi") || "", r: q.get("r") || "", pend: q.get("pend") === "1" } : null) || q.get("c") || q.get("r") || (q.get("q") ? { q: q.get("q") } : q.get("x") ? { x: +q.get("x"), y: +q.get("y"), z: +q.get("z") || 14, label: q.get("l") || "" } : null) || (window.LEO_HERE.get() || null);
   const t = q.get("l") || q.get("q") || "";
   return { title: (t ? t + " · " : "") + "Leoogle Maps", cls: "lgm-page", html: '<div class="lgm"></div>',
     after(page) { const el = page.querySelector(".lgm"); const api = window.APP_RENDER.map(el, null, arg) || {}; page._mapApi = api; page._cleanup = () => { api.destroy?.(); page._mapApi = null; }; } };

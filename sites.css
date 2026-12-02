@@ -639,3 +639,4 @@ mark.br-hit.on{background:#ff8a2a;outline:2px solid #ff8a2a}
 @media (max-width:520px){.ag-list b{white-space:normal;line-height:1.25}}
 /* Leoogle no celular: links do topo numa linha só, com altura de toque */
 @media (max-width:520px){.lb-top{gap:4px 14px;padding:6px 14px;flex-wrap:wrap;justify-content:center}.lb-top a{white-space:nowrap;padding:8px 0}}
+.ag-pin{width:26px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
