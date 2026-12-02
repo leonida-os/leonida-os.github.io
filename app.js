@@ -17,7 +17,7 @@ const ICON = {
   radio: S('<rect x="3" y="8" width="18" height="12" rx="2"/><path d="m7 8 10-5"/><circle cx="15.5" cy="14" r="2.5"/><path d="M6 12h4M6 16h4"/>'),
   notes: S('<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 15h8M8 19h5"/>'),
   photos: S('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>'),
-  progress: S('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9h-9z" fill="currentColor"/>'),
+  progress: S('<path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 17h6"/>'),
   settings: S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
   close: S('<path d="M6 6l12 12M18 6 6 18"/>'),
   min: S('<path d="M5 12h14"/>'),
@@ -48,7 +48,7 @@ const APPS = {
   map: { name: "Mapa de Leonida", label: "Mapa", bg: "linear-gradient(140deg,#19c9b6,#1b6fb5)", w: 980, h: 680 },
   people: { name: "Pessoas", label: "Pessoas", bg: "linear-gradient(140deg,#ffc861,#ff6b5b)", w: 860, h: 620 },
   notes: { name: "Notas", label: "Notas", bg: "linear-gradient(140deg,#ffe08a,#ffb347)", w: 760, h: 540 },
-  progress: { name: "Rumo aos 100%", label: "100%", bg: "linear-gradient(140deg,#3ddc84,#19a974)", w: 760, h: 640 },
+  progress: { name: "Guia da Platina", label: "Platina", bg: "linear-gradient(140deg,#5d6bff,#9fd8ff)", w: 900, h: 720 },
   settings: { name: "Ajustes", label: "Ajustes", bg: "linear-gradient(140deg,#6b6380,#3a3350)", w: 640, h: 600 },
 };
 const tile = (id, cls = "") => `<span class="ic ${cls}" style="background:${APPS[id].bg}">${ICON[id]}</span>`;
@@ -86,8 +86,8 @@ function skyNow() {
   return `radial-gradient(circle at 70% 66%, ${c[2]}aa 0 9%, transparent 9.3%), linear-gradient(180deg, ${c[0]} 0%, ${c[1]} 45%, ${c[2]} 68%, ${c[3]} 68.3%, #0b0716 100%)`;
 }
 function applyWall() { $$(".wall").forEach((w) => { w.classList.toggle("sunset", prefs.wall === "sunset"); w.classList.toggle("dyn", prefs.wall === "dynamic"); w.style.backgroundImage = prefs.wall === "dynamic" ? skyNow() : WALLS[prefs.wall] || ""; }); }
-const order = ["cases", "map", "browser", "people", "progress", "notes", "settings"];
-const dockApps = ["cases", "map", "browser", "people"];
+const order = ["cases", "progress", "map", "browser", "people", "notes", "settings"];
+const dockApps = ["cases", "progress", "map", "browser"];
 const INVs = () => { const C = window.LEO_CASES, st = window.LEO_INV?.state().cases || {}; const by = (k) => C.cases.filter((c) => (st[c.id]?.status || "novo") === k); return { C, done: by("resolvido"), going: by("andamento"), fresh: by("novo") }; };
 function invCard() { const { C, done, going, fresh } = INVs(); const nx = going[0] || fresh.slice().sort((a, b) => (a.min || 60) - (b.min || 60))[0]; const pct = Math.round(done.length / C.cases.length * 100); return `<div class="wcard inv-w"><h3>Investigações</h3><div class="inv-wbar"><i style="width:${pct}%"></i></div><p><b>${done.length}/${C.cases.length}</b> resolvidas · ${window.LEO_INV ? esc(window.LEO_INV.rank()) : ""}</p>${nx ? `<button data-opencase="${nx.id}"><small>${going.includes(nx) ? "Continuar" : "Sugestão"}</small>${esc(nx.title)}<small>${esc(nx.region)} · ~${nx.min || 60} min</small></button>` : ""}</div>`; }
 function refreshInvCards() { $$(".inv-w").forEach((e) => (e.outerHTML = invCard())); }
