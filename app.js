@@ -354,6 +354,7 @@ function openApp(id, arg) {
   const g = geoms[id];
   w = { id, el, body: null, mode: null, prev: null, title: (t) => { $(".t", el).textContent = t; if (w === active) $("#cur").textContent = t; }, api: {} };
   if (g && g.w > 200 && g.h > 150) { r = clampRect(g); if (g.mode && snapRect(g.mode)) { w.prev = r; w.mode = g.mode; r = snapRect(g.mode); } }
+  else if (id === "browser" && !phone.matches && snapRect("max")) { w.prev = r; w.mode = "max"; r = snapRect("max"); } /* 1ª vez: navegador ocupa a tela, como num laptop de verdade */
   place(el, r); el.classList.toggle("max", w.mode === "max"); el.classList.toggle("snapped", !!w.mode);
   $("#wins").appendChild(el);
   w.body = $(".wb", el);
@@ -580,7 +581,7 @@ function notify(n) {
   swipeAway(b, out);
   $("#banners").prepend(b); blip(isAch(n) ? "trophy" : "notify");
   [...$("#banners").children].slice(3).forEach((x) => x.remove());
-  setTimeout(() => out(), 6000);
+  setTimeout(() => out(), phone.matches ? 3800 : 6000);
 }
 function swipeAway(el, out) {
   let x0, y0, id = null;
@@ -940,10 +941,10 @@ function goFull(on) {
     else if (!on && fsEl()) { const r = (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); r?.catch?.(() => {}); }
   } catch { /* navegador sem suporte */ }
 }
-let fsTipped = false;
+let fsTipped = (() => { try { return !!localStorage.getItem("leo:fsTip"); } catch { return false; } })();
 document.addEventListener("fullscreenchange", () => {
   $$("[data-cc=full]").forEach((b) => { b.classList.toggle("on", !!fsEl()); b.setAttribute("aria-pressed", !!fsEl()); });
-  if (fsEl() && !fsTipped) { fsTipped = true; setTimeout(() => toast("Tela cheia. Esc sai; para voltar, use a central de controle ou F11."), 900); }
+  if (fsEl() && !fsTipped) { fsTipped = true; try { localStorage.setItem("leo:fsTip", "1"); } catch { /* */ } setTimeout(() => toast("Tela cheia. Esc sai; para voltar, use a central de controle ou F11."), 900); }
 });
 function unlock() {
   const l = $("#lock"); if (!l || l.classList.contains("gone")) return;
@@ -956,7 +957,7 @@ function unlock() {
   setTimeout(() => l.remove(), reduced() ? 0 : 560);
   if (!first) return;
   setTimeout(() => { const u = window.LEO_UPD?.latest(); let seen = null; try { seen = localStorage.getItem("leo:updSeen"); localStorage.setItem("leo:updSeen", u?.d || ""); } catch { /* */ } if (u && seen && seen !== u.d) notify({ app: "browser", from: "LeoNet", text: `Atualização da semana: ${u.t}`, open: "browser", arg: "leoogle.lnd/novidades" }); }, 6500);
-  setTimeout(() => { const { C } = INVs(); notify({ app: "browser", from: "LeoNet", text: `Oi, ${USERS[who()].split(" ")[0]}. ${C.cases.length} mistérios espalhados pela LeoNet. No Leoogle, toque na região onde você está para ver os boatos de lá.`, open: "browser", arg: "leoogle.lnd" }); }, 3500);
+  setTimeout(() => { const { C } = INVs(); notify({ app: "browser", from: "LeoNet", text: `Oi, ${USERS[who()].split(" ")[0]}. Diga ao Leoogle onde você está no jogo e veja o que corre por lá.`, open: "browser", arg: "leoogle.lnd" }); }, 3500);
   ambient(); wake();
   setTimeout(() => { const h = location.hash.slice(1); if (h.startsWith("web-")) { try { history.replaceState(null, "", location.pathname + location.search); } catch { /* */ } } else if (h.startsWith("map=")) openApp("map"); }, 450);
 }

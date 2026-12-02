@@ -70,7 +70,7 @@ R.map = (body, win, arg) => {
   const OVD = { op: 0.6, sc: 1, dx: 0, dy: 0 };
   let ov = { ...OVD, ...store.get("mapov", {}) };
   const minS = () => Math.min(W / (LAND[2] - LAND[0]), H / (LAND[3] - LAND[1])) * 0.9;
-  const maxS = () => 2 ** (MAXZ + 1.5);
+  const maxS = () => 2 ** (MAXZ + 1);
   const clamp = () => { s = Math.max(minS() * 0.8, Math.min(maxS(), s)); cx = Math.max(LAND[0] - 60, Math.min(LAND[2] + 60, cx)); cy = Math.max(LAND[1] - 60, Math.min(LAND[3] + 60, cy)); };
   const fit = () => { s = minS(); cx = (LAND[0] + LAND[2]) / 2; cy = (LAND[1] + LAND[3]) / 2; };
   const toScr = (px, py) => [(px - cx) * s + W / 2, (py - cy) * s + H / 2];
@@ -131,7 +131,7 @@ R.map = (body, win, arg) => {
     raf = 0; clamp();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const want = Math.max(0, Math.min(MAXZ, Math.ceil(Math.log2(s * dpr) - 0.25)));
-    const list = []; drawLevel(0, list); if (want > 0) { if (want > 1) drawLevel(want - 1, list); drawLevel(want, list); }
+    const list = []; for (let z = 0; z <= want; z++) drawLevel(z, list); /* níveis de baixo tapam os buracos onde falta tile de detalhe */
     const keep = new Set(list);
     for (const el of [...tilesEl.children]) if (!keep.has(el)) el.remove();
     for (const el of list) if (el.parentNode !== tilesEl) tilesEl.appendChild(el);
@@ -145,8 +145,13 @@ R.map = (body, win, arg) => {
     if (lay.hoods && s >= 2.2) for (const [n, gx, gy] of HOODS) { const [x, y] = gScr(gx, gy); if (off(x, y, 80)) continue; out.push(`<span class="lm-hood" style="transform:translate3d(${x}px,${y}px,0) translate(-50%,-50%)">${esc(n)}</span>`); }
     placesLayer(out);
     if (lay.mine) for (const p of pins) { const [x, y] = gScr(p.x, p.y); if (off(x, y)) continue; out.push(`<button class="lmx-my" data-my="${esc(p.id)}" style="--c:${esc(p.c || COLORS[0])};transform:translate3d(${x}px,${y}px,0)" aria-label="Marcador: ${esc(p.n)}"><i>${esc(p.ic || "★")}${TX}</i>${s >= 2 ? `<span>${esc(p.n)}</span>` : ""}</button>`); }
-    if (lay.cases) for (const c of C.cases) { if (!c.at) continue; const k = caseSt(c.id); if (!stOn.has(k)) continue; const [x, y] = gScr(...c.at); if (off(x, y)) continue; out.push(`<button class="lm-pin ${c.exact ? "" : "approx"}" data-case="${c.id}" style="--c:${ST[k]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(c.title)} (${STN[k].toLowerCase()})"><i>${k === "resolvido" ? "✓" : "?"}</i>${s >= 1.6 ? `<span>${esc(c.title)}</span>` : ""}</button>`); }
-    if (poiCat) PO.list.forEach((p, i) => { if (p[0] !== poiCat || p[4] == null) return; const [x, y] = gScr(p[4], p[5]); if (off(x, y)) return; const c = PO.cats[p[0]]; out.push(`<button class="lmx-poi" data-poigo="${i}" style="--c:${c[1]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(p[1])}" title="${esc(p[1])}">${c[2]}${TX}</button>`); });
+    const casePins = [];
+    if (lay.cases && !poiCat) for (const c of C.cases) { if (!c.at) continue; const k = caseSt(c.id); if (!stOn.has(k)) continue; const [x, y] = gScr(...c.at); if (off(x, y)) continue; casePins.push({ x, y, at: c.at, h: `<button class="lm-pin ${c.exact ? "" : "approx"}" data-case="${c.id}" style="--c:${ST[k]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(c.title)} (${STN[k].toLowerCase()})"><i>${k === "resolvido" ? "✓" : "?"}</i>${s >= 4 ? `<span>${esc(c.title)}</span>` : ""}</button>` }); }
+    /* agrupa mistérios próximos (zoom afastado): círculo com número; tocar aproxima */
+    if (s < 3.2) { const R2 = 34, groups = []; for (const p of casePins) { const g = groups.find((g) => Math.hypot(g.x - p.x, g.y - p.y) < R2); if (g) { g.list.push(p); } else groups.push({ x: p.x, y: p.y, list: [p] }); }
+      for (const g of groups) { if (g.list.length === 1) { out.push(g.list[0].h); continue; } const gx = g.list.reduce((n, p) => n + p.at[0], 0) / g.list.length, gy = g.list.reduce((n, p) => n + p.at[1], 0) / g.list.length; out.push(`<button class="lm-clu" data-clu="${gx},${gy}" style="transform:translate3d(${g.x}px,${g.y}px,0)" aria-label="${g.list.length} mistérios aqui, toque para aproximar">${g.list.length}</button>`); } }
+    else for (const p of casePins) out.push(p.h);
+    if (poiCat) PO.list.forEach((p, i) => { if (p[0] !== poiCat || p[4] == null) return; const [x, y] = gScr(p[4], p[5]); if (off(x, y)) return; const c = PO.cats[p[0]]; out.push(`<button class="lmx-poi${p[7] ? " ap" : ""}" data-poigo="${i}" style="--c:${c[1]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(p[1])}" title="${esc(p[1])}">${c[2]}${TX}</button>`); });
     if (hit) { const [x, y] = gScr(hit.x, hit.y); out.push(`<div class="lmx-hit" style="transform:translate3d(${x}px,${y}px,0)"><i></i>${hit.label ? `<span>${esc(hit.label)}</span>` : ""}</div>`); }
     /* régua */
     let svg = "";
@@ -399,7 +404,7 @@ R.map = (body, win, arg) => {
     const onMap = rows.filter(([p]) => p[4] != null).length;
     sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${esc(c[0])}</h2>
       <p class="sub">${c[3] ? `${c[3]} em Leonida · ${rows.length} com nome aqui` : `${rows.length} com nome aqui`} · ${onMap} com posição no mapa${onMap < rows.length ? ". Os demais: use “Procurar a área”" : ""}.${c[4] ? " " + esc(c[4]) : ""}</p>
-      <ol class="lmx-poilist">${rows.map(([p, i]) => `<li><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><div><b>${esc(p[1])}</b><small>${esc(p[2] || "área não informada")}</small>${p[3] ? `<p>${esc(p[3])}</p>` : ""}<p class="lmx-src">${poiSrc(p[6])}</p></div>${p[4] != null ? `<button class="lmx-mini" data-poigo="${i}">Ver no mapa</button>` : p[2] ? `<button class="lmx-mini" data-poiq="${esc(p[2].split(",")[0])}">Procurar a área</button>` : ""}</li>`).join("")}</ol>
+      <ol class="lmx-poilist">${rows.map(([p, i]) => `<li><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><div><b>${esc(p[1])}</b><small>${esc(p[2] || "área não informada")}${p[7] ? " · posição aproximada (centro do bairro)" : ""}</small>${p[3] ? `<p>${esc(p[3])}</p>` : ""}<p class="lmx-src">${poiSrc(p[6])}</p></div>${p[4] != null ? `<button class="lmx-mini" data-poigo="${i}">Ver no mapa</button>` : p[2] ? `<button class="lmx-mini" data-poiq="${esc(p[2].split(",")[0])}">Procurar a área</button>` : ""}</li>`).join("")}</ol>
       <p class="lmx-src">Posições: mapeamento de fãs (GTADB, CC BY 4.0), pode diferir do jogo final.</p>`;
     sbody.scrollTop = 0; root.classList.add("detail"); setGrip(c[0]); openSide(true); draw();
   }
@@ -437,7 +442,8 @@ R.map = (body, win, arg) => {
     const cl = t.closest("[data-cl]"); if (cl) { const [x, y] = xy(cl.dataset.cl), [mx, my] = toMap(x, y); fly(mx, my, s * 2.4); return; }
     const my = t.closest("[data-my]"); if (my) { myCard(my.dataset.my); return; }
     const pc = t.closest("[data-poi]"); if (pc) { showPoi(pc.dataset.poi); return; }
-    const pgo = t.closest("[data-poigo]"); if (pgo) { const p = PO.list[+pgo.dataset.poigo]; if (p) { closeCard(); hit = { x: p[4], y: p[5], label: p[1] }; flyG(p[4], p[5], Math.max(s, 6)); if (phone()) openSide(false); } return; }
+    const clu = t.closest("[data-clu]"); if (clu) { const [gx, gy] = clu.dataset.clu.split(",").map(Number); flyG(gx, gy, Math.max(s * 2.2, 3.4)); return; }
+    const pgo = t.closest("[data-poigo]"); if (pgo) { const p = PO.list[+pgo.dataset.poigo]; if (p) { closeCard(); hit = { x: p[4], y: p[5], label: p[1] + (p[7] ? " (bairro aprox.)" : "") }; flyG(p[4], p[5], Math.max(s, p[7] ? 5 : 6)); if (phone()) openSide(false); } return; }
     const pq = t.closest("[data-poiq]"); if (pq) { qIn.value = pq.dataset.poiq; search(pq.dataset.poiq); qIn.focus(); if (phone()) openSide(false); return; }
     const gm = t.closest("[data-gomy]"); if (gm) { const p = pins.find((q) => q.id === gm.dataset.gomy); if (p) { if (!lay.mine) { lay.mine = true; syncLay(); } flyG(p.x, p.y, Math.max(s, 8)); myCard(p.id); if (phone()) openSide(false); } return; }
     const ed = t.closest("[data-edit]"); if (ed) { const p = pins.find((q) => q.id === ed.dataset.edit); if (p) { editPin(p); if (phone()) openSide(false); } return; }

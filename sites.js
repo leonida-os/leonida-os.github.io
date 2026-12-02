@@ -48,6 +48,7 @@ function tmap(pts, o = {}) {
     const xy = pts.map((p) => P0(p.x, p.y));
     let x0 = Math.min(...xy.map((p) => p[0])), x1 = Math.max(...xy.map((p) => p[0])), y0 = Math.min(...xy.map((p) => p[1])), y1 = Math.max(...xy.map((p) => p[1]));
     const pad = o.pad ?? 14; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    const mn = o.min ?? 36; if (x1 - x0 < mn) { const c = (x0 + x1) / 2; x0 = c - mn / 2; x1 = c + mn / 2; } if (y1 - y0 < mn * 0.75) { const c = (y0 + y1) / 2; y0 = c - mn * 0.375; y1 = c + mn * 0.375; }
     const ratio = o.ratio || 4 / 3; let w = x1 - x0, h = y1 - y0;
     if (w / h < ratio) { const nw = h * ratio; x0 -= (nw - w) / 2; w = nw; } else { const nh = w / ratio; y0 -= (nh - h) / 2; h = nh; }
     box = [x0, y0, x0 + w, y0 + h];
@@ -198,7 +199,8 @@ function searchPage(q, tab) {
   const terms = norm(q).split(/\s+/).filter(Boolean);
   const res = rank(q);
   const pl = [];
-  if (terms.length) for (const p of places()) { if (!matchAll(terms, p[0] + " " + p[1] + " " + p[2])) continue; if (pl.some((o) => o[0] === p[0] && Math.hypot(o[3] - p[3], o[4] - p[4]) < 400)) continue; pl.push(p); }
+  const poiPl = () => { const P = window.LEO_POIS; return P ? P.list.filter((p) => p[4] != null).map((p) => [p[1], p[2] || "", P.cats[p[0]][0] + (p[7] ? " · bairro aprox." : ""), p[4], p[5], p[0]]) : []; };
+  if (terms.length) for (const p of poiPl().concat(places())) { if (!matchAll(terms, p[0] + " " + p[1] + " " + p[2])) continue; if (pl.some((o) => o[0] === p[0] && Math.hypot(o[3] - p[3], o[4] - p[4]) < 400)) continue; pl.push(p); }
   pl.sort((a, b) => (matchAll(terms, b[0]) ? 1 : 0) - (matchAll(terms, a[0]) ? 1 : 0));
   const imAll = images(), im = terms.length ? imAll.filter((i) => matchAll(terms, i.k)) : [];
   const dym = res.length < 3 ? didYouMean(q) : "";

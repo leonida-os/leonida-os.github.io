@@ -216,3 +216,10 @@
 .lgm .lmx-side kbd{background:#f1f3f4;color:#3c4043;border-color:#dadce0}
 .lgm .lmx-grip{background:#fff;color:#202124}
 .lgm .lmx-grip i{background:#dadce0}
+.lmx-poi.ap{border-style:dashed;opacity:.92}
+.lm-clu{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#ffc83d;color:#1d1405;border:2px solid #fff;box-shadow:0 2px 8px #0009,0 0 0 5px rgba(255,200,61,.35);font:800 14px/1 Archivo,sans-serif;display:grid;place-items:center;cursor:pointer;z-index:3}
+.lm-clu:hover{transform-origin:center;filter:brightness(1.08)}
+@media (max-width:700px){
+  .lmx .lm-attr{font-size:0;padding:0;height:0;overflow:visible;position:relative}
+  .lmx .lm-attr::before{content:"ⓘ  mapa: GTADB.ORG (CC BY 4.0)";position:absolute;left:8px;bottom:6px;font-size:9.5px;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px;pointer-events:none}
+}
