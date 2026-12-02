@@ -172,3 +172,9 @@
 .ppl-all li{display:grid;padding:6px 0;border-bottom:1px solid #eaecf0}
 .ppl-all small{color:#54595d;font-size:12.5px}
 .ppl-ini{display:grid;place-items:center;height:180px;background:hsl(var(--h) 40% 28%);color:#fff;font:700 54px/1 "Libre Caslon Text",Georgia,serif}
+/* fotos dos personagens */
+.ppl-all li{grid-template-columns:40px minmax(0,1fr);column-gap:10px;align-items:center}
+.ppl-all li>.ppl-th{grid-row:span 2;width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:#eaecf0}
+.ppl-all li>span.ppl-th{display:grid;place-items:center;font:700 13px Archivo,sans-serif;color:#fff;background:hsl(var(--h) 40% 42%)}
+.ppl-photo{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;object-position:50% 15%}
+.ppl-photo{aspect-ratio:4/3;max-height:none;object-position:50% 18%}

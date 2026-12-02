@@ -78,8 +78,12 @@ const mapsUrl = (a) => {
   if (Number.isFinite(a.x) && Number.isFinite(a.y)) return `leoogle.lnd/maps?x=${Math.round(a.x)}&y=${Math.round(a.y)}${a.z ? "&z=" + a.z : ""}${a.label ? "&l=" + encodeURIComponent(a.label) : ""}`;
   return "leoogle.lnd/maps";
 };
+window.LEO_HERE = {
+  get: () => { try { return localStorage.getItem("leo:here") || ""; } catch { return ""; } },
+  set: (id) => { try { if (id) localStorage.setItem("leo:here", id); else localStorage.removeItem("leo:here"); } catch { /* */ } },
+};
 function mapsPage(q) {
-  const arg = q.get("c") || q.get("r") || (q.get("q") ? { q: q.get("q") } : q.get("x") ? { x: +q.get("x"), y: +q.get("y"), z: +q.get("z") || 14, label: q.get("l") || "" } : null);
+  const arg = q.get("c") || q.get("r") || (q.get("q") ? { q: q.get("q") } : q.get("x") ? { x: +q.get("x"), y: +q.get("y"), z: +q.get("z") || 14, label: q.get("l") || "" } : null) || (window.LEO_HERE.get() || null);
   const t = q.get("l") || q.get("q") || "";
   return { title: (t ? t + " · " : "") + "Leoogle Maps", cls: "lgm-page", html: '<div class="lgm"></div>',
     after(page) { const el = page.querySelector(".lgm"); const api = window.APP_RENDER.map(el, null, arg) || {}; page._mapApi = api; page._cleanup = () => { api.destroy?.(); page._mapApi = null; }; } };
@@ -105,7 +109,7 @@ site("leoogle.lnd", {
       <nav class="lb-top">${A("leoogle.lnd/novidades", "Novidades")}${A("leoogle.lnd/busca?q=Vice%20City&t=img", "Imagens")}${A("leoogle.lnd/maps", "Maps")}${A("about.lnd", "Sobre")}</nav>
       <div class="lb-hero">${lbLogo()}${lbForm("", true)}
       <div class="lb-btns"><button type="button" class="lb-b" data-lb-go>Pesquisa Leoogle</button><button type="button" class="lb-b" data-lb-lucky>Estou com sorte</button></div>
-      <p class="lb-pop">Perto de você: ${(LEO.regions || []).map((r) => A("leoogle.lnd/local/" + r.id, esc(r.name))).join("")}</p>${window.LEO_UPD ? `<p class="lb-upd">Novidades da semana: ${A("leoogle.lnd/novidades", esc(window.LEO_UPD.latest().t) + " →")}</p>` : ""}</div>
+      ${(() => { const h = window.LEO_HERE.get(), r = (LEO.regions || []).find((x) => x.id === h); return r ? `<p class="lb-here"><span class="lb-pin" aria-hidden="true"></span>Você está em <b>${esc(r.name)}</b> · ${A("leoogle.lnd/local/" + r.id, "o que corre por aqui")} · ${A("leoogle.lnd/maps?r=" + r.id, "mapa da região")}</p>` : ""; })()}<p class="lb-pop">${window.LEO_HERE.get() ? "Mudou de lugar?" : "Onde você está no jogo?"} ${(LEO.regions || []).map((r) => A("leoogle.lnd/local/" + r.id, esc(r.name), r.id === window.LEO_HERE.get() ? "on" : "")).join("")}</p>${window.LEO_UPD ? `<p class="lb-upd">Novidades da semana: ${A("leoogle.lnd/novidades", esc(window.LEO_UPD.latest().t) + " →")}</p>` : ""}</div>
       ${(() => { const t = window.LEO_TODAY?.(); if (!t) return ""; const c = (k, x, lbl) => x ? A(x.arg, `<small>${lbl}</small><b>${esc(x.head)}</b><span>${esc(x.text)}</span>`, "lb-td lb-td-" + k) : ""; return `<section class="lb-today" aria-label="Hoje em Leonida"><h2>Hoje em Leonida</h2><div>${c("r", t.rumor, "Boato do dia" + (t.rumor?.where ? " · " + esc(t.rumor.where) : ""))}${c("p", t.person, "Quem é")}${c("n", t.num, "Em números")}</div></section>`; })()}
       <section class="lb-tiles" aria-label="Sites da LeoNet"><ul>${dir}</ul></section>
       <footer class="lb-foot"><span>Leonida</span><span>${A("about.lnd", "Projeto de fã não oficial")} · sem afiliação com a Rockstar Games · ${A("leonidapedia.lnd/fontes", "Fontes")}</span></footer></div>`,
@@ -377,10 +381,11 @@ window.APP_RENDER.browser = (body, win, start) => {
     f.dispatchEvent(new CustomEvent("site-submit", { bubbles: true }));
   });
   body.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "t") { e.preventDefault(); const t = closed.pop(); if (t) { tabs.push(t); cur = t; show(t.hist[t.idx], true); saveSession(); } return; }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "t") { e.preventDefault(); newTab(HOME); }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "w") { e.preventDefault(); closeTab(tabs.indexOf(cur)); }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") { e.preventDefault(); input.focus(); }
+    const alt = e.altKey && !e.ctrlKey && !e.metaKey, key = e.key.toLowerCase();
+    if (alt && e.shiftKey && (key === "t" || e.code === "KeyT")) { e.preventDefault(); const t = closed.pop(); if (t) { tabs.push(t); cur = t; show(t.hist[t.idx], true); saveSession(); } return; }
+    if (alt && !e.shiftKey && (key === "t" || e.code === "KeyT")) { e.preventDefault(); newTab(HOME); }
+    if (alt && (key === "x" || e.code === "KeyX")) { e.preventDefault(); closeTab(tabs.indexOf(cur)); }
+    if (alt && (key === "l" || e.code === "KeyL")) { e.preventDefault(); input.focus(); }
     if (e.key === "Escape" && !findBar.hidden) { e.preventDefault(); findClose(); }
   });
   input.addEventListener("focus", () => input.select());

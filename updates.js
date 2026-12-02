@@ -2,6 +2,11 @@
    Cada entrada: { d: "AAAA-MM-DD", t: "título", items: ["texto", ...], myst: ["id de mistério novo", ...] }
    Mistérios listados em `myst` ganham a etiqueta "Novo esta semana" por 7 dias. */
 window.LEO_UPDATES = [
+  { d: "2026-12-02", t: "Uma pintura que não devia estar ali", items: [
+    "A turma das Rialto Islands achou uma garagem escondida no prédio mais ao norte das ilhas. Lá dentro, uma pintura de Ayauhtéotl, a figura da máscara de jade amaldiçoada daquela velha história do faroeste com mortos-vivos.",
+    "Ninguém sabe quem pendurou. Se passar por lá, olhe com calma e conte no fórum.",
+    "No Leoogle Maps, as lojas agora podem ser marcadas como visitadas, e as Ammu-Nation aparecem todas no mapa.",
+  ], src: [["KeenGamer · Undead Nightmare easter egg", "https://www.keengamer.com/articles/news/gta-6-players-discover-hidden-undead-nightmare-easter-egg/"]], myst: [] },
   { d: "2026-12-02", t: "A trilha de Justice chega no dia 11", items: [
     "Em 11 de dezembro sai Grand Theft Auto VI: Original Score, a trilha instrumental da dupla francesa Justice (Gaspard Augé e Xavier de Rosnay): 30 faixas em CD, vinil e streaming.",
     "“Pusher”, com Gesaffelstein, já está em todos os serviços de streaming.",

@@ -25,6 +25,7 @@
   }
 
   window.LEO_LOCAL_PAGE = (rid, lbLogo, lbForm) => {
+    if (rid && (window.LEO?.regions || []).some((r) => r.id === rid)) window.LEO_HERE?.set(rid);
     const r = rOf(rid);
     const chips = `<nav class="lgl-chips" aria-label="Regiões">${RG().map((x) => A("leoogle.lnd/local/" + x.id, esc(x.name), x.id === rid ? "on" : "")).join("")}</nav>`;
     const head = `<header class="lb-rh">${A("leoogle.lnd", lbLogo(true), "lb-home-l")}${lbForm(r ? "o que está rolando em " + r.name : "")}</header>${chips}`;
@@ -55,7 +56,7 @@
     const D = window.LEO_LOCAL_DATA || { mysteries: {} }, P = window.LEO_POIS || { nums: [] }, L = window.LEO || { regions: [] };
     const rg = (k) => L.regions.find((r) => r.id === k || r.name === k);
     return {
-      rumor: Object.values(D.mysteries).filter((m) => m.teaser && m.region).map((m) => ({ from: "Leoogle · Perto de você", head: m.place.charAt(0).toUpperCase() + m.place.slice(1), text: m.teaser, where: rg(m.region)?.name || m.region, arg: "leoogle.lnd/local/" + (rg(m.region)?.id || "") })),
+      rumor: Object.values(D.mysteries).filter((m) => m.teaser && m.region).map((m) => ({ from: "Leoogle · Perto de você", head: m.place.charAt(0).toUpperCase() + m.place.slice(1), text: m.teaser, rid: rg(m.region)?.id, where: rg(m.region)?.name || m.region, arg: "leoogle.lnd/local/" + (rg(m.region)?.id || "") })),
       num: (P.nums || []).map(([n, t]) => ({ from: "Leoogle Maps", head: fmt(n) + " " + t, text: "Veja onde fica cada um no Leoogle Maps.", arg: "leoogle.lnd/maps" })),
       person: ((window.LEO_CAST || {}).people || []).filter((p) => !HIDE.has(p.id) && p.role && p.bio).map((p) => ({ from: "Leonidapedia", head: p.name, text: p.role, arg: "leonidapedia.lnd/personagens/" + p.id })),
     };
@@ -65,7 +66,8 @@
   window.LEO_TODAY = () => { const p = pools(), d = dayN(); return { rumor: at(p.rumor, d * 7), num: at(p.num, d * 3), person: at(p.person, d * 11) }; };
   window.LEO_BUZZ = (k = 3) => {
     const p = pools(), r = (a) => a[Math.floor(Math.random() * a.length)];
-    const out = [r(p.rumor), r(p.num), r(p.person), r(p.rumor)].filter(Boolean);
+    const here = window.LEO_HERE?.get(), near = p.rumor.filter((x) => x.rid === here);
+    const out = [r(near.length ? near : p.rumor), r(p.num), r(p.person), r(near.length > 1 ? near : p.rumor)].filter(Boolean);
     let gate = 0; try { gate = Object.keys(JSON.parse(localStorage.getItem("leo:gateQ") || "{}")).length; } catch { /* */ }
     if (gate) out.splice(1, 0, { from: "Notas", head: "Para conferir no jogo", text: `Você anotou ${gate} pergunta${gate > 1 ? "s" : ""} para responder quando passar pelo lugar.`, arg: "leoogle.lnd/local", app: "notes" });
     const u = window.LEO_UPD?.latest(); if (u && Date.now() - new Date(u.d + "T12:00:00") < 7 * 864e5) out.unshift({ from: "LeoNet", head: "Novidades da semana", text: u.t, arg: "leoogle.lnd/novidades" });

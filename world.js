@@ -194,6 +194,7 @@ const pages = {
 <li><b>Tela cheia</b>: o LEO OS abre em tela cheia para você mergulhar em Leonida. Esc sai; para voltar, use a central de controle (ou F11). Na tela de bloqueio, em “Ao entrar”, você liga ou desliga a tela cheia e escolhe o que abrir: área de trabalho, Leoogle, Maps ou Platina.</li>
 <li><b>Ctrl+K</b> (ou a lupa da barra superior): procura apps, sites, mistérios e qualquer lugar do mapa pelo nome.</li>
 <li><b>Ctrl+F</b> (ou a lupa do navegador): procura uma palavra na página aberta.</li>
+<li><b>Alt+T</b> abre aba, <b>Alt+X</b> fecha, <b>Alt+Shift+T</b> reabre a última. Os atalhos com Ctrl (Ctrl+T, Ctrl+W) são do seu navegador de verdade: Ctrl+W fecha o LEO OS inteiro.</li>
 <li>O ícone de relógio do navegador mostra o histórico. As abas reabrem onde você parou.</li>
 <li>No <b>${A("leoogle.lnd/maps", "Leoogle Maps")}</b>, os pinos marcam onde cada mistério começa. Uma borda tracejada indica posição aproximada.</li>
 <li>No site <b>${A("clubeplatina.lnd", "Clube Platina")}</b>, você marca troféus e coleções conforme avança.</li>

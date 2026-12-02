@@ -545,3 +545,9 @@ mark.br-hit.on{background:#ff8a2a;outline:2px solid #ff8a2a}
 .br-dlg-box button{padding:8px 16px;border-radius:18px;border:1px solid #5f6368;background:none;color:#8ab4f8;font:600 13.5px Archivo,sans-serif;cursor:pointer}
 .br-dlg-box .br-dlg-yes{background:#8ab4f8;border-color:#8ab4f8;color:#202124}
 .br-dlg-box button:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}
+
+/* onde você está */
+.lb-here{margin:18px 0 0;padding:8px 16px;border-radius:20px;background:#e8f0fe;color:#202124;font-size:14px;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.lb-here a{color:#1a0dab}
+.lb-pin{width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ea4335;display:inline-block;margin-right:2px}
+.lb-pop a.on{background:#e8f0fe;border-color:#4285f4;color:#1a0dab;font-weight:600}

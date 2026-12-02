@@ -696,8 +696,8 @@ function winMenu(w, x, y) {
   menu(x, y, [
     { t: "Minimizar", ic: "min", k: "Alt M", run: () => minimize(w) },
     { t: w.mode === "max" ? "Restaurar tamanho" : "Maximizar", ic: "max", k: "Alt ↑", run: () => toggleMax(w) },
-    { t: "Encaixar à esquerda", ic: "left", k: "Alt ←", run: () => snapTo(w, "left") },
-    { t: "Encaixar à direita", ic: "right", k: "Alt →", run: () => snapTo(w, "right") },
+    { t: "Encaixar à esquerda", ic: "left", k: "Alt ⇧ ←", run: () => snapTo(w, "left") },
+    { t: "Encaixar à direita", ic: "right", k: "Alt ⇧ →", run: () => snapTo(w, "right") },
     "-",
     { t: "Fechar", ic: "close", k: "Alt W", run: () => closeApp(w) },
   ]);
@@ -895,7 +895,7 @@ const locked = () => { const l = $("#lock"); return !!l && !l.classList.contains
 document.addEventListener("keydown", (e) => {
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (locked()) { if (!mod && !["Shift", "Control", "Alt", "Meta", "Tab"].includes(e.key)) { e.preventDefault(); unlock(); } return; }
-  if (mod && (k === "k" || e.code === "Space")) { e.preventDefault(); spot(!spotOpen); return; }
+  if (mod && k === "k" && !e.shiftKey) { e.preventDefault(); spot(!spotOpen); return; }
   if (spotOpen) {
     if (e.key === "Escape") { e.preventDefault(); spot(false); }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); spotSel = (spotSel + (e.key === "ArrowDown" ? 1 : -1) + spotItems.length) % Math.max(1, spotItems.length); $$("#spotres [data-si]").forEach((b, i) => { b.classList.toggle("on", i === spotSel); if (i === spotSel) b.scrollIntoView({ block: "nearest" }); }); blip("tick"); }
@@ -916,16 +916,17 @@ document.addEventListener("keydown", (e) => {
     if (cardsOn) { cardsExit(mru[0]); return; }
   }
   const typing = e.target.matches?.("input,textarea,select,[contenteditable]");
-  if (e.altKey && !mod && active && !typing) {
+  if (e.altKey && !mod && active?.id === "browser" && ["t", "x", "l"].includes(k) && !active.el.contains(e.target)) { e.preventDefault(); active.el.querySelector(".br-page")?.dispatchEvent(new KeyboardEvent("keydown", { key: e.key, code: e.code, altKey: true, shiftKey: e.shiftKey, bubbles: true })); return; }
+  if (e.altKey && !mod && active && !typing && !(active.id === "browser" && ["t", "x", "l"].includes(k))) {
     const w = active;
     if (k === "w") { e.preventDefault(); closeApp(w); return; }
     if (k === "m") { e.preventDefault(); minimize(w); return; }
+    if (!e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return; /* deixa o navegador real em paz */
     if (e.key === "ArrowUp" || e.key === "Enter") { e.preventDefault(); toggleMax(w); return; }
     if (e.key === "ArrowLeft") { e.preventDefault(); w.mode === "right" ? unsnap(w) : snapTo(w, "left"); return; }
     if (e.key === "ArrowRight") { e.preventDefault(); w.mode === "left" ? unsnap(w) : snapTo(w, "right"); return; }
     if (e.key === "ArrowDown") { e.preventDefault(); w.mode ? unsnap(w) : minimize(w); return; }
   }
-  if (mod && k === "w" && active && !e.shiftKey) { e.preventDefault(); closeApp(active); return; }
 });
 document.addEventListener("keyup", (e) => { if ((e.key === "Alt" || e.key === "Meta") && !$("#sw").hidden) switcherCommit(); });
 setInterval(() => { if (prefs.wall === "dynamic") applyWall(); }, 60000);

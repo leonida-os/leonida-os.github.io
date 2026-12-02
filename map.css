@@ -223,3 +223,16 @@
   .lmx .lm-attr{font-size:0;padding:0;height:0;overflow:visible;position:relative}
   .lmx .lm-attr::before{content:"ⓘ  mapa: GTADB.ORG (CC BY 4.0)";position:absolute;left:8px;bottom:6px;font-size:9.5px;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px;pointer-events:none}
 }
+
+/* lugares visitados */
+.lmx-vis{display:flex;align-items:center;gap:10px;margin:2px 0 8px;font-size:13px;color:#5f6368}
+.lmx-vis b{color:#188038;font-size:15px}
+.lmx-vis i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#34a853 var(--p),#e8eaed 0)}
+.lmx-poilist li{position:relative}
+.lmx-vb{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #dadce0;background:#fff;color:transparent;font:800 13px/1 Archivo,sans-serif;cursor:pointer;display:grid;place-items:center;order:-1}
+.lmx-vb:hover{border-color:#34a853;color:#34a853}
+.lmx-poilist li.v .lmx-vb{background:#34a853;border-color:#34a853;color:#fff}
+.lmx-poilist li.v b{color:#5f6368}
+.lmx-poi.v{filter:grayscale(.75) brightness(.95)}
+.lmx-poi.v::after{content:"✓";position:absolute;right:-6px;top:-6px;width:14px;height:14px;border-radius:50%;background:#34a853;color:#fff;font:800 9px/14px Archivo,sans-serif;text-align:center;border:1.5px solid #fff}
+.lmx-poilist li{grid-template-columns:auto auto minmax(0,1fr) auto}.lmx-poilist li>.lmx-mini{grid-column:4}@media (max-width:520px){.lmx-poilist li{grid-template-columns:auto auto minmax(0,1fr)}.lmx-poilist li>.lmx-mini{grid-column:3;justify-self:start}}

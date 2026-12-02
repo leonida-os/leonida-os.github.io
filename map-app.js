@@ -151,7 +151,7 @@ R.map = (body, win, arg) => {
     if (s < 3.2) { const R2 = 34, groups = []; for (const p of casePins) { const g = groups.find((g) => Math.hypot(g.x - p.x, g.y - p.y) < R2); if (g) { g.list.push(p); } else groups.push({ x: p.x, y: p.y, list: [p] }); }
       for (const g of groups) { if (g.list.length === 1) { out.push(g.list[0].h); continue; } const gx = g.list.reduce((n, p) => n + p.at[0], 0) / g.list.length, gy = g.list.reduce((n, p) => n + p.at[1], 0) / g.list.length; out.push(`<button class="lm-clu" data-clu="${gx},${gy}" style="transform:translate3d(${g.x}px,${g.y}px,0)" aria-label="${g.list.length} mistérios aqui, toque para aproximar">${g.list.length}</button>`); } }
     else for (const p of casePins) out.push(p.h);
-    if (poiCat) PO.list.forEach((p, i) => { if (p[0] !== poiCat || p[4] == null) return; const [x, y] = gScr(p[4], p[5]); if (off(x, y)) return; const c = PO.cats[p[0]]; out.push(`<button class="lmx-poi${p[7] ? " ap" : ""}" data-poigo="${i}" style="--c:${c[1]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(p[1])}" title="${esc(p[1])}">${c[2]}${TX}</button>`); });
+    if (poiCat) PO.list.forEach((p, i) => { if (p[0] !== poiCat || p[4] == null) return; const [x, y] = gScr(p[4], p[5]); if (off(x, y)) return; const c = PO.cats[p[0]]; out.push(`<button class="lmx-poi${p[7] ? " ap" : ""}${vis.has(vkey(p)) ? " v" : ""}" data-poigo="${i}" style="--c:${c[1]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(p[1])}" title="${esc(p[1])}">${c[2]}${TX}</button>`); });
     if (hit) { const [x, y] = gScr(hit.x, hit.y); out.push(`<div class="lmx-hit" style="transform:translate3d(${x}px,${y}px,0)"><i></i>${hit.label ? `<span>${esc(hit.label)}</span>` : ""}</div>`); }
     /* régua */
     let svg = "";
@@ -397,14 +397,17 @@ R.map = (body, win, arg) => {
     sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${esc(r.name)}</h2><p class="map-tag">“${esc(r.tag)}” <span class="chip off">Lema oficial</span></p><p>${esc(r.desc)}</p><p class="sub">Inspiração: ${esc(r.inspo)} · Condado: ${esc(r.county)}</p><h3 class="lm-h">Mistérios aqui · ${cs.length}</h3><div class="lm-clist">${cs.map(caseRow).join("") || `<p class="sub">Nenhuma investigação documentada nesta região.</p>`}</div><h3 class="lm-h">Lugares</h3><div class="map-places">${r.places.map(([n, d]) => `<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div><div class="map-acts"><button class="btn" data-go="leonidapedia.lnd/regioes/${r.id}">Leonidapedia</button><button class="btn hot" data-inv="${esc(r.name)}">Abrir casos da região</button></div>`;
     sbody.scrollTop = 0; root.classList.add("detail"); setGrip(r.name); openSide(true); draw();
   }
+  const VK = "leo:poiv", vis = (() => { try { return new Set(JSON.parse(localStorage.getItem(VK) || "[]")); } catch { return new Set(); } })();
+  const vkey = (p) => p[0] + ":" + p[1];
+  const vtoggle = (p) => { const k = vkey(p); if (vis.has(k)) vis.delete(k); else vis.add(k); try { localStorage.setItem(VK, JSON.stringify([...vis])); } catch { /* */ } };
   function showPoi(k) {
     const c = PO.cats[k]; if (!c) return;
     mode = "poi"; sel = null; poiCat = k; hit = null; closeCard();
     const rows = PO.list.map((p, i) => [p, i]).filter(([p]) => p[0] === k).sort((a, b) => (a[0][4] == null) - (b[0][4] == null) || a[0][2].localeCompare(b[0][2]));
-    const onMap = rows.filter(([p]) => p[4] != null).length;
-    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${esc(c[0])}</h2>
+    const onMap = rows.filter(([p]) => p[4] != null).length, nv = rows.filter(([p]) => vis.has(vkey(p))).length;
+    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${esc(c[0])}</h2><p class="lmx-vis"><b>${nv}/${rows.length}</b> visitad${k === "clothes" || k === "barber" ? "as" : "os"}<i style="--p:${rows.length ? (nv / rows.length) * 100 : 0}%"></i></p>
       <p class="sub">${c[3] ? `${c[3]} em Leonida · ${rows.length} com nome aqui` : `${rows.length} com nome aqui`} · ${onMap} com posição no mapa${onMap < rows.length ? ". Os demais: use “Procurar a área”" : ""}.${c[4] ? " " + esc(c[4]) : ""}</p>
-      <ol class="lmx-poilist">${rows.map(([p, i]) => `<li><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><div><b>${esc(p[1])}</b><small>${esc(p[2] || "área não informada")}${p[7] ? " · posição aproximada (centro do bairro)" : ""}</small>${p[3] ? `<p>${esc(p[3])}</p>` : ""}<p class="lmx-src">${poiSrc(p[6])}</p></div>${p[4] != null ? `<button class="lmx-mini" data-poigo="${i}">Ver no mapa</button>` : p[2] ? `<button class="lmx-mini" data-poiq="${esc(p[2].split(",")[0])}">Procurar a área</button>` : ""}</li>`).join("")}</ol>
+      <ol class="lmx-poilist">${rows.map(([p, i]) => `<li class="${vis.has(vkey(p)) ? "v" : ""}"><button class="lmx-vb" data-poiv="${i}" aria-pressed="${vis.has(vkey(p))}" title="Marcar como visitado" aria-label="${vis.has(vkey(p)) ? "Visitado" : "Marcar como visitado"}: ${esc(p[1])}">✓</button><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><div><b>${esc(p[1])}</b><small>${esc(p[2] || "área não informada")}${p[7] ? " · posição aproximada (centro do bairro)" : ""}</small>${p[3] ? `<p>${esc(p[3])}</p>` : ""}<p class="lmx-src">${poiSrc(p[6])}</p></div>${p[4] != null ? `<button class="lmx-mini" data-poigo="${i}">Ver no mapa</button>` : p[2] ? `<button class="lmx-mini" data-poiq="${esc(p[2].split(",")[0])}">Procurar a área</button>` : ""}</li>`).join("")}</ol>
       <p class="lmx-src">Posições: mapeamento de fãs (GTADB, CC BY 4.0), pode diferir do jogo final.</p>`;
     sbody.scrollTop = 0; root.classList.add("detail"); setGrip(c[0]); openSide(true); draw();
   }
@@ -443,6 +446,7 @@ R.map = (body, win, arg) => {
     const my = t.closest("[data-my]"); if (my) { myCard(my.dataset.my); return; }
     const pc = t.closest("[data-poi]"); if (pc) { showPoi(pc.dataset.poi); return; }
     const clu = t.closest("[data-clu]"); if (clu) { const [gx, gy] = clu.dataset.clu.split(",").map(Number); flyG(gx, gy, Math.max(s * 2.2, 3.4)); return; }
+    const pv = t.closest("[data-poiv]"); if (pv) { const p = PO.list[+pv.dataset.poiv]; if (p) { const y = sbody.scrollTop; vtoggle(p); showPoi(p[0]); sbody.scrollTop = y; } return; }
     const pgo = t.closest("[data-poigo]"); if (pgo) { const p = PO.list[+pgo.dataset.poigo]; if (p) { closeCard(); hit = { x: p[4], y: p[5], label: p[1] + (p[7] ? " (bairro aprox.)" : "") }; flyG(p[4], p[5], Math.max(s, p[7] ? 5 : 6)); if (phone()) openSide(false); } return; }
     const pq = t.closest("[data-poiq]"); if (pq) { qIn.value = pq.dataset.poiq; search(pq.dataset.poiq); qIn.focus(); if (phone()) openSide(false); return; }
     const gm = t.closest("[data-gomy]"); if (gm) { const p = pins.find((q) => q.id === gm.dataset.gomy); if (p) { if (!lay.mine) { lay.mine = true; syncLay(); } flyG(p.x, p.y, Math.max(s, 8)); myCard(p.id); if (phone()) openSide(false); } return; }
