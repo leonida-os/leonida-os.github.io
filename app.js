@@ -56,7 +56,7 @@ window.tile = tile;
 
 /* ---------- sound ---------- */
 let actx = null;
-const prefs = Object.assign({ sound: true, wall: "motel", boot: true }, store.get("prefs", {}));
+const prefs = Object.assign({ sound: true, wall: (window.LEO_MEDIA?.walls?.[0]?.[0]) || "motel", boot: true }, store.get("prefs", {}));
 function ac() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch { actx = null; } } if (actx?.state === "suspended") actx.resume(); return actx; }
 function blip(type = "open") {
   if (!prefs.sound) return;
@@ -76,7 +76,7 @@ window.toast = toast;
 
 /* ---------- shell ---------- */
 const root = $("#os");
-const WALLS = { motel: "url(motel.jpg)", costa: "url(costa.jpg)", brejo: "url(brejo.jpg)", sunset: "" };
+const WALLS = { motel: "url(motel.jpg)", costa: "url(costa.jpg)", brejo: "url(brejo.jpg)", sunset: "", ...Object.fromEntries((window.LEO_MEDIA?.walls || []).map(([k, , s]) => [k, `url(${s})`])) };
 /* céu dinâmico: muda com a hora do aparelho */
 function skyNow() {
   const h = new Date().getHours() + new Date().getMinutes() / 60;
@@ -301,7 +301,7 @@ document.addEventListener("click", (e) => {
     if (k === "tile") tileWindows(); if (k === "home") goHome(); if (k === "spot") spot(true); if (k === "center") toggleCenter();
     if (k === "clear") { feed = []; drawCenter(); }
     if (k === "note") { const w = openApp("notes"); w?.api.create?.(); }
-    if (k === "wall") { const ks = ["motel", "costa", "brejo", "sunset", "dynamic"]; prefs.wall = ks[(ks.indexOf(prefs.wall) + 1) % ks.length]; store.set("prefs", prefs); applyWall(); toast("Papel de parede trocado"); }
+    if (k === "wall") { const ks = [...(window.LEO_MEDIA?.walls || []).map((w) => w[0]), "motel", "costa", "brejo", "sunset", "dynamic"]; prefs.wall = ks[(ks.indexOf(prefs.wall) + 1) % ks.length]; store.set("prefs", prefs); applyWall(); toast("Papel de parede trocado"); }
     if (k === "about") openApp("browser", "about.lnd");
   }
 });
@@ -323,7 +323,7 @@ function unlock() {
   l.classList.add("gone"); ac(); blip("ping");
   setTimeout(() => { const { C } = INVs(); notify({ app: "cases", from: "Investigações", text: `${C.cases.length} casos verificados em guias, com pistas graduais. Comece pelo quadro.`, open: "cases" }); }, 3500);
   ambient();
-  setTimeout(() => { l.remove(); const h = location.hash.slice(1); if (h.startsWith("web-")) openApp("browser", h.slice(4).replace(/--/g, "/")); else if (!phone.matches) openApp("cases"); }, 450);
+  setTimeout(() => { l.remove(); const h = location.hash.slice(1); if (h.startsWith("web-")) openApp("browser", h.slice(4).replace(/--/g, "/")); else if (h.startsWith("map=")) openApp("map"); else if (!phone.matches) openApp("cases"); }, 450);
 }
 function boot() {
   const lines = ["LEO OS · projeto de fã, não oficial", "Carregando investigações verificadas…", "Carregando mapa de Leonida (GTADB · CC BY 4.0)…", "Carregando Leonidapedia…", "Pronto."];

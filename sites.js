@@ -50,7 +50,7 @@ const DIRECTORY = [
 site("about.lnd", {
   render() {
     return { title: "Sobre o LEO OS", html: `<div class="pedia"><article class="pd-art"><h1>Sobre o LEO OS</h1>
-    <p><b>Projeto de fã não oficial.</b> Sem afiliação, patrocínio ou aprovação da Rockstar Games ou da Take-Two Interactive. Grand Theft Auto, GTA VI, Leonida e marcas relacionadas pertencem aos seus donos. Nenhum logotipo, arte de personagem ou captura de tela do jogo é usado aqui.</p>
+    <p><b>Projeto de fã não oficial.</b> Sem afiliação, patrocínio ou aprovação da Rockstar Games ou da Take-Two Interactive. Grand Theft Auto, GTA VI, Leonida e marcas relacionadas pertencem aos seus donos. Imagens oficiais © Rockstar Games, usadas sem fins lucrativos conforme a política da Rockstar para material dos jogos, sempre com crédito e link para a origem.</p>
     <p>O LEO OS reúne o que se sabe de verdade sobre Leonida: a ${A("leonidapedia.lnd", "Leonidapedia")} traz os fatos, cada um com selo de confiança e link para a fonte. O app Investigações resume casos e segredos documentados em guias publicados, com pistas graduais.</p>
     <p>O mapa usa a reconstrução de fãs <a href="https://map.gtadb.org" target="_blank" rel="noopener noreferrer">GTA VI Map Tiles — GTADB.ORG &amp; GTA VI Mapping Community</a>, licença <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, recortada e reagrupada em blocos. Ela pode diferir do mapa do jogo.</p>
     <p>Selos: ${badge("OFFICIAL")} material da própria Rockstar. ${badge("REPORTED")} imprensa ou guias de referência. ${badge("RUMOR")} não confirmado.</p>

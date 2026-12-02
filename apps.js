@@ -11,12 +11,13 @@ const OS = () => window.OS;
 
 /* ---------- Pessoas ---------- */
 R.people = (body, win) => {
-  body.innerHTML = `<div class="ppl"><div class="ppl-list"><h2 class="apph">Pessoas</h2><p class="sub">Apresentadas pela Rockstar em “Only in Leonida”.</p>${L.people.map((p) => `<button data-p="${p.id}"><span class="ppl-av">${art().avatar(p, 60, 60)}</span><b>${esc(p.name)}<small>${esc(p.role)}</small></b></button>`).join("")}</div><div class="ppl-card"></div></div>`;
+  body.innerHTML = `<div class="ppl"><div class="ppl-list"><h2 class="apph">Pessoas</h2><p class="sub">Apresentadas pela Rockstar em “Only in Leonida”.${window.LEO_MEDIA ? " Retratos oficiais © Rockstar Games." : ""}</p>${L.people.map((p) => `<button data-p="${p.id}"><span class="ppl-av">${art().avatar(p, 60, 60)}</span><b>${esc(p.name)}<small>${esc(p.role)}</small></b></button>`).join("")}</div><div class="ppl-card"></div></div>`;
   const card = body.querySelector(".ppl-card"), root = body.querySelector(".ppl");
   const show = (id) => {
     const p = L.people.find((x) => x.id === id) || L.people[0];
     body.querySelectorAll("[data-p]").forEach((b) => b.classList.toggle("on", b.dataset.p === p.id));
-    card.innerHTML = `<button class="btn ppl-back">← Pessoas</button><div class="ppl-hero">${art().avatar(p, 300, 220)}</div><h2 class="apph">${esc(p.name)}</h2><p class="sub">${esc(p.role)}</p>${p.quote ? `<blockquote>“${esc(p.quote)}”</blockquote>` : ""}<p>${esc(p.bio)}</p>${p.voice ? `<p class="sub">Voz: ${esc(p.voice)} <span class="chip rep">Imprensa</span></p>` : ""}<div class="map-acts"><button class="btn hot" data-go="leonidapedia.lnd/personagens/${p.id}">Leonidapedia</button></div><p class="ppl-note">Silhueta ilustrativa; nenhuma arte oficial é usada.</p>`;
+    const md = window.LEO_MEDIA?.people?.[p.id];
+    card.innerHTML = `<button class="btn ppl-back">← Pessoas</button><div class="ppl-hero${md ? " md-ppl-hero" : ""}">${art().avatar(p, 640, 360)}</div>${md ? `<p class="md-ppl-cred">${esc(md.alt)}. ${window.LEO_MEDIA.creditLine(md)}</p>` : ""}<h2 class="apph">${esc(p.name)}</h2><p class="sub">${esc(p.role)}</p>${p.quote ? `<blockquote>“${esc(p.quote)}”</blockquote>` : ""}<p>${esc(p.bio)}</p>${p.voice ? `<p class="sub">Voz: ${esc(p.voice)} <span class="chip rep">Imprensa</span></p>` : ""}<div class="map-acts"><button class="btn hot" data-go="leonidapedia.lnd/personagens/${p.id}">Leonidapedia</button></div>${md ? "" : `<p class="ppl-note">Silhueta ilustrativa.</p>`}`;
     root.classList.add("detail");
   };
   body.addEventListener("click", (e) => { const b = e.target.closest("[data-p]"); if (b) show(b.dataset.p); if (e.target.closest(".ppl-back")) root.classList.remove("detail"); const go = e.target.closest("[data-go]"); if (go) OS().browse(go.dataset.go); });
@@ -60,17 +61,21 @@ R.progress = (body) => {
 };
 
 /* ---------- Ajustes ---------- */
+/* Papéis de parede oficiais (media.js). Se o app.js ainda não os conhece, pinta direto. */
+const OFW = () => window.LEO_MEDIA?.walls || [];
+const paintOfficial = () => { const w = OFW().find(([k]) => k === window.OS.prefs.wall); if (!w) return; document.querySelectorAll(".wall").forEach((el) => { if (!el.style.backgroundImage) el.style.backgroundImage = `url(${w[2]})`; }); };
+window.addEventListener("load", () => setTimeout(() => { try { paintOfficial(); } catch { /* */ } }, 50));
 R.settings = (body) => {
   const P = window.OS.prefs;
   const render = () => {
     body.innerHTML = `<div class="set"><div class="set-id"><div class="boot-mark sm"><b>LEO</b><span>OS</span></div><p>Versão 6.0 “Mangue” · Palmetto Systems<br><span class="sub">Computação, do jeito de Leonida</span></p></div>
-    <h3>Papel de parede</h3><div class="set-walls">${[["dynamic", "Céu ao vivo"], ["motel", "Motel"], ["costa", "Costa"], ["brejo", "Brejo"], ["sunset", "Pôr do sol"]].map(([k, n]) => `<button data-wall="${k}" class="${P.wall === k ? "on" : ""}" aria-label="${n}"><span class="${k === "sunset" ? "sw-sun" : k === "dynamic" ? "sw-dyn" : ""}" style="${k !== "sunset" && k !== "dynamic" ? `background-image:url(${k}.jpg)` : ""}"></span>${n}</button>`).join("")}</div>
+    <h3>Papel de parede</h3><div class="set-walls">${[["dynamic", "Céu ao vivo"], ["motel", "Motel"], ["costa", "Costa"], ["brejo", "Brejo"], ["sunset", "Pôr do sol"]].map(([k, n]) => `<button data-wall="${k}" class="${P.wall === k ? "on" : ""}" aria-label="${n}"><span class="${k === "sunset" ? "sw-sun" : k === "dynamic" ? "sw-dyn" : ""}" style="${k !== "sunset" && k !== "dynamic" ? `background-image:url(${k}.jpg)` : ""}"></span>${n}</button>`).join("")}${OFW().map(([k, n, src]) => `<button data-wall="${k}" data-wsrc="${esc(src)}" class="${P.wall === k ? "on" : ""}" aria-label="${esc(n)} (imagem oficial)"><span style="background-image:url(${esc(src)})"></span>${esc(n)}</button>`).join("")}</div>${OFW().length ? `<p class="sub">Os quatro últimos são imagens oficiais © Rockstar Games.</p>` : ""}
     <h3>Sistema</h3><label class="set-row"><span>Sons do sistema</span><input type="checkbox" data-pref="sound" ${P.sound ? "checked" : ""}></label><label class="set-row"><span>Animação de inicialização</span><input type="checkbox" data-pref="boot" ${P.boot ? "checked" : ""}></label>
     <h3>Seus dados</h3><p class="sub">Notas, favoritos, progresso, pistas lidas e posts ficam só neste navegador.</p><button class="btn" data-wipe>Apagar meus dados</button>
-    <h3>Sobre</h3><p class="set-legal"><b>Projeto de fã não oficial.</b> Sem afiliação com a Rockstar Games ou a Take-Two Interactive. Grand Theft Auto, GTA VI, Leonida e marcas relacionadas pertencem aos seus donos. Nenhum logotipo, arte ou captura do jogo é usado. Fatos com fonte na Leonidapedia; sátira original nos demais sites.</p><button class="btn hot" data-go="about.lnd">Aviso legal completo</button> <button class="btn" data-go="leonidapedia.lnd/fontes">Fontes</button></div>`;
+    <h3>Sobre</h3><p class="set-legal"><b>Projeto de fã não oficial.</b> Sem afiliação com a Rockstar Games ou a Take-Two Interactive. Grand Theft Auto, GTA VI, Leonida e marcas relacionadas pertencem aos seus donos. ${window.LEO_MEDIA ? "Imagens oficiais © Rockstar Games, usadas sem fins lucrativos conforme a política da Rockstar para material dos jogos, sempre com crédito e link para a origem." : "Nenhum logotipo, arte ou captura do jogo é usado."} Fatos com fonte na Leonidapedia; sátira original nos demais sites.</p><button class="btn hot" data-go="about.lnd">Aviso legal completo</button> <button class="btn" data-go="leonidapedia.lnd/fontes">Fontes</button></div>`;
   };
   body.addEventListener("click", (e) => {
-    const w = e.target.closest("[data-wall]"); if (w) { P.wall = w.dataset.wall; window.OS.savePrefs(); window.OS.applyWall(); render(); }
+    const w = e.target.closest("[data-wall]"); if (w) { P.wall = w.dataset.wall; window.OS.savePrefs(); window.OS.applyWall(); paintOfficial(); render(); }
     const go = e.target.closest("[data-go]"); if (go) OS().browse(go.dataset.go);
     const wp = e.target.closest("[data-wipe]"); if (wp) { if (wp.dataset.sure) { try { Object.keys(localStorage).filter((k) => k.startsWith("leo:")).forEach((k) => localStorage.removeItem(k)); } catch { /* */ } OS().toast("Dados apagados. Leonida esqueceu você."); render(); } else { wp.dataset.sure = 1; wp.textContent = "Toque de novo para confirmar"; } }
   });
