@@ -928,7 +928,7 @@ function unlock() {
   if (!first) return;
   setTimeout(() => { const { C } = INVs(); notify({ app: "browser", from: "Leonida Oculta", text: `${C.cases.length} mistérios espalhados pela LeoNet. Pesquise na LeoBusca ou comece pelo fórum.`, open: "browser", arg: "leonidaoculta.lnd" }); }, 3500);
   ambient(); wake();
-  setTimeout(() => { const h = location.hash.slice(1); if (h.startsWith("web-")) openApp("browser", h.slice(4).replace(/--/g, "/")); else if (h.startsWith("map=")) openApp("map"); else if (!phone.matches) openApp("browser"); }, 450);
+  setTimeout(() => { const h = location.hash.slice(1); if (h.startsWith("web-")) openApp("browser", h.slice(4).replace(/--/g, "/")); else if (h.startsWith("map=")) openApp("map"); }, 450);
 }
 function wireLock(l) {
   let st = null, dragged = false;
