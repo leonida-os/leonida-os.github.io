@@ -535,3 +535,13 @@ mark.br-hit.on{background:#ff8a2a;outline:2px solid #ff8a2a}
 .lb-td-r small{color:#ea4335}.lb-td-p small{color:#4285f4}.lb-td-n small{color:#34a853}
 .lb-td b{font-size:15.5px;color:#1a0dab}
 .lb-td span{font-size:13.5px;line-height:1.45;color:#4d5156;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* confirmação ao fechar a última aba */
+.br-dlg{position:absolute;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.35);animation:brdlg .15s ease}
+@keyframes brdlg{from{opacity:0}}
+.br-dlg-box{width:min(340px,calc(100% - 32px));background:#202124;color:#e8eaed;border:1px solid #3c4043;border-radius:14px;padding:18px 20px 14px;box-shadow:0 18px 50px rgba(0,0,0,.5);font:14px/1.45 Archivo,sans-serif}
+.br-dlg-box b{font-size:16px}.br-dlg-box p{margin:6px 0 16px;color:#bdc1c6}
+.br-dlg-box div{display:flex;justify-content:flex-end;gap:8px}
+.br-dlg-box button{padding:8px 16px;border-radius:18px;border:1px solid #5f6368;background:none;color:#8ab4f8;font:600 13.5px Archivo,sans-serif;cursor:pointer}
+.br-dlg-box .br-dlg-yes{background:#8ab4f8;border-color:#8ab4f8;color:#202124}
+.br-dlg-box button:focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}

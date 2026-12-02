@@ -298,9 +298,21 @@ window.APP_RENDER.browser = (body, win, start) => {
     if (focus || !cur) { if (cur) cur.scroll = page.scrollTop; cur = t; go(raw); } else { t.hist = [resolve(raw)]; t.idx = 0; t.title = resolve(raw); drawTabs(); window.OS.toast("Aberto em nova aba"); }
   }
   function switchTab(i) { if (!tabs[i] || tabs[i] === cur) return; cur.scroll = page.scrollTop; cur = tabs[i]; show(cur.hist[cur.idx], true); }
+  const closed = [];
+  function askClose() {
+    if (body.querySelector(".br-dlg")) return;
+    const d = document.createElement("div"); d.className = "br-dlg";
+    d.innerHTML = `<div class="br-dlg-box" role="alertdialog" aria-modal="true" aria-labelledby="brdlgt"><b id="brdlgt">Fechar o navegador?</b><p>Esta é a última aba aberta. Fechar a aba fecha o navegador.</p><div><button type="button" class="br-dlg-no">Cancelar</button><button type="button" class="br-dlg-yes">Fechar</button></div></div>`;
+    body.appendChild(d); const yes = d.querySelector(".br-dlg-yes"); yes.focus();
+    const end = (ok) => { d.remove(); if (ok) { cur.hist = []; cur.idx = -1; saveSession(); window.OS.close?.("browser"); } };
+    d.querySelector(".br-dlg-no").onclick = () => end(false); yes.onclick = () => end(true);
+    d.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); end(false); } });
+    d.addEventListener("click", (e) => { if (e.target === d) end(false); });
+  }
   function closeTab(i) {
+    if (tabs.length === 1) { askClose(); return; }
     setTimeout(saveSession, 0);
-    if (tabs.length === 1) { cur.hist = []; cur.idx = -1; go(HOME); return; }
+    if (tabs[i]?.hist.length) { closed.push(tabs[i]); if (closed.length > 10) closed.shift(); }
     const wasCur = tabs[i] === cur; tabs.splice(i, 1);
     if (wasCur) { cur = tabs[Math.min(i, tabs.length - 1)]; show(cur.hist[cur.idx], true); } else drawTabs();
   }
@@ -363,6 +375,7 @@ window.APP_RENDER.browser = (body, win, start) => {
     f.dispatchEvent(new CustomEvent("site-submit", { bubbles: true }));
   });
   body.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "t") { e.preventDefault(); const t = closed.pop(); if (t) { tabs.push(t); cur = t; show(t.hist[t.idx], true); saveSession(); } return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "t") { e.preventDefault(); newTab(HOME); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "w") { e.preventDefault(); closeTab(tabs.indexOf(cur)); }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") { e.preventDefault(); input.focus(); }

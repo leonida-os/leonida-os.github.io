@@ -840,7 +840,7 @@ function minimizePhone(w, from) {
   afterHide(w); refreshInvCards();
 }
 
-window.OS = { open: openApp, home: goHome, toast, blip, store, prefs, savePrefs, applyWall, browse: (url) => openApp("browser", url), notify, lock: () => lockScreen(), applyPrefs };
+window.OS = { close: (id) => { const w = wins.get(id); if (w) closeApp(w); }, open: openApp, home: goHome, toast, blip, store, prefs, savePrefs, applyWall, browse: (url) => openApp("browser", url), notify, lock: () => lockScreen(), applyPrefs };
 
 /* ---------- cliques globais ---------- */
 const anyOverlay = () => spotOpen || !$("#ctx").hidden || !$("#sw").hidden || $("#center").classList.contains("on") || $("#cc").classList.contains("on");

@@ -85,7 +85,7 @@
 .nt-tools{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .nt-back{display:none!important}
 .nt-t{font:28px/1.2 Anton,sans-serif;border:0;background:none;color:#2b2111;margin:10px 0 6px;outline:none}
-.nt-b{flex:1;min-height:260px;border:0;background:repeating-linear-gradient(#fdf6e3 0 27px,#eadfc2 27px 28px);font:16px/28px Archivo,sans-serif;color:#2b2111;resize:none;outline:none}
+.nt-b{flex:1;min-height:260px;border:0;background:repeating-linear-gradient(#fdf6e3 0 27px,#eadfc2 27px 28px);background-attachment:local;padding:0;font:16px/28px Archivo,sans-serif;color:#2b2111;resize:none;outline:none}
 @media (max-width:820px){.nt{grid-template-columns:minmax(0,1fr)}.nt-list{border-right:0}.nt-ed{display:none}.nt.detail .nt-list{display:none}.nt.detail .nt-ed{display:flex}.nt-back{display:inline-flex!important}}
 
 /* ---------- photos ---------- */
