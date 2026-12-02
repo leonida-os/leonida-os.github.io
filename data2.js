@@ -67,9 +67,5 @@ P.extra.push(
   { url: "leonidapedia.lnd/goodtime-state", title: "The Goodtime State e Macca & Friends", text: "Macca jacaré rosa Chunkee peixe-boi WEAZEL colecionador Vice City Collection slogan festival álbum" },
 );
 
-/* mais sátira com base factual */
-L.news.push(
-  { id: "macca-audiencia", section: "Cultura", title: "Jacaré cor-de-rosa de desenho animado lidera audiência e jacarés de verdade pedem direitos de imagem", dek: "O sucesso de Macca na TV reacende a velha pergunta: quem lucra com o jacaré?", body: ["O desenho animado estrelado por um jacaré cor-de-rosa de óculos escuros é o programa mais visto do estado. O peixe-boi coadjuvante já tem fã-clube próprio.", "Em Grassrivers, guias de aerobarco relatam que turistas agora pedem para ver “um jacaré rosa”. Os jacarés locais, verdes e sem óculos, não estão gostando da comparação.", "A emissora não quis comentar. O caranguejo senhorio da série cobrou aluguel do repórter."], basis: "Macca & Friends é um desenho exibido na WEAZEL dentro do jogo.", src: MACCA, url: "viceherald.lnd/macca-audiencia" },
-  { id: "clima-bairro", section: "Natureza", title: "Chove em Little Cuba, faz sol em Ocean Beach, e meteorologista pede demissão", dek: "Clima de Leonida agora muda de bairro em bairro. As poças, por outro lado, ficam.", body: ["O instituto de meteorologia do estado admitiu que não consegue mais prever o tempo para Vice City inteira. A previsão oficial agora é emitida por quarteirão.", "Moradores relatam ter visto arco-íris, tempestade tropical e um jacaré tomando sol na mesma tarde, a menos de dois quilômetros de distância."], basis: "Clima localizado e persistente, com furacões, confirmado na capa da Game Informer.", src: KOT, url: "viceherald.lnd/clima-bairro" },
-);
+
 }

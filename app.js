@@ -38,20 +38,18 @@ const ICON = {
   mail: S('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
   stocks: S('<path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/>'),
   bell: S('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+  cases: S('<path d="M3 6h6l2 2h10v11H3z"/><circle cx="13" cy="13.5" r="2.8"/><path d="m15 15.5 2.6 2.6"/>'),
   tab: S('<path d="M12 5v14M5 12h14"/>'),
 };
 window.ICON = ICON;
 const APPS = {
+  cases: { name: "Investigações", label: "Casos", bg: "linear-gradient(140deg,#ff3d7f,#7a1c4a)", w: 1120, h: 760 },
   browser: { name: "Wavelength", label: "Navegador", bg: "linear-gradient(140deg,#ff3d7f,#ff9a3c)", w: 1060, h: 720 },
   map: { name: "Mapa de Leonida", label: "Mapa", bg: "linear-gradient(140deg,#19c9b6,#1b6fb5)", w: 980, h: 680 },
   people: { name: "Pessoas", label: "Pessoas", bg: "linear-gradient(140deg,#ffc861,#ff6b5b)", w: 860, h: 620 },
-  radio: { name: "Rádio LEO", label: "Rádio", bg: "linear-gradient(140deg,#8a3cff,#ff3d7f)", w: 460, h: 640 },
   notes: { name: "Notas", label: "Notas", bg: "linear-gradient(140deg,#ffe08a,#ffb347)", w: 760, h: 540 },
-  photos: { name: "Fotos", label: "Fotos", bg: "linear-gradient(140deg,#7fd8ff,#8a3cff)", w: 860, h: 600 },
   progress: { name: "Rumo aos 100%", label: "100%", bg: "linear-gradient(140deg,#3ddc84,#19a974)", w: 760, h: 640 },
   settings: { name: "Ajustes", label: "Ajustes", bg: "linear-gradient(140deg,#6b6380,#3a3350)", w: 640, h: 600 },
-  mail: { name: "GatorMail", label: "E-mail", bg: "linear-gradient(140deg,#2d8a45,#19c9b6)", w: 940, h: 620 },
-  stocks: { name: "Bolsa LNX", label: "Bolsa", bg: "linear-gradient(140deg,#0f2747,#2b5bff)", w: 900, h: 640 },
 };
 const tile = (id, cls = "") => `<span class="ic ${cls}" style="background:${APPS[id].bg}">${ICON[id]}</span>`;
 window.tile = tile;
@@ -88,22 +86,25 @@ function skyNow() {
   return `radial-gradient(circle at 70% 66%, ${c[2]}aa 0 9%, transparent 9.3%), linear-gradient(180deg, ${c[0]} 0%, ${c[1]} 45%, ${c[2]} 68%, ${c[3]} 68.3%, #0b0716 100%)`;
 }
 function applyWall() { $$(".wall").forEach((w) => { w.classList.toggle("sunset", prefs.wall === "sunset"); w.classList.toggle("dyn", prefs.wall === "dynamic"); w.style.backgroundImage = prefs.wall === "dynamic" ? skyNow() : WALLS[prefs.wall] || ""; }); }
-const order = ["browser", "mail", "map", "people", "radio", "stocks", "notes", "photos", "progress", "settings"];
-const dockApps = ["browser", "mail", "map", "radio"];
-const headlines = (LEO.news || []).slice(0, 3);
+const order = ["cases", "map", "browser", "people", "progress", "notes", "settings"];
+const dockApps = ["cases", "map", "browser", "people"];
+const INVs = () => { const C = window.LEO_CASES, st = window.LEO_INV?.state().cases || {}; const by = (k) => C.cases.filter((c) => (st[c.id]?.status || "novo") === k); return { C, done: by("resolvido"), going: by("andamento"), fresh: by("novo") }; };
+function invCard() { const { C, done, going, fresh } = INVs(); const nx = going[0] || fresh.slice().sort((a, b) => (a.min || 60) - (b.min || 60))[0]; const pct = Math.round(done.length / C.cases.length * 100); return `<div class="wcard inv-w"><h3>Investigações</h3><div class="inv-wbar"><i style="width:${pct}%"></i></div><p><b>${done.length}/${C.cases.length}</b> resolvidas · ${window.LEO_INV ? esc(window.LEO_INV.rank()) : ""}</p>${nx ? `<button data-opencase="${nx.id}"><small>${going.includes(nx) ? "Continuar" : "Sugestão"}</small>${esc(nx.title)}<small>${esc(nx.region)} · ~${nx.min || 60} min</small></button>` : ""}</div>`; }
+function refreshInvCards() { $$(".inv-w").forEach((e) => (e.outerHTML = invCard())); }
+window.LEO_REFRESH_INV = refreshInvCards;
 function build() {
   const now = new Date();
   root.insertAdjacentHTML("beforeend", `
   <div class="wall"></div>
   <div class="home" aria-label="Tela inicial">
     <button class="home-search" data-act="spot">${ICON.search}<span>Buscar em Leonida</span></button>
-    <div class="wcard"><div class="wx"><big data-temp>31°</big><p><b>Vice City</b><br><span data-wx>Úmido. Sempre.</span></p></div></div>
+    ${invCard()}
     <div class="grid">${order.map((id) => `<button data-open="${id}">${tile(id)}<span>${APPS[id].label}</span></button>`).join("")}</div>
   </div>
   <nav class="icons" aria-label="Área de trabalho">${order.map((id) => `<button class="dicon" data-open="${id}">${tile(id)}<span>${APPS[id].label}</span></button>`).join("")}</nav>
   <aside class="widget">
-    <div class="wcard"><h3>Tempo agora</h3><div class="wx"><big data-temp>31°</big><p><b>Vice City</b><br><span data-wx>Úmido. Sempre.</span></p></div></div>
-    <div class="wcard"><h3>Manchetes · Vice Herald</h3><ul>${headlines.map((n) => `<li><button data-go="${esc(n.url)}">${esc(n.title)}<small>${esc(n.dateLabel || n.date)}</small></button></li>`).join("") || "<li><small>Sem manchetes</small></li>"}</ul></div>
+    ${invCard()}
+    <div class="wcard"><h3>Lançamento</h3><p class="wrel">${esc(LEO.release?.date || "")}</p><button data-go="leonidapedia.lnd/jogo">Tudo sobre o jogo<small>Leonidapedia</small></button></div>
   </aside>
   <header class="bar">
     <button class="logo" data-open="settings" aria-label="Sobre o LEO OS"><b>LEO</b><span>OS</span></button>
@@ -126,11 +127,10 @@ function build() {
   <div class="toast" id="toast" role="status" aria-live="polite"></div>`);
   applyWall();
   tick(); setInterval(tick, 10000);
-  const wx = [["31°", "Úmido. Sempre."], ["29°", "Chance de chuva: sim"], ["33°", "Índice UV: perigoso"], ["30°", "Alerta de jacaré: moderado"]][now.getMinutes() % 4];
-  $$("[data-temp]").forEach((e) => (e.textContent = wx[0])); $$("[data-wx]").forEach((e) => (e.textContent = wx[1]));
 }
 function lockNotes() {
-  const n = LEO.lockNotes || [];
+  const { C, done, going, fresh } = INVs();
+  const n = [{ app: "cases", from: "Investigações", text: `${done.length} de ${C.cases.length} casos resolvidos.` + (going[0] ? ` Em andamento: ${going[0].title}.` : ` Sugestão: ${fresh[0]?.title || "—"}.`), when: "agora" }, { app: "map", from: "Mapa de Leonida", text: "Mapa real com zoom por blocos e pinos de cada investigação.", when: "novo" }];
   return n.map((x) => `<div class="ntf">${tile(x.app)}<div><b>${esc(x.from)}</b><p>${esc(x.text)}</p></div><small>${esc(x.when)}</small></div>`).join("");
 }
 function tick() {
@@ -188,7 +188,7 @@ function afterHide() {
   else focus(vis.sort((a, b) => b.el.style.zIndex - a.el.style.zIndex)[0]);
   syncDock();
 }
-function goHome() { wins.forEach((w) => w.el.classList.add("min")); afterHide(); }
+function goHome() { refreshInvCards(); wins.forEach((w) => w.el.classList.add("min")); afterHide(); }
 function syncDock() { $$(".dock button[data-open]").forEach((b) => b.classList.toggle("run", wins.has(b.dataset.open))); }
 function wire(w) {
   const el = w.el, tb = $(".tb", el);
@@ -241,24 +241,20 @@ function toggleCenter(force) {
   if (!c.hidden) { unread = 0; $("[data-badge]").hidden = true; drawCenter(); }
 }
 const AMBIENT = () => {
-  const L = LEO, pick = (a) => a[Math.floor(Math.random() * a.length)];
-  const c = pick(L.clout || []), n = pick(L.news || []);
-  return pick([
-    c && { app: "browser", from: "Clout · " + c[1], text: c[2], go: "clout.lnd" },
-    n && { app: "browser", from: "Vice Herald", text: n.title, go: n.url },
-    { app: "mail", from: "GatorMail", text: pick(["Nova mensagem: “Sua cotação GatorGuard foi negada”", "Nova mensagem: “Herdeiro de iate em Key Lento precisa da sua ajuda”", "Nova mensagem: “Resumo semanal da Leonidapedia”"]), open: "mail" },
-    { app: "stocks", from: "Bolsa LNX", text: pick(["CondoQuest (CNDQ) dispara após anunciar varanda à prova de furacão", "GatorGuard (GTRG) despenca: cliente pediu indenização por água", "Palmetto Systems (PLMT) sobe sem motivo aparente"]), open: "stocks" },
-    { app: "radio", from: "Rádio LEO", text: pick(["Sunset 88.7: bloco de synthwave sem intervalo agora", "Swamp Static: batidas lentas para esperar o aerobarco"]), open: "radio" },
-  ].filter(Boolean));
+  const { going, fresh } = INVs(), pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const c = going.length && Math.random() < 0.5 ? pick(going) : pick(fresh);
+  if (!c) return null;
+  return going.includes(c) ? { app: "cases", from: "Investigação em andamento", text: `${c.title} · ${c.region}. Ainda há pistas fechadas.`, open: "cases", arg: c.id } : { app: "cases", from: "Caso sugerido", text: `${c.title} · ${c.region} · ~${c.min || 60} min`, open: "cases", arg: c.id };
 };
 let ambT;
-function ambient() { clearTimeout(ambT); ambT = setTimeout(() => { if (!document.hidden) notify(AMBIENT()); ambient(); }, 45000 + Math.random() * 45000); }
+function ambient() { clearTimeout(ambT); ambT = setTimeout(() => { const n = AMBIENT(); if (!document.hidden && n) notify(n); ambient(); }, 180000 + Math.random() * 120000); }
 
 /* ---------- spotlight ---------- */
 const nrm = (s) => String(s).toLowerCase().normalize("NFD").replace(new RegExp("[\\u0300-\\u036f]", "g"), "");
 let spotSel = 0, spotItems = [];
 function spotIndex() {
   const out = Object.entries(APPS).map(([id, a]) => ({ kind: "App", title: a.label === a.name ? a.name : `${a.label} · ${a.name}`, icon: id, run: () => openApp(id) }));
+  (window.LEO_CASES?.cases || []).forEach((c) => out.push({ kind: "Caso", title: c.title, sub: c.region + " · " + c.id, text: (c.tags || []).join(" ") + " " + c.summary, icon: "cases", run: () => openApp("cases", c.id) }));
   (LEO.regions || []).forEach((r) => out.push({ kind: "Região", title: r.name, sub: r.tag, icon: "map", run: () => openApp("map", r.id) }));
   (LEO.people || []).forEach((p) => out.push({ kind: "Pessoa", title: p.name, sub: p.role, icon: "people", run: () => openApp("browser", "leonidapedia.lnd/personagens/" + p.id) }));
   (window.LEO_UTIL?.allPages() || []).forEach((p) => out.push({ kind: "Site", title: p.title, sub: p.url, text: p.text, icon: "browser", run: () => openApp("browser", p.url) }));
@@ -294,6 +290,7 @@ document.addEventListener("click", (e) => {
   const si = e.target.closest("[data-si]"); if (si) { spotGo(+si.dataset.si); return; }
   if (e.target.id === "spot") { spot(false); return; }
   const cn = e.target.closest("#center [data-n]"); if (cn) { toggleCenter(false); act(feed[+cn.dataset.n]); return; }
+  const oc = e.target.closest("[data-opencase]"); if (oc && !oc.closest(".wb")) { openApp("cases", oc.dataset.opencase); return; }
   const o = e.target.closest("[data-open]");
   if (o && !o.closest(".wb")) { openApp(o.dataset.open); return; }
   const g = e.target.closest("[data-go]");
@@ -324,12 +321,12 @@ setInterval(() => { if (prefs.wall === "dynamic") applyWall(); }, 60000);
 function unlock() {
   const l = $("#lock"); if (!l || l.classList.contains("gone")) return;
   l.classList.add("gone"); ac(); blip("ping");
-  setTimeout(() => notify({ app: "mail", from: "GatorMail", text: "Bem-vindo ao LEO OS. Você tem mensagens não lidas.", open: "mail" }), 4000);
+  setTimeout(() => { const { C } = INVs(); notify({ app: "cases", from: "Investigações", text: `${C.cases.length} casos verificados em guias, com pistas graduais. Comece pelo quadro.`, open: "cases" }); }, 3500);
   ambient();
-  setTimeout(() => { l.remove(); const h = location.hash.slice(1); if (h.startsWith("web-")) openApp("browser", h.slice(4).replace(/--/g, "/")); else if (!phone.matches) openApp("browser"); }, 450);
+  setTimeout(() => { l.remove(); const h = location.hash.slice(1); if (h.startsWith("web-")) openApp("browser", h.slice(4).replace(/--/g, "/")); else if (!phone.matches) openApp("cases"); }, 450);
 }
 function boot() {
-  const lines = ["Palmetto Systems BIOS 6.0 · Leonida", "Verificando umidade relativa… 97% (normal)", "Conectando à LeoNet via Tidewater Cable…", "Ignorando alerta de furacão…", "Pronto."];
+  const lines = ["LEO OS · projeto de fã, não oficial", "Carregando investigações verificadas…", "Carregando mapa de Leonida (GTADB · CC BY 4.0)…", "Carregando Leonidapedia…", "Pronto."];
   const log = $("#bootlog"); let i = 0;
   const step = setInterval(() => { log.textContent = lines[Math.min(i++, lines.length - 1)]; }, 380);
   const done = () => { clearInterval(step); const b = $("#boot"); if (!b) return; b.classList.add("gone"); setTimeout(() => b.remove(), 600); };

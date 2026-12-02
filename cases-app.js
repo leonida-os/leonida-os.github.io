@@ -22,7 +22,7 @@ function load() {
   return out;
 }
 let S = load();
-const save = () => st.set("inv", S);
+const save = () => { st.set("inv", S); window.LEO_REFRESH_INV?.(); };
 const cs = (id) => (S.cases[id] = S.cases[id] || { status: "novo", clues: 0, notes: "" });
 const solved = () => C().cases.filter((c) => S.cases[c.id]?.status === "resolvido");
 const rank = () => { const n = solved().length; return RANKS.filter(([k]) => n >= k).pop()[1]; };
@@ -34,7 +34,7 @@ const ACH = [
   ["Faro apurado", "Resolva um caso sem abrir nenhuma pista.", () => solved().some((c) => (S.cases[c.id].solvedWith ?? 9) === 0)],
   ["Estado inteiro", "Resolva casos em 4 regiões diferentes.", () => new Set(solved().map((c) => c.region)).size >= 4],
   ["Maratona", "Resolva um caso de 2 horas.", () => solved().some((c) => c.min >= 120)],
-  ["Ouvido atento", "Registre um avistamento de rumor.", () => Object.values(S.leads).some((l) => l.length)],
+  ["Sem atalhos", "Resolva 3 casos usando no máximo 1 pista em cada.", () => solved().filter((c) => (S.cases[c.id].solvedWith ?? 9) <= 1).length >= 3],
   ["Detetive de Leonida", "Resolva todas as investigações verificadas.", () => solved().length === C().cases.length],
 ];
 
@@ -63,7 +63,7 @@ R.cases = (body, win, arg) => {
     $(".inv-side").innerHTML = `<div class="inv-rank"><div class="inv-ring" style="--p:${pct}"><b>${n}<small>/${tot}</small></b></div><div><small>Sua patente</small><h2>${rank()}</h2><p>${nr ? `Faltam ${nr[0] - n} caso${nr[0] - n > 1 ? "s" : ""} para ${nr[1]}` : "Patente máxima"}</p></div></div>
       <div class="inv-card"><h3>Quanto tempo você tem hoje?</h3><div class="inv-time">${[[30, "30 min"], [60, "1 hora"], [120, "2 horas"]].map(([m, t]) => `<button data-sug="${m}">${t}</button>`).join("")}</div><div class="inv-sug" aria-live="polite"></div></div>
       <div class="inv-card"><h3>Região</h3><select class="inv-reg" aria-label="Filtrar por região"><option value="todas">Todas as regiões</option>${regions().map((r) => `<option ${F.region === r ? "selected" : ""}>${esc(r)}</option>`).join("")}</select><h3 style="margin-top:12px">Duração máxima</h3><div class="inv-time">${[[0, "Qualquer"], [30, "30 min"], [60, "1 h"]].map(([m, t]) => `<button data-time="${m}" class="${F.time === m ? "on" : ""}">${t}</button>`).join("")}</div></div>
-      <div class="inv-card"><h3>Conquistas · ${ach.filter((a) => a[2]).length}/${ach.length}</h3><ul class="inv-ach">${ach.map(([t, d, ok]) => `<li class="${ok ? "ok" : ""}"><b>${ok ? "★" : "☆"} ${t}</b><span>${d}</span></li>`).join("")}</ul></div>`;
+      <details class="inv-card inv-achd" ${matchMedia("(max-width:820px)").matches ? "" : "open"}><summary><h3>Conquistas · ${ach.filter((a) => a[2]).length}/${ach.length}</h3></summary><ul class="inv-ach">${ach.map(([t, d, ok]) => `<li class="${ok ? "ok" : ""}"><b>${ok ? "★" : "☆"} ${t}</b><span>${d}</span></li>`).join("")}</ul></details>`;
   }
   function chips() {
     const counts = { todos: C().cases.length, novo: 0, andamento: 0, resolvido: 0 };
@@ -91,7 +91,7 @@ R.cases = (body, win, arg) => {
       ${pre.length ? `<p class="inv-warn">Abra depois de resolver: ${pre.map((p) => `<button class="lnk" data-case="${p.id}">${esc(p.title)}</button>`).join(", ")}.</p>` : ""}
       <p class="inv-prem">${esc(c.summary)}</p>
       <h3>Pistas</h3><p class="inv-hint">Abra uma de cada vez. Quanto menos pistas, mais estrelas no fim.</p>
-      <ol class="inv-clues">${c.clues.map((cl, i) => i < s.clues ? `<li class="open"><b>${i === c.clues.length - 1 ? "Solução" : "Pista " + (i + 1)}</b><p>${esc(cl)}</p></li>` : i === s.clues ? `<li><button class="inv-reveal" data-rev="${i}">${i === c.clues.length - 1 ? "Revelar a solução completa" : `Abrir pista ${i + 1}`}</button>${i === c.clues.length - 1 ? `<small>Contém códigos e o desfecho.</small>` : ""}</li>` : `<li class="lock"><b>${i === c.clues.length - 1 ? "Solução" : "Pista " + (i + 1)}</b><p>Bloqueada</p></li>`).join("")}</ol>
+      <ol class="inv-clues">${c.clues.map((cl, i) => i < s.clues ? `<li class="open"><b>${i === c.clues.length - 1 ? "Solução" : "Pista " + (i + 1)}</b><p>${esc(cl)}</p></li>` : i === s.clues ? `<li><button class="inv-reveal" data-rev="${i}">${i === c.clues.length - 1 ? "Revelar a solução completa" : `Abrir pista ${i + 1}`}</button>${i === c.clues.length - 1 ? `<small>Contém códigos e o desfecho.</small>` : ""}</li>` : `<li class="lk"><b>${i === c.clues.length - 1 ? "Solução" : "Pista " + (i + 1)}</b><p>Bloqueada</p></li>`).join("")}</ol>
       <h3>Suas anotações</h3><textarea class="inv-notes" aria-label="Anotações do caso" placeholder="Hipóteses, horários do jogo, o que já conferiu…">${esc(s.notes)}</textarea>
       <div class="inv-acts">${s.status === "resolvido" ? `<span class="inv-done">Resolvido com ${s.solvedWith} pista${s.solvedWith === 1 ? "" : "s"} · ${"★".repeat(stars(c))}</span><button class="btn" data-act2="reopen">Reabrir</button>` : `<button class="btn hot" data-act2="solve">Resolvi no jogo</button>${s.status === "novo" ? `<button class="btn" data-act2="start">Começar investigação</button>` : ""}`}<button class="btn" data-map="${sceneFor(c.region)}">Ver no mapa</button></div>
       <p class="inv-src">Fonte: ${(Array.isArray(c.src) ? c.src : [c.src]).filter(Boolean).map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(SRC(u))} ↗</a>`).join(" · ")}</p>${(c.tags || []).length ? `<p class="inv-tags">${c.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</p>` : ""}</div>`;

@@ -111,61 +111,6 @@ window.LEO = {
   inspirations: [["Leonida", "Flórida"], ["Vice City", "Miami"], ["Vice-Dale", "Miami-Dade"], ["Ocean Beach", "Miami Beach / Ocean Drive"], ["Little Cuba", "Little Havana"], ["PortViceCity", "PortMiami"], ["Leonida Keys", "Florida Keys"], ["Key Lento", "Key Largo"], ["Grassrivers", "Everglades"], ["Port Gellhorn", "“Forgotten Coast” do Golfo"], ["Ambrosia / Allied Crystal", "Clewiston e a U.S. Sugar"], ["Mount Kalaga", "Montanhas do sul dos Apalaches"]],
 };
 
-/* ---------- conteúdo satírico original (dentro do universo) ---------- */
-const H = (id, section, title, dek, body, basis, src, img) => ({ id, section, title, dek, body, basis, src, img, url: "viceherald.lnd/" + id });
-LEO.news = [
-  H("estado-vira-assunto", "Cidade", "Leonida vira assunto no mundo inteiro e moradores perguntam por quê", "Estrangeiros chegam esperando glamour. Encontram glamour, umidade e um jacaré na piscina do condomínio.",
-    ["Desde 19 de novembro, Leonida não sai das conversas. O fenômeno pegou a prefeitura de Vice City de surpresa: o secretário de Turismo disse ao Herald que a cidade “sempre foi exatamente assim” e que não entende a comoção.",
-     "Os números impressionam até quem mora aqui. Analistas de fora falam em dezenas de milhões de pessoas visitando o estado em poucos dias. Na Ocean Beach, um vendedor de água de coco afirma ter visto o mesmo turista atravessar a avenida correndo pelo menos quarenta vezes.",
-     "A Associação de Moradores de Little Cuba pede apenas que os visitantes respeitem a fila da panadería. “Pode roubar carro, mas fila é fila”, declarou a presidente da entidade."],
-    "GTA VI foi lançado em 19/11/2026 com vendas recordes.", [WIKI, AJ], "motel.jpg"),
-  H("allied-crystal-recorde", "Economia", "Allied Crystal bate recorde e Ambrosia comemora com fila no posto", "A refinaria segue como maior empregadora do interior. A gangue de motoqueiros segue como maior fornecedora de todo o resto.",
-    ["A refinaria de açúcar Allied Crystal anunciou mais um trimestre de produção recorde. Em nota, a diretoria agradeceu aos trabalhadores, ao clima e “à ausência de fiscalização ambiental digna do nome”.",
-     "No centro de Ambrosia, o clima é de festa contida. Um morador explicou que a cidade tem valores à moda antiga: “Aqui a gente trabalha, vai à igreja e não pergunta de onde vem o dinheiro do vizinho”.",
-     "Procurado, o clube de motoqueiros local respondeu que não comenta assuntos econômicos, mas mandou avisar que a rodovia continua sendo deles aos sábados."],
-    "Texto oficial: Allied Crystal dá os empregos; a gangue local, quase todo o resto.", [OIL, WK("ambrosia")]),
-  H("gellhorn-starlet", "Turismo", "Port Gellhorn tenta reconquistar veranistas: “A piscina está vazia de propósito”", "Motéis, atrações fechadas e shoppings vazios formam o que a prefeitura chama de “charme autêntico”.",
-    ["A Câmara de Comércio de Port Gellhorn lançou nova campanha para trazer de volta os turistas que, nos anos 80, lotavam a costa. O slogan aprovado, “Viva no limite”, venceu a alternativa “Pelo menos não é pior”.",
-     "No Starlet Motel, a gerência garante que todos os quartos têm ar-condicionado, desde que o hóspede defina ar-condicionado de forma flexível.",
-     "Comerciantes pedem aos visitantes que tragam o próprio energético de posto. Segundo a Câmara, o estoque local é consumido inteiro pelos moradores antes do almoço."],
-    "Texto oficial: “a costa esquecida”, de motéis baratos e atrações fechadas.", [OIL, WK("port-gellhorn")], "recorte.jpg"),
-  H("grassrivers-predadores", "Natureza", "Guarda-parques lembram: o jacaré não é o bicho mais perigoso de Grassrivers", "A recomendação oficial é desconfiar de tudo o que se move nos mangues, incluindo outros turistas.",
-    ["O serviço de parques de Grassrivers publicou nova cartilha para visitantes. O primeiro item é simples: não abrace os jacarés. O segundo é mais vago: “há predadores bem mais perigosos”. A cartilha não especifica quais.",
-     "Questionado, um guia de aerobarco olhou demoradamente para o horizonte antes de responder que “depende da noite”.",
-     "O Herald tentou ouvir os jacarés, que não se manifestaram."],
-    "Texto oficial: os jacarés são a atração mais famosa, mas há predadores mais perigosos.", [OIL, WK("grassrivers")], "brejo.jpg"),
-  H("portvicecity-cruzeiros", "Economia", "PortViceCity confirma título de capital mundial dos cruzeiros", "Navios do tamanho de bairros atracam toda manhã. Os bairros de verdade aguardam o mesmo investimento.",
-    ["O porto de Vice City voltou a reivindicar o título de capital mundial dos cruzeiros. Os navios, cada um com mais piscinas que a Zona Norte inteira, despejam milhares de visitantes por dia nas lojas de lembrança do centro.",
-     "A autoridade portuária celebrou o resultado com uma queima de fogos que, segundo vizinhos, durou mais que o recesso parlamentar."],
-    "Guias descrevem PortViceCity como “capital mundial dos cruzeiros”.", WK("vice-city")),
-  H("dupla-viral", "Cultura", "Dupla de rap de Vice City soma milhões de visualizações; vizinhos somam reclamações", "Clipes gravados no celular viralizam antes de o refrão terminar.",
-    ["A ascensão de uma dupla de rap local, contratada pela Only Raw Records, virou estudo de caso em agências de publicidade. “Vídeo viral, refrão viral”, resume uma executiva que pediu para não ser identificada.",
-     "No prédio onde os clipes são gravados, o síndico instalou uma placa pedindo silêncio depois das 22h. A placa já tem 2 milhões de visualizações."],
-    "Real Dimez, da Only Raw Records: “Viral videos. Viral hooks.”", OIL),
-  H("kalaga-caca", "Esporte", "Abre a temporada em Mount Kalaga; ursos não foram consultados", "Caçadores, pescadores e jipeiros disputam as mesmas trilhas do parque.",
-    ["O Parque Nacional de Mount Kalaga abriu a temporada com recorde de licenças emitidas. A administração lembra que as trilhas off-road são de mão dupla, embora poucos motoristas pareçam saber disso.",
-     "Um grupo de pescadores reclamou que os peixes do rio Kalaga “estão mais espertos este ano”. A guarda-florestal respondeu que os pescadores estão menos."],
-    "Texto oficial: caça, pesca e trilhas off-road no norte do estado.", [OIL, GI6], "costa.jpg"),
-  H("keys-estaleiro", "Polícia", "Keys: estaleiro familiar nega tudo, inclusive perguntas que ninguém fez", "Fiscalização da costa diz que só queria saber o horário de funcionamento.",
-    ["Um estaleiro tradicional das Leonida Keys recebeu a visita de rotina da fiscalização costeira na última semana. Segundo o relatório, o proprietário negou envolvimento em quatro atividades diferentes antes que o fiscal tivesse tempo de se apresentar.",
-     "O dono, que gosta de um drinque cremoso ao pôr do sol, afirmou ao Herald que o barco estacionado nos fundos “sempre esteve lá” e “sempre foi desse tamanho”."],
-    "Brian Heder mantém um estaleiro nas Keys; “Nothing better than a Mudslide at sunset.”", OIL),
-];
-LEO.clout = [
-  ["ocean.b.queen", "Marisol ☀", "terceira vez essa semana que um cara de cueca passa correndo na frente do meu stories. Ocean Beach não decepciona", "11 min", 330, "Ocean Beach, 7h da manhã. Um homem de cueca corre atrás de um patinete.", 18400],
-  ["gatorwatch_lnd", "Gator Watch Leonida", "LEMBRETE: jacaré na piscina não é atração do condomínio. Não alimente. Não faça live. Ok, faça live, mas de longe.", "24 min", 140, "Jacaré tomando sol numa piscina de condomínio em Vice City", 92100],
-  ["cal_listens", "a frequência", "ouvindo a guarda costeira de novo. alguém sabe o que é “pacote molhado” no código deles? pergunta pra um amigo", "41 min", 170, "", 312],
-  ["kalaga.outdoors", "Kalaga Outdoors", "Trilha 6 fechada por excesso de lama. Trilha 7 fechada por excesso de gente que ignorou a trilha 6.", "1 h", 100, "", 2300],
-  ["gellhorn.forever", "Port Gellhorn Raiz", "o neon do motel voltou a acender!!! só a letra M mas já é alguma coisa", "2 h", 15, "Letreiro de motel com apenas o M aceso à noite", 5700],
-  ["little.cuba.bakery", "Panadería La Esquina", "Pastelitos de guava saindo agora. Fila começa na porta e termina em Ambrosia.", "2 h", 40, "", 8800],
-  ["vicecity.traffic", "Trânsito VC", "Acidente na ponte de Catalan Bay. Motorista alega que a culpa foi do flamingo.", "3 h", 200, "Carro esportivo atravessado na ponte, flamingo de plástico no capô", 44100],
-  ["keylento.realtor", "Imóveis das Keys", "Casa pé na areia, vista pro mar, garagem pra barco. Vizinhança tranquila (não pergunte sobre os vizinhos).", "5 h", 180, "", 410],
-  ["allied.proud", "Orgulho Allied", "40 anos de refinaria! obrigado Ambrosia por adoçar a vida de Leonida 🍬", "6 h", 50, "", 1200],
-  ["swamp.tours.ray", "Ray do Aerobarco", "passeio das 18h confirmado. traga repelente, colete e um testamento atualizado", "8 h", 95, "Aerobarco em alta velocidade num canal entre mangues", 6900],
-];
-LEO.lockNotes = [
-  { app: "browser", from: "Vice Herald", text: LEO.news[0].title, when: "agora" },
-  { app: "browser", from: "Clout · Gator Watch Leonida", text: "LEMBRETE: jacaré na piscina não é atração do condomínio.", when: "24 min" },
-  { app: "radio", from: "Rádio LEO", text: "Sunset 88.7 está no ar. A umidade também.", when: "1 h" },
-];
+LEO.news = []; LEO.clout = []; LEO.lockNotes = [];
+
 }
