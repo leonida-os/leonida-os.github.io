@@ -576,6 +576,8 @@ function notify(n) {
   const badge = $("[data-badge]"); badge.hidden = false; badge.textContent = unread > 9 ? "9+" : unread;
   if (!$("#center").classList.contains("on")) drawCenter(); else drawCenter();
   if (prefs.dnd) return;
+  /* com um painel aberto (central, controle) o aviso já está à vista na central: sem faixa por trás */
+  if (document.querySelector(".panel.on")) return;
   const b = document.createElement("button");
   b.className = "banner" + (isAch(n) ? " gold" : ""); b.innerHTML = `${tile(n.app)}<span><b>${esc(n.from)}</b><span>${esc(n.text)}</span></span><small>agora</small>`;
   let gone = false;

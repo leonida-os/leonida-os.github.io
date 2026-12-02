@@ -92,7 +92,7 @@ function mapsPage(q) {
 const LG = ["#4285f4", "#ea4335", "#fbbc05", "#4285f4", "#34a853", "#ea4335", "#fbbc05"];
 const lbLogo = (sm) => `<span class="lb-logo${sm ? " sm" : ""}" aria-label="Leoogle">${[..."Leoogle"].map((c, i) => `<i style="color:${LG[i]}">${c}</i>`).join("")}</span>`;
 const SRCH = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-const lbForm = (q = "", big) => `<form class="lb-q${big ? " big" : ""}" data-search role="search"><span class="lb-qi">${SRCH}</span><input name="q" value="${esc(q)}" aria-label="Buscar na LeoNet" placeholder="${big ? "Pesquise no Leoogle ou digite um endereço .lnd" : ""}" autocomplete="off" spellcheck="false"><button aria-label="Buscar">${big ? "Buscar" : SRCH}</button></form>`;
+const lbForm = (q = "", big) => `<form class="lb-q${big ? " big" : ""}" data-search role="search"><span class="lb-qi">${SRCH}</span><input name="q" value="${esc(q)}" aria-label="Buscar na LeoNet" placeholder="${big ? (matchMedia("(max-width:420px)").matches ? "Pesquise ou digite um .lnd" : "Pesquise no Leoogle ou digite um endereço .lnd") : ""}" autocomplete="off" spellcheck="false"><button aria-label="Buscar">${big ? "Buscar" : SRCH}</button></form>`;
 const POP = ["Vice City", "hotel abandonado", "Fleeca", "farol", "troféus", "lançamento", "Port Gellhorn"];
 
 site("leoogle.lnd", {

@@ -61,7 +61,7 @@ R.map = (body, win, arg) => {
         <label>Opacidade <input type="range" data-ov="op" min="0" max="1" step=".05"></label><label>Escala <input type="range" data-ov="sc" min=".5" max="1.6" step=".005"></label><label>Horizontal <input type="range" data-ov="dx" min="-150" max="150" step="1"></label><label>Vertical <input type="range" data-ov="dy" min="-150" max="150" step="1"></label><button class="btn" data-ovreset>Restaurar ajuste</button></div>
     </div>
     <aside class="lm-side lmx-side"><button class="lmx-grip" data-tool="panel" aria-expanded="false"><i></i><span>Painel do mapa</span></button><div class="lmx-sbody" aria-live="polite"></div></aside>
-    <p class="lm-attr">Mapa base e lugares: <a href="https://map.gtadb.org" target="_blank" rel="noopener noreferrer">GTA VI Map Tiles &amp; Landmarks Data — GTADB.ORG &amp; GTA VI Mapping Community</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · reconstrução de fãs, recortada e resumida. Pode diferir do jogo.</p></div>`;
+    <p class="lm-attr">Mapa base e lugares: <a href="https://map.gtadb.org" target="_blank" rel="noopener noreferrer">GTA VI Map Tiles &amp; Landmarks Data — GTADB.ORG &amp; GTA VI Mapping Community</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · tiles modificados nos estilos alternativos · reconstrução de fãs, recortada e resumida. Pode diferir do jogo.</p></div>`;
   const $ = (q) => body.querySelector(q);
   const root = $(".lmap"), view = $(".lm-view"), tilesEl = $(".lm-tiles"), marks = $(".lm-marks"), svgEl = $(".lmx-svg"), sbody = $(".lmx-sbody"), uimg = $(".lm-user");
   const qIn = $(".lmx-q"), resEl = $(".lmx-res"), card = $(".lmx-card"), tip = $(".lmx-tip"), coordEl = $(".lm-coord");
@@ -72,6 +72,8 @@ R.map = (body, win, arg) => {
   const catOff = new Set(store.get("mapcat", []));
   let pins = store.get("mappins", []); if (!Array.isArray(pins)) pins = [];
   let s = 1, cx = 415, cy = 490, W = 0, H = 0, raf = 0, sel = null, mode = "home", hit = null, measure = false, ruler = { a: null, b: null, h: null }, cardKind = null, saveT = 0;
+  const estilos = { original: "Original", claro: "Claro", escuro: "Escuro", realista: "Realista", tatico: "Tático", cad: "CAD/planta" };
+  let estilo = store.get("mapestilo", "original"); if (!Object.hasOwn(estilos, estilo)) estilo = "original";
   const cache = new Map();
   const OVD = { op: 0.6, sc: 1, dx: 0, dy: 0 };
   let ov = { ...OVD, ...store.get("mapov", {}) };
@@ -86,8 +88,8 @@ R.map = (body, win, arg) => {
 
   /* ---------- tiles ---------- */
   function tile(z, k) {
-    const id = z + "/" + k; let im = cache.get(id);
-    if (!im) { im = new Image(); im.decoding = "async"; im.alt = ""; im.draggable = false; im.className = "lm-t"; im.onload = () => im.classList.add("ok"); im.src = `tiles/${z}/${k}.jpg`; cache.set(id, im); }
+    const id = estilo + "/" + z + "/" + k; let im = cache.get(id);
+    if (!im) { im = new Image(); im.decoding = "async"; im.alt = ""; im.draggable = false; im.className = "lm-t"; im.onload = () => im.classList.add("ok"); im.src = `${estilo === "original" ? "tiles" : "tiles-" + estilo}/${z}/${k}.jpg`; cache.set(id, im); }
     return im;
   }
   function drawLevel(z, frag) {
@@ -374,10 +376,13 @@ R.map = (body, win, arg) => {
   const LAYS = [["cases", "Mistérios"], ["places", "Lugares"], ["hoods", "Bairros"], ["mine", "Meus pinos"], ["user", "Meu mapa"]];
   function syncLay() {
     $(".lmx-lay").innerHTML = LAYS.map(([k, t]) => `<button data-lay="${k}" class="${lay[k] ? "on" : ""}" aria-pressed="${!!lay[k]}">${t}</button>`).join("");
+    $(".lmx-lay").insertAdjacentHTML("beforeend", `<label style="display:inline-flex;align-items:center;gap:4px">Estilo <select data-estilo aria-label="Estilo do mapa">${Object.entries(estilos).map(([k, nome]) => `<option value="${k}"${k === estilo ? " selected" : ""}>${nome}</option>`).join("")}</select></label>`);
     $(".lmx-ov").hidden = !lay.user;
     const { user, ...keep } = lay; store.set("maplay", keep);
     draw();
   }
+
+  $(".lmx-lay").addEventListener("change", (e) => { if (!e.target.matches("[data-estilo]") || !Object.hasOwn(estilos, e.target.value)) return; estilo = e.target.value; store.set("mapestilo", estilo); draw(); });
 
   /* ---------- painel lateral ---------- */
   const casesIn = (rid) => C.cases.filter((c) => { const g = REG[rid]; if (!c.at || !g) return false; const near = Object.entries(REG).map(([id, q]) => [id, Math.hypot(q[0] - c.at[0], q[1] - c.at[1])]).sort((a, b) => a[1] - b[1])[0][0]; return near === rid; });
