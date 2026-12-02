@@ -292,5 +292,5 @@ table{color:inherit;font:inherit}
 @media (max-height:560px){.lock .notes-stack{display:none}.lk-hint{display:none}}
 /* instalado como app: o aparelho já mostra relógio, bateria e wifi; o navegador web mantém os do LEO OS */
 .installed .bar .tray-clock,.installed .bar .tray-sys{display:none}.installed .bar .tray{justify-content:flex-end;gap:6px}
-/* iPhone instalado: a altura "100%" não conta a faixa do indicador de início; usa a altura real da tela */
-html.installed,html.installed body{height:100lvh;min-height:calc(100% + env(safe-area-inset-top))}.installed .os{bottom:auto;height:100lvh;min-height:calc(100% + env(safe-area-inset-top))}
+/* iPhone instalado: o OS fica na área segura (dock e rodapés visíveis); a faixa que sobra mostra o papel de parede */
+html.installed{height:100lvh;background:linear-gradient(rgba(11,7,22,.55),rgba(11,7,22,.55)),var(--wallimg,linear-gradient(180deg,#5b1d6b,#140a22)) center/cover no-repeat,var(--night)}html.installed body{background:transparent}

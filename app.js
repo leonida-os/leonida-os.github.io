@@ -160,7 +160,7 @@ function skyNow() {
   const c = K[i][1];
   return `radial-gradient(circle at 70% 66%, ${c[2]}aa 0 9%, transparent 9.3%), linear-gradient(180deg, ${c[0]} 0%, ${c[1]} 45%, ${c[2]} 68%, ${c[3]} 68.3%, #0b0716 100%)`;
 }
-function applyWall() { $$(".wall").forEach((w) => { w.classList.toggle("sunset", prefs.wall === "sunset"); w.classList.toggle("dyn", prefs.wall === "dynamic"); w.style.backgroundImage = prefs.wall === "dynamic" ? skyNow() : WALLS[prefs.wall] || ""; }); }
+function applyWall() { const wi = prefs.wall === "dynamic" ? skyNow() : WALLS[prefs.wall]; if (wi) document.documentElement.style.setProperty("--wallimg", wi); else document.documentElement.style.removeProperty("--wallimg"); $$(".wall").forEach((w) => { w.classList.toggle("sunset", prefs.wall === "sunset"); w.classList.toggle("dyn", prefs.wall === "dynamic"); w.style.backgroundImage = prefs.wall === "dynamic" ? skyNow() : WALLS[prefs.wall] || ""; }); }
 function applyPrefs() {
   root.classList.toggle("still", !!prefs.still);
   $$("[data-cc]").forEach((b) => { const k = b.dataset.cc; if (k in prefs) { b.classList.toggle("on", !!prefs[k]); b.setAttribute("aria-pressed", !!prefs[k]); } });
