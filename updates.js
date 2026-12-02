@@ -6,6 +6,9 @@ window.LEO_UPDATES = [
     "A turma das Rialto Islands achou uma garagem escondida no prédio mais ao norte das ilhas. Lá dentro, uma pintura de Ayauhtéotl, a figura da máscara de jade amaldiçoada daquela velha história do faroeste com mortos-vivos.",
     "Ninguém sabe quem pendurou. Se passar por lá, olhe com calma e conte no fórum.",
     "No Leoogle Maps, as lojas agora podem ser marcadas como visitadas, e as Ammu-Nation aparecem todas no mapa.",
+    "Leoogle Maps ganhou colecionáveis e atividades: pacotes, meteoritos, cartas, tesouros, saltos, pesca e mais de 3 mil pontos para marcar.",
+    "Na Leonidapedia, todo lugar citado abre no mapa, com 🚪 quando dá para entrar.",
+    "Novo: LeoLinks (leolinks.lnd), o diretório de todos os sites da LeoNet. Os escondidos aparecem conforme você os encontra.",
   ], src: [["KeenGamer · Undead Nightmare easter egg", "https://www.keengamer.com/articles/news/gta-6-players-discover-hidden-undead-nightmare-easter-egg/"]], myst: [] },
   { d: "2026-12-02", t: "A trilha de Justice chega no dia 11", items: [
     "Em 11 de dezembro sai Grand Theft Auto VI: Original Score, a trilha instrumental da dupla francesa Justice (Gaspard Augé e Xavier de Rosnay): 30 faixas em CD, vinil e streaming.",

@@ -35,6 +35,9 @@ R.map = (body, win, arg) => {
   const L = window.LEO, C = window.LEO_CASES || { cases: [] }, INV = () => window.LEO_INV?.state() || { cases: {} };
   const PL = window.LEO_PLACES || [];
   const PO = window.LEO_POIS || { cats: {}, list: [], nums: [], src: [] }; let poiCat = null;
+  const CO = window.LEO_COLLECT || { kinds: [], src: [] }; let colKind = null;
+  const colMeta = (k) => CO.kinds.find((x) => x[0] === k);
+  const colLoad = (k) => new Promise((ok) => { if (window.LEO_COL?.[k]) return ok(window.LEO_COL[k]); const sc = document.createElement("script"); sc.src = "collect/" + k + ".js"; sc.onload = () => ok(window.LEO_COL?.[k] || []); sc.onerror = () => ok([]); document.head.appendChild(sc); });
   const poiSrc = (ix) => (ix || []).map((i) => PO.src[i]).filter(Boolean).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)} ↗</a>`).join(" · ");
   const caseSt = (id) => window.LEO_TRAIL?.status?.(id) || "novo";
   body.innerHTML = `<div class="lmap lmx">
@@ -146,12 +149,18 @@ R.map = (body, win, arg) => {
     placesLayer(out);
     if (lay.mine) for (const p of pins) { const [x, y] = gScr(p.x, p.y); if (off(x, y)) continue; out.push(`<button class="lmx-my" data-my="${esc(p.id)}" style="--c:${esc(p.c || COLORS[0])};transform:translate3d(${x}px,${y}px,0)" aria-label="Marcador: ${esc(p.n)}"><i>${esc(p.ic || "★")}${TX}</i>${s >= 2 ? `<span>${esc(p.n)}</span>` : ""}</button>`); }
     const casePins = [];
-    if (lay.cases && !poiCat) for (const c of C.cases) { if (!c.at) continue; const k = caseSt(c.id); if (!stOn.has(k)) continue; const [x, y] = gScr(...c.at); if (off(x, y)) continue; casePins.push({ x, y, at: c.at, h: `<button class="lm-pin ${c.exact ? "" : "approx"}" data-case="${c.id}" style="--c:${ST[k]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(c.title)} (${STN[k].toLowerCase()})"><i>${k === "resolvido" ? "✓" : "?"}</i>${s >= 4 ? `<span>${esc(c.title)}</span>` : ""}</button>` }); }
+    if (lay.cases && !poiCat && !colKind) for (const c of C.cases) { if (!c.at) continue; const k = caseSt(c.id); if (!stOn.has(k)) continue; const [x, y] = gScr(...c.at); if (off(x, y)) continue; casePins.push({ x, y, at: c.at, h: `<button class="lm-pin ${c.exact ? "" : "approx"}" data-case="${c.id}" style="--c:${ST[k]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(c.title)} (${STN[k].toLowerCase()})"><i>${k === "resolvido" ? "✓" : "?"}</i>${s >= 4 ? `<span>${esc(c.title)}</span>` : ""}</button>` }); }
     /* agrupa mistérios próximos (zoom afastado): círculo com número; tocar aproxima */
     if (s < 3.2) { const R2 = 34, groups = []; for (const p of casePins) { const g = groups.find((g) => Math.hypot(g.x - p.x, g.y - p.y) < R2); if (g) { g.list.push(p); } else groups.push({ x: p.x, y: p.y, list: [p] }); }
       for (const g of groups) { if (g.list.length === 1) { out.push(g.list[0].h); continue; } const gx = g.list.reduce((n, p) => n + p.at[0], 0) / g.list.length, gy = g.list.reduce((n, p) => n + p.at[1], 0) / g.list.length; out.push(`<button class="lm-clu" data-clu="${gx},${gy}" style="transform:translate3d(${g.x}px,${g.y}px,0)" aria-label="${g.list.length} mistérios aqui, toque para aproximar">${g.list.length}</button>`); } }
     else for (const p of casePins) out.push(p.h);
     if (poiCat) PO.list.forEach((p, i) => { if (p[0] !== poiCat || p[4] == null) return; const [x, y] = gScr(p[4], p[5]); if (off(x, y)) return; const c = PO.cats[p[0]]; out.push(`<button class="lmx-poi${p[7] ? " ap" : ""}${vis.has(vkey(p)) ? " v" : ""}" data-poigo="${i}" style="--c:${c[1]};transform:translate3d(${x}px,${y}px,0)" aria-label="${esc(p[1])}" title="${esc(p[1])}">${c[2]}${TX}</button>`); });
+    if (colKind && window.LEO_COL?.[colKind]) { const m = colMeta(colKind), pts = [];
+      window.LEO_COL[colKind].forEach((r, i) => { const [x, y] = gScr(r[0], r[1]); if (off(x, y)) return; pts.push({ x, y, i, v: vis.has("c:" + colKind + ":" + r[5]) }); });
+      const one = (p) => `<button class="lmx-poi lmx-col${p.v ? " v" : ""}" data-colgo="${p.i}" style="--c:${m[4]};transform:translate3d(${p.x}px,${p.y}px,0)" title="${esc(window.LEO_COL[colKind][p.i][2])}">${m[3]}</button>`;
+      if (s < 3.2 && pts.length > 40) { const groups = []; for (const p of pts) { const g = groups.find((g) => Math.hypot(g.x - p.x, g.y - p.y) < 30); if (g) g.list.push(p); else groups.push({ x: p.x, y: p.y, list: [p] }); }
+        for (const g of groups) { if (g.list.length === 1) { out.push(one(g.list[0])); continue; } const rr = g.list.map((p) => window.LEO_COL[colKind][p.i]); out.push(`<button class="lm-clu lmx-cclu" style="--c:${m[4]};transform:translate3d(${g.x}px,${g.y}px,0)" data-clu="${rr.reduce((n, r) => n + r[0], 0) / rr.length},${rr.reduce((n, r) => n + r[1], 0) / rr.length}">${g.list.length}</button>`); } }
+      else pts.forEach((p) => out.push(one(p))); }
     if (hit) { const [x, y] = gScr(hit.x, hit.y); out.push(`<div class="lmx-hit" style="transform:translate3d(${x}px,${y}px,0)"><i></i>${hit.label ? `<span>${esc(hit.label)}</span>` : ""}</div>`); }
     /* régua */
     let svg = "";
@@ -244,7 +253,7 @@ R.map = (body, win, arg) => {
     const p = PL[i]; if (!p) return; const c = CAT[p[5]] || CAT.outro;
     let kind = c[0]; try { const k = window.LEO_PLACE_INFO?.kind?.(p); if (k && k !== "local") kind = k; } catch { /* */ }
     hit = { x: p[3], y: p[4], label: "" };
-    openCard("place", `<p class="lmx-ck"><i style="--c:${c[1]}"></i>${esc(kind)}${p[6] ? " · interior acessível" : ""}</p><h3>${esc(p[0])}</h3><p class="lmx-cs">${esc([p[1], p[2]].filter(Boolean).join(" · ") || "Leonida")}</p>${placeInfoHtml(p, i)}<p class="lmx-cc">x ${p[3]} · y ${p[4]} · dados de fãs (GTADB, CC BY 4.0), nome e posição podem mudar</p>${cardActs(p[3], p[4])}`);
+    openCard("place", `<p class="lmx-ck"><i style="--c:${c[1]}"></i>${esc(kind)}</p><p class="lmx-inter">${window.LEO_INTER ? window.LEO_INTER.chip(p[6] ? "in" : "no") : ""}</p><h3>${esc(p[0])}</h3><p class="lmx-cs">${esc([p[1], p[2]].filter(Boolean).join(" · ") || "Leonida")}</p>${placeInfoHtml(p, i)}<p class="lmx-cc">x ${p[3]} · y ${p[4]} · dados de fãs (GTADB, CC BY 4.0), nome e posição podem mudar</p>${cardActs(p[3], p[4])}`);
     card.scrollTop = 0;
     draw();
   }
@@ -372,13 +381,14 @@ R.map = (body, win, arg) => {
   const setGrip = (t) => { $(".lmx-grip span").textContent = t; };
   const openSide = (on) => { root.classList.toggle("lmx-open", on); $(".lmx-grip").setAttribute("aria-expanded", on); };
   function home() {
-    mode = "home"; sel = null; poiCat = null; root.classList.remove("detail");
+    mode = "home"; sel = null; poiCat = null; colKind = null; root.classList.remove("detail");
     const cnt = { novo: 0, andamento: 0, resolvido: 0 }; let onMap = 0;
     for (const c of C.cases) { cnt[caseSt(c.id)]++; if (c.at) onMap++; }
     const catN = {}; for (const p of PL) catN[p[5]] = (catN[p[5]] || 0) + 1;
     const catKeys = Object.keys(CAT).filter((k) => catN[k]);
     sbody.innerHTML = `<h2 class="apph">Leonida</h2><p class="sub">${cnt.resolvido} de ${C.cases.length} mistérios resolvidos · ${onMap} no mapa${PL.length ? ` · ${fmt(PL.length)} lugares catalogados por fãs` : ""}. Pinos tracejados estão em posição aproximada.</p>
       ${PO.list.length ? `<h3 class="lm-h">Explorar Leonida</h3><div class="lmx-poigrid">${Object.entries(PO.cats).map(([k, c]) => { const n = PO.list.filter((p) => p[0] === k).length; return n ? `<button data-poi="${k}"><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><b>${esc(c[0])}</b><small>${c[3] || n}</small></button>` : ""; }).join("")}</div>` : ""}
+      ${CO.kinds.length ? ["Colecionáveis", "Atividades", "Grana"].map((g) => `<h3 class="lm-h">${g === "Grana" ? "Grana fácil" : g}</h3><div class="lmx-poigrid">${CO.kinds.filter((k) => k[2] === g).map(([k, nm, , ic, cl, n]) => { const v = [...vis].filter((x) => x.startsWith("c:" + k + ":")).length; return `<button data-colk="${k}"><span class="lmx-ic" style="--c:${cl}">${ic}</span><b>${esc(nm)}</b><small>${v ? v + "/" : ""}${n}</small></button>`; }).join("")}</div>`).join("") + `<p class="lmx-src">Colecionáveis e atividades: ${CO.src[1] ? `<a href="${esc(CO.src[1])}" target="_blank" rel="noopener noreferrer">${esc(CO.src[0])}</a>` : ""}, CC BY 4.0. Dicas da comunidade, em inglês.</p>` : ""}
       <h3 class="lm-h">Mistérios por status</h3><div class="lmx-chips" role="group" aria-label="Filtrar casos por status">${Object.keys(ST).map((k) => `<button data-st="${k}" class="${stOn.has(k) ? "on" : ""}" aria-pressed="${stOn.has(k)}"><i style="--c:${ST[k]}"></i>${STN[k]} <em>${cnt[k]}</em></button>`).join("")}</div>
       <h3 class="lm-h">Meus marcadores · ${pins.length}</h3>${pins.length ? `<div class="lmx-mylist">${pins.map((p) => `<div class="lmx-myrow"><button data-gomy="${esc(p.id)}"><span class="lmx-ic" style="--c:${esc(p.c)}">${esc(p.ic)}${TX}</span><b>${esc(p.n)}${p.note ? `<small>${esc(p.note)}</small>` : ""}</b></button><button class="lmx-mini" data-edit="${esc(p.id)}" aria-label="Editar ${esc(p.n)}">Editar</button><button class="lmx-mini lmx-del" data-del="${esc(p.id)}" aria-label="Excluir ${esc(p.n)}">×</button></div>`).join("")}</div>` : `<p class="lmx-empty">Toque e segure no mapa (ou clique com o botão direito) para marcar esconderijos, colecionáveis e rotas. Os marcadores ficam só neste aparelho.</p>`}
       <button class="btn lmx-add" data-tool="pin">+ Marcador no centro do mapa</button>
@@ -400,14 +410,29 @@ R.map = (body, win, arg) => {
   const VK = "leo:poiv", vis = (() => { try { return new Set(JSON.parse(localStorage.getItem(VK) || "[]")); } catch { return new Set(); } })();
   const vkey = (p) => p[0] + ":" + p[1];
   const vtoggle = (p) => { const k = vkey(p); if (vis.has(k)) vis.delete(k); else vis.add(k); try { localStorage.setItem(VK, JSON.stringify([...vis])); } catch { /* */ } };
-  function showPoi(k) {
+  async function showCol(k) {
+    const m = colMeta(k); if (!m) return;
+    const rows = await colLoad(k);
+    mode = "col"; sel = null; poiCat = null; colKind = k; hit = null; closeCard();
+    const key = (r) => "c:" + k + ":" + r[5], nv = rows.filter((r) => vis.has(key(r))).length;
+    const here = window.LEO_HERE?.get(), hereName = (L.regions.find((r) => r.id === here) || {}).name;
+    const near = (r) => { let best = "", d = Infinity; for (const g of L.regions) { const c = REG[g.id]; if (!c) continue; const dd = Math.hypot(c[0] - r[0], c[1] - r[1]); if (dd < d) { d = dd; best = g.name; } } return best; };
+    const order = rows.map((r, i) => [r[4] || near(r), r, i]).sort((a, b) => (a[0] === hereName ? -1 : 0) - (b[0] === hereName ? -1 : 0) || a[0].localeCompare(b[0]) || a[1][2].localeCompare(b[1][2]));
+    let lastArea = null;
+    sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${m[3]} ${esc(m[1])}</h2><p class="lmx-vis"><b>${nv}/${rows.length}</b> marcados<i style="--p:${rows.length ? (nv / rows.length) * 100 : 0}%"></i></p>
+      <p class="sub">Toque no círculo para marcar o que já pegou. Fica salvo neste navegador.${hereName ? ` Você está em ${esc(hereName)}.` : ""}</p>
+      <ol class="lmx-poilist">${order.map(([ar, r, i]) => { const head = ar !== lastArea ? `<li class="lmx-area">${esc(ar || "Leonida")}${ar === hereName ? " · você está aqui" : ""}</li>` : ""; lastArea = ar; return head + `<li class="${vis.has(key(r)) ? "v" : ""}"><button class="lmx-vb" data-colv="${i}" aria-pressed="${vis.has(key(r))}" aria-label="Marcar: ${esc(r[2])}">✓</button><span class="lmx-ic" style="--c:${m[4]}">${m[3]}</span><div><b>${esc(r[2])}</b>${r[3] ? `<p lang="en">${esc(r[3])}</p>` : ""}</div><button class="lmx-mini" data-colgo="${i}">Ver no mapa</button></li>`; }).join("")}</ol>
+      <p class="lmx-src">Fonte: ${esc(CO.src[0])}, CC BY 4.0. Posições da comunidade: podem diferir um pouco do jogo.</p>`;
+    sbody.scrollTop = 0; root.classList.add("detail"); setGrip(m[1]); openSide(true); draw();
+  }
+  function showPoi(k) { colKind = null;
     const c = PO.cats[k]; if (!c) return;
     mode = "poi"; sel = null; poiCat = k; hit = null; closeCard();
     const rows = PO.list.map((p, i) => [p, i]).filter(([p]) => p[0] === k).sort((a, b) => (a[0][4] == null) - (b[0][4] == null) || a[0][2].localeCompare(b[0][2]));
     const onMap = rows.filter(([p]) => p[4] != null).length, nv = rows.filter(([p]) => vis.has(vkey(p))).length;
     sbody.innerHTML = `<button class="btn map-back" data-r="">← Leonida inteira</button><h2 class="apph">${esc(c[0])}</h2><p class="lmx-vis"><b>${nv}/${rows.length}</b> visitad${k === "clothes" || k === "barber" ? "as" : "os"}<i style="--p:${rows.length ? (nv / rows.length) * 100 : 0}%"></i></p>
       <p class="sub">${c[3] ? `${c[3]} em Leonida · ${rows.length} com nome aqui` : `${rows.length} com nome aqui`} · ${onMap} com posição no mapa${onMap < rows.length ? ". Os demais: use “Procurar a área”" : ""}.${c[4] ? " " + esc(c[4]) : ""}</p>
-      <ol class="lmx-poilist">${rows.map(([p, i]) => `<li class="${vis.has(vkey(p)) ? "v" : ""}"><button class="lmx-vb" data-poiv="${i}" aria-pressed="${vis.has(vkey(p))}" title="Marcar como visitado" aria-label="${vis.has(vkey(p)) ? "Visitado" : "Marcar como visitado"}: ${esc(p[1])}">✓</button><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><div><b>${esc(p[1])}</b><small>${esc(p[2] || "área não informada")}${p[7] ? " · posição aproximada (centro do bairro)" : ""}</small>${p[3] ? `<p>${esc(p[3])}</p>` : ""}<p class="lmx-src">${poiSrc(p[6])}</p></div>${p[4] != null ? `<button class="lmx-mini" data-poigo="${i}">Ver no mapa</button>` : p[2] ? `<button class="lmx-mini" data-poiq="${esc(p[2].split(",")[0])}">Procurar a área</button>` : ""}</li>`).join("")}</ol>
+      <ol class="lmx-poilist">${rows.map(([p, i]) => `<li class="${vis.has(vkey(p)) ? "v" : ""}"><button class="lmx-vb" data-poiv="${i}" aria-pressed="${vis.has(vkey(p))}" title="Marcar como visitado" aria-label="${vis.has(vkey(p)) ? "Visitado" : "Marcar como visitado"}: ${esc(p[1])}">✓</button><span class="lmx-ic" style="--c:${c[1]}">${c[2]}${TX}</span><div><b>${esc(p[1])}</b><small>${esc(p[2] || "área não informada")}${p[7] ? " · posição aproximada (centro do bairro)" : ""}</small>${window.LEO_INTER ? window.LEO_INTER.chip(window.LEO_INTER.of({ cat: p[0] })) : ""}${p[3] ? `<p>${esc(p[3])}</p>` : ""}<p class="lmx-src">${poiSrc(p[6])}</p></div>${p[4] != null ? `<button class="lmx-mini" data-poigo="${i}">Ver no mapa</button>` : p[2] ? `<button class="lmx-mini" data-poiq="${esc(p[2].split(",")[0])}">Procurar a área</button>` : ""}</li>`).join("")}</ol>
       <p class="lmx-src">Posições: mapeamento de fãs (GTADB, CC BY 4.0), pode diferir do jogo final.</p>`;
     sbody.scrollTop = 0; root.classList.add("detail"); setGrip(c[0]); openSide(true); draw();
   }
@@ -445,6 +470,9 @@ R.map = (body, win, arg) => {
     const cl = t.closest("[data-cl]"); if (cl) { const [x, y] = xy(cl.dataset.cl), [mx, my] = toMap(x, y); fly(mx, my, s * 2.4); return; }
     const my = t.closest("[data-my]"); if (my) { myCard(my.dataset.my); return; }
     const pc = t.closest("[data-poi]"); if (pc) { showPoi(pc.dataset.poi); return; }
+    const cc = t.closest("[data-colk]"); if (cc) { showCol(cc.dataset.colk); return; }
+    const cv = t.closest("[data-colv]"); if (cv && colKind) { const r = window.LEO_COL[colKind][+cv.dataset.colv]; const k = "c:" + colKind + ":" + r[5]; if (vis.has(k)) vis.delete(k); else vis.add(k); try { localStorage.setItem(VK, JSON.stringify([...vis])); } catch { /* */ } const y = sbody.scrollTop; showCol(colKind).then(() => { sbody.scrollTop = y; }); return; }
+    const cg = t.closest("[data-colgo]"); if (cg && colKind) { const r = window.LEO_COL[colKind][+cg.dataset.colgo]; closeCard(); hit = { x: r[0], y: r[1], label: r[2] }; flyG(r[0], r[1], Math.max(s, 7)); if (phone()) openSide(false); return; }
     const clu = t.closest("[data-clu]"); if (clu) { const [gx, gy] = clu.dataset.clu.split(",").map(Number); flyG(gx, gy, Math.max(s * 2.2, 3.4)); return; }
     const pv = t.closest("[data-poiv]"); if (pv) { const p = PO.list[+pv.dataset.poiv]; if (p) { const y = sbody.scrollTop; vtoggle(p); showPoi(p[0]); sbody.scrollTop = y; } return; }
     const pgo = t.closest("[data-poigo]"); if (pgo) { const p = PO.list[+pgo.dataset.poigo]; if (p) { closeCard(); hit = { x: p[4], y: p[5], label: p[1] + (p[7] ? " (bairro aprox.)" : "") }; flyG(p[4], p[5], Math.max(s, p[7] ? 5 : 6)); if (phone()) openSide(false); } return; }

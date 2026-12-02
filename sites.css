@@ -551,3 +551,33 @@ mark.br-hit.on{background:#ff8a2a;outline:2px solid #ff8a2a}
 .lb-here a{color:#1a0dab}
 .lb-pin{width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ea4335;display:inline-block;margin-right:2px}
 .lb-pop a.on{background:#e8f0fe;border-color:#4285f4;color:#1a0dab;font-weight:600}
+/* LeoLinks: diretório estilo portal anos 2000 */
+.br-page.ll-page{background:#fff}
+.ll{max-width:860px;margin:0 auto;padding:18px 18px 30px;font:15px/1.45 Verdana,Geneva,sans-serif;color:#222}
+.ll-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:3px double #1a1a6e;padding-bottom:8px}
+.ll-logo{font:italic 700 38px Georgia,serif;color:#1a1a6e;letter-spacing:-1px}.ll-logo b{color:#e8a400}
+.ll-head p{margin:0;font-size:12px;color:#666}
+.ll-nav{background:#ffcc00;padding:6px 10px;margin:10px 0 18px;font-size:13px;font-weight:700}
+.ll-nav a{color:#1a1a6e}
+.ll-sec h2{font:700 18px Verdana,sans-serif;color:#fff;background:#1a1a6e;padding:5px 10px;margin:22px 0 8px}
+.ll-sec h2 small{font-weight:400;font-size:12px;color:#ffcc00;margin-left:6px}
+.ll-sec ul{list-style:none;margin:0;padding:0}
+.ll-sec li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:8px 4px;border-bottom:1px dotted #bbb}
+.ll-sec li a b{color:#0000cc;text-decoration:underline}
+.ll-u{font-size:11px;color:#008000}
+.ll-sec li p{margin:2px 0 0;font-size:13px;color:#444}
+.ll-fv{width:24px;height:24px;border-radius:4px;display:grid;place-items:center;font:800 11px Archivo,sans-serif;background:var(--fb,#ddd);color:var(--ff,#333)}
+.ll-q{background:#222;color:#ffcc00}
+.ll-hint{font-size:13px;color:#555;margin:0 0 6px}
+.ll-lost b{color:#666}
+.ll-foot{margin-top:24px;font-size:11px;color:#888;text-align:center;border-top:1px solid #ddd;padding-top:10px}
+
+/* barra de favoritos com menu » (como navegador real) */
+.br-bm{overflow:visible;position:relative;align-items:center}
+.br-bms{flex:1;min-width:0;display:flex;gap:2px;overflow:hidden}
+.br-more{flex:none;font-size:14px;font-weight:700;padding:2px 10px;border-radius:6px;color:#d8cbe4}
+.br-more:hover,.br-more[aria-expanded=true]{background:rgba(255,255,255,.12);color:#fff}
+.br-bmenu{position:absolute;right:6px;top:calc(100% + 2px);z-index:40;min-width:220px;max-height:min(60vh,420px);overflow:auto;padding:6px;background:#1f1433;border:1px solid #000;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.br-bmenu[hidden]{display:none}
+.br-bmenu button{display:flex;align-items:center;gap:6px;text-align:left;font-size:13px;font-weight:600;padding:7px 10px;border-radius:6px;color:#e6dcef;white-space:nowrap}
+.br-bmenu button:hover{background:rgba(255,255,255,.1);color:#fff}

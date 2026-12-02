@@ -15,7 +15,8 @@ const placeLine = `Lugares e coordenadas: ${X(GTADB, "GTA VI Landmarks Data — 
 const fanNote = (brand) => `Site de fã não oficial. ${brand} é uma marca do universo de Grand Theft Auto, © Rockstar Games. Nada é vendido aqui.`;
 /* junta marcações duplicadas (posto + loja do mesmo posto, por exemplo) a menos de 60 unidades */
 function chain(re, not) {
-  const list = places().filter((p) => re.test(p[0]) && !(not && not.test(p[0])));
+  const cat = (window.LEO_POIS?.list || []).filter((p) => p[4] != null).map((p) => { const [b, d] = String(p[2] || "").split(/,s*/); return [p[1], b || "", d || "", p[4], p[5], p[0], 0]; });
+  const list = cat.concat(places()).filter((p) => re.test(p[0]) && !(not && not.test(p[0])));
   const out = [];
   for (const p of list) { const d = out.find((o) => Math.hypot(o.p[3] - p[3], o.p[4] - p[4]) < 60); if (d) { d.n++; d.tags.add(p[5]); d.in = d.in || !!p[6]; } else out.push({ p, n: 1, tags: new Set([p[5]]), in: !!p[6] }); }
   return out;
@@ -50,7 +51,7 @@ site("xero.lnd", {
       <section class="xr-find" id="xr-postos"><div class="xr-col"><h2>Postos <small>${st.length}</small></h2>
       <div class="xr-chips" role="group" aria-label="Filtrar por distrito"><button data-f="*" class="on" aria-pressed="true">Todos</button>${ds.map((d) => `<button data-f="${esc(d)}" aria-pressed="false">${esc(d)}</button>`).join("")}</div>
       <ol class="xr-list">${st.map(card).join("")}</ol></div>
-      <div class="xr-col xr-mapcol" id="xr-mapa"><h2>No mapa</h2>${tmap(pts(st), { box: LAND, cls: "xr-tm" })}<p class="xr-fine">Toque num número para abrir o posto no app Mapa.</p></div></section>
+      <div class="xr-col xr-mapcol" id="xr-mapa"><h2>No mapa</h2>${tmap(pts(st), { box: LAND, cls: "xr-tm" })}<p class="xr-fine">Toque num número para abrir o posto no Leoogle Maps.</p></div></section>
       <section class="xr-about" id="xr-sobre"><h2>Sobre a Xero</h2><p>A Xero é uma empresa de combustíveis do universo HD de Grand Theft Auto. Segundo a GTA Wiki, ela tem vários postos acessíveis espalhados pelo estado de Leonida. ${badge("REPORTED")}</p><p class="xr-src">Fonte: ${srcs(WIKI.xero)}</p><p class="xr-src">${placeLine}</p></section>
       <footer class="xr-foot"><span class="xr-logo sm">XERO<i></i><i></i><i></i></span><p>${fanNote("Xero")}</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
       after(page) {
@@ -119,18 +120,27 @@ site("fleeca.lnd", {
 site("ammunation.lnd", {
   name: "Ammu-Nation",
   fav: { bg: "#111", fg: "#e0262b", t: "A", font: "'Black Ops One',Impact,sans-serif" },
-  pages: () => [{ url: "ammunation.lnd", title: "Ammu-Nation: lojas em Leonida", text: "Ammu-Nation Ammu Nation loja de armas Southwind Phil's" }],
+  pages: () => [{ url: "ammunation.lnd", title: "Ammu-Nation: todas as lojas de Leonida", text: "Ammu-Nation Ammu Nation loja de armas lojas endereços condado arma exclusiva" }],
   render() {
-    const st = chain(/Ammu.?Nation/i);
-    const br = (L.brands || []).find((b) => /Ammu-Nation/.test(b[1]));
-    return { title: "Ammu-Nation · Leonida", cls: "an-page", html: `<div class="an">
+    const P = window.LEO_POIS || { list: [], src: [] };
+    const st = P.list.filter((p) => p[0] === "ammunation");
+    const VK = "leo:poiv", vis = (() => { try { return new Set(JSON.parse(localStorage.getItem(VK) || "[]")); } catch { return new Set(); } })();
+    const key = (p) => "ammunation:" + p[1];
+    const county = (p) => (String(p[2]).match(/([A-Za-z-]+ County)/) || [])[1] || "Leonida";
+    const groups = {}; st.forEach((p, i) => (groups[county(p)] = groups[county(p)] || []).push([p, i]));
+    const nv = st.filter((p) => vis.has(key(p))).length;
+    const onMap = st.filter((p) => p[4] != null);
+    const map = onMap.length ? tmap(onMap.map((p) => ({ x: p[4], y: p[5], label: p[1], n: st.indexOf(p) + 1 })), { cls: "an-tm2", ratio: 3 / 4, pad: 10 }) : "";
+    const srcs2 = [...new Set(st.flatMap((p) => p[6] || []))].map((i) => P.src[i]).filter(Boolean);
+    return { title: "Ammu-Nation · Leonida", cls: "an-page", html: `<div class="an an2">
       <div class="an-tape" aria-hidden="true"></div>
-      <header class="an-head"><span class="an-logo">AMMU<i>-</i>NATION</span><span class="an-est">LEONIDA</span></header>
-      <section class="an-hero"><h1><span>${st.length}</span> lojas no mapa.</h1><p>Endereços da rede de lojas de armas da série, segundo o mapa de fãs de Leonida.</p></section>
-      <section class="an-tags">${st.map((o, i) => `<article class="an-tag"><i class="an-hole" aria-hidden="true"></i><small>LOJA ${pad2(i + 1)}</small><h2>${esc(o.p[0])}</h2><p>${esc(o.p[2] || o.p[1] || "Leonida (distrito não informado)")}</p><code>X ${o.p[3]} / Y ${o.p[4]}</code>${mapBtn(o.p, "an-go", "Ver no mapa ›")}</article>`).join("")}</section>
-      <section class="an-map">${tmap(pts(st), { box: LAND, cls: "an-tm" })}</section>
-      <section class="an-file"><h2>Ficha</h2><dl><dt>O que é</dt><dd>A loja de armas de Grand Theft Auto desde GTA III, segundo a GTA Wiki. ${badge("REPORTED")} <span class="an-s">${srcs(WIKI.ammu)}</span></dd>${br ? `<dt>Em Leonida</dt><dd>Citada entre as lojas e lugares de GTA VI. ${badge(br[2])} <span class="an-s">${srcs(br[3])}</span></dd>` : ""}<dt>Mapa</dt><dd>${placeLine}</dd></dl></section>
-      <footer class="an-foot"><p>${fanNote("Ammu-Nation")}</p><p>${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>` };
+      <header class="an-head"><span class="an-logo">AMMU<i>-</i>NATION</span><span class="an-est">LEONIDA · DESDE SEMPRE</span></header>
+      <section class="an-hero"><h1><span>${st.length}</span> balcões em Leonida.</h1><p>Cada loja tem uma peça que só ela vende. Quem quer o arsenal completo precisa rodar o estado inteiro.</p>
+        <div class="an-prog"><b>${nv}/${st.length}</b> lojas visitadas<i style="--p:${st.length ? (nv / st.length) * 100 : 0}%"></i></div></section>
+      <div class="an-grid"><section class="an-map2">${map}<p class="an-s">Toque num número para abrir no Leoogle Maps.</p></section>
+      <section class="an-list">${Object.entries(groups).sort((x, y) => y[1].length - x[1].length).map(([c, rows]) => `<h2 class="an-county">${esc(c)} <small>${rows.length}</small></h2>${rows.map(([p, i]) => `<article class="an-card${vis.has(key(p)) ? " v" : ""}"><span class="an-n">${pad2(i + 1)}</span><div><h3>${esc(p[1])}</h3><p class="an-where">${esc(p[2] || "Leonida")}${p[7] ? " · endereço aproximado" : ""}</p>${window.LEO_INTER ? window.LEO_INTER.chip("in") : ""}${p[3] ? `<p>${esc(p[3])}</p>` : ""}</div><div class="an-acts"><button type="button" class="an-v" data-anv="${esc(key(p))}" aria-pressed="${vis.has(key(p))}">${vis.has(key(p)) ? "✓ Visitei" : "Marcar visita"}</button>${p[4] != null ? `<button type="button" class="an-go" data-map="${p[4]},${p[5]}" data-label="${esc(p[1])}">Ver no mapa ›</button>` : ""}</div></article>`).join("")}`).join("")}</section></div>
+      <footer class="an-foot"><p>Endereços: ${srcs2.map(([n, u]) => X(u, esc(n))).join(" · ")}</p><p>${fanNote("Ammu-Nation")}</p><p>${A("leoogle.lnd/maps", "Leoogle Maps")} · ${A("leoogle.lnd", "Leoogle")} · ${A("about.lnd", "Sobre o LEO OS")}</p></footer></div>`,
+      after(page) { page.querySelectorAll("[data-anv]").forEach((btn) => (btn.onclick = () => { const k = btn.dataset.anv; let v; try { v = new Set(JSON.parse(localStorage.getItem(VK) || "[]")); } catch { v = new Set(); } if (v.has(k)) v.delete(k); else v.add(k); try { localStorage.setItem(VK, JSON.stringify([...v])); } catch { /* */ } const on = v.has(k); btn.setAttribute("aria-pressed", on); btn.textContent = on ? "✓ Visitei" : "Marcar visita"; btn.closest(".an-card").classList.toggle("v", on); const n = st.filter((p) => v.has(key(p))).length, pr = page.querySelector(".an-prog"); pr.querySelector("b").textContent = n + "/" + st.length; pr.querySelector("i").style.setProperty("--p", (n / st.length) * 100 + "%"); })); } };
   },
 });
 

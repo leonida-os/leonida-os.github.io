@@ -105,7 +105,7 @@ DISTRICTS.forEach((d) => reg("lugares/" + slugify(d), { title: "Lista de lugares
   return {
     title: "Lista de lugares de " + d, sub: "lista gerada", hat: `Para o artigo sobre o condado, veja ${lk("condados/" + slugify(c), "Condado de " + c)}.`,
     ib: { title: d, color: "#1b6fb5", rows: [["Condado", lk("condados/" + slugify(c), c)], ["Pontos listados", String(list.length)], ["Bairros", String(groups.filter((g) => g[0] !== "Sem bairro definido").length)], ["Entráveis", String(list.filter((x) => x[6]).length)], ["Mapa", mapBtn(d)]] },
-    lead: p(`Esta é a lista dos ${list.length} pontos nomeados de <b>${esc(d)}</b>, no ${lk("condados/" + slugify(c), "condado de " + c)}, segundo o mapeamento colaborativo de fãs GTADB.${r(GTADB)} Toque em “mapa” para abrir o ponto no app Mapa do LEO OS.`),
+    lead: p(`Esta é a lista dos ${list.length} pontos nomeados de <b>${esc(d)}</b>, no ${lk("condados/" + slugify(c), "condado de " + c)}, segundo o mapeamento colaborativo de fãs GTADB.${r(GTADB)} Toque em “mapa” para abrir o ponto no Leoogle Maps.`),
     secs: [
       { h: "Resumo por tipo", html: tbl(["Tipo", "Pontos"], tagStats(list).map(([t, n]) => [TAG[t] || t, String(n)])) },
       ...groups.map(([h, xs]) => ({ h: `${esc(h)} (${xs.length})`, html: placesBlock(xs) })),
@@ -117,7 +117,7 @@ reg("lugares", { title: "Lugares de Leonida (índice do mapa)", cats: ["Listas d
   const all = PL();
   return {
     title: "Lugares de Leonida (índice do mapa)", sub: "índice de listas",
-    lead: p(`O mapeamento de fãs GTADB catalogou ${all.length.toLocaleString("pt-BR")} pontos nomeados em Leonida, de lojas e bares a marcos naturais.${r(GTADB)} As listas abaixo agrupam os pontos por localidade e condado; cada item abre direto no app Mapa do LEO OS.`),
+    lead: p(`O mapeamento de fãs GTADB catalogou ${all.length.toLocaleString("pt-BR")} pontos nomeados em Leonida, de lojas e bares a marcos naturais.${r(GTADB)} As listas abaixo agrupam os pontos por localidade e condado; cada item abre direto no Leoogle Maps.`),
     secs: Object.entries(COUNTY).map(([c, ds]) => ({ h: "Condado de " + c, html: tbl(["Localidade", "Pontos", "Bairros com mais pontos"], ds.map((d) => { const xs = all.filter((x) => x[2] === d); const hs = byHood(xs).filter((g) => g[0] !== "Sem bairro definido").slice(0, 4).map((g) => esc(g[0])).join(", "); return [lk("lugares/" + slugify(d), esc(d)), String(xs.length), hs || "—"]; })) + p(`Artigo principal: ${lk("condados/" + slugify(c), "Condado de " + c)}.`) })).concat([{ h: "Sem localidade", html: p(`${all.filter((x) => !x[2] || !countyOf(x[2])).length} pontos do levantamento não têm localidade atribuída e ficam de fora das listas.`) }]),
     see: ["leonida", "condados", "regioes"], refNote: GTADB_NOTE,
   };

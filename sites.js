@@ -106,7 +106,7 @@ site("leoogle.lnd", {
     if (path[0] === "local" && window.LEO_LOCAL_PAGE) return window.LEO_LOCAL_PAGE(path[1] || "", lbLogo, lbForm);
     const dir = DIRECTORY.slice(0, 12).map((d) => `<li>${A(d.url, `${fav(d.url.split("/")[0], "fv lb-fv")}<span>${esc(d.name)}</span>`)}</li>`).join("");
     return { title: "Leoogle", cls: "lb-page", html: `<div class="lb lb-home">
-      <nav class="lb-top">${A("leoogle.lnd/novidades", "Novidades")}${A("leoogle.lnd/busca?q=Vice%20City&t=img", "Imagens")}${A("leoogle.lnd/maps", "Maps")}${A("about.lnd", "Sobre")}</nav>
+      <nav class="lb-top">${A("leoogle.lnd/novidades", "Novidades")}${A("leoogle.lnd/busca?q=Vice%20City&t=img", "Imagens")}${A("leoogle.lnd/maps", "Maps")}${A("leolinks.lnd", "Todos os sites")}${A("about.lnd", "Sobre")}</nav>
       <div class="lb-hero">${lbLogo()}${lbForm("", true)}
       <div class="lb-btns"><button type="button" class="lb-b" data-lb-go>Pesquisa Leoogle</button><button type="button" class="lb-b" data-lb-lucky>Estou com sorte</button></div>
       ${(() => { const h = window.LEO_HERE.get(), r = (LEO.regions || []).find((x) => x.id === h); return r ? `<p class="lb-here"><span class="lb-pin" aria-hidden="true"></span>Você está em <b>${esc(r.name)}</b> · ${A("leoogle.lnd/local/" + r.id, "o que corre por aqui")} · ${A("leoogle.lnd/maps?r=" + r.id, "mapa da região")}</p>` : ""; })()}<p class="lb-pop">${window.LEO_HERE.get() ? "Mudou de lugar?" : "Onde você está no jogo?"} ${(LEO.regions || []).map((r) => A("leoogle.lnd/local/" + r.id, esc(r.name), r.id === window.LEO_HERE.get() ? "on" : "")).join("")}</p>${window.LEO_UPD ? `<p class="lb-upd">Novidades da semana: ${A("leoogle.lnd/novidades", esc(window.LEO_UPD.latest().t) + " →")}</p>` : ""}</div>
@@ -250,7 +250,7 @@ window.LEO_SITES = SITES;
 window.LEO_SITE = site;
 window.LEO_UTIL = { mapsUrl, A, X, badge, srcs, paras, ad, slug, st, allPages, dir: DIRECTORY, fav, favOf, siteName, tmap, places, where, mapBtn, norm, GTADB };
 const HOME = "leoogle.lnd";
-const BOOKMARKS = [["leoogle.lnd", "Leoogle"], ["leoogle.lnd/maps", "Leoogle Maps"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["leonidaoculta.lnd", "Leonida Oculta"]];
+const BOOKMARKS = [["leoogle.lnd", "Leoogle"], ["leoogle.lnd/maps", "Leoogle Maps"], ["leolinks.lnd", "LeoLinks"], ["leonidapedia.lnd", "Leonidapedia"], ["visitevicecity.lnd", "Visite Vice City"], ["diariodeleonida.lnd", "Diário de Leonida"], ["clubeplatina.lnd", "Clube Platina"], ["estadia.lnd", "Estadia"], ["leonidaoculta.lnd", "Leonida Oculta"]];
 window.APP_RENDER = window.APP_RENDER || {};
 window.APP_RENDER.browser = (body, win, start) => {
   const tabs = []; let cur = null;
@@ -260,10 +260,31 @@ window.APP_RENDER.browser = (body, win, start) => {
     <form class="br-addr"><span class="br-lock">${ICON.lock}</span><input aria-label="Endereço" autocomplete="off" spellcheck="false"></form>
     <button data-b="find" aria-label="Procurar na página (Ctrl+F)" title="Procurar na página (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button><button data-b="hist" aria-label="Histórico" title="Histórico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg></button><button data-b="fav" aria-label="Favoritar">${ICON.star}</button></div>
     <form class="br-find" hidden><input aria-label="Procurar na página" placeholder="Procurar na página" autocomplete="off" spellcheck="false"><span class="br-fn"></span><button type="button" data-fd="-1" aria-label="Anterior">↑</button><button type="button" data-fd="1" aria-label="Próximo">↓</button><button type="button" data-fd="x" aria-label="Fechar">✕</button></form>
-    <div class="br-bm">${BOOKMARKS.map(([u, n]) => `<button data-bm="${u}">${fav(u.split("/")[0], "fv br-fv")}${n}</button>`).join("")}<span class="br-favs"></span></div>
+    <div class="br-bm"><div class="br-bms"></div><button type="button" class="br-more" aria-label="Mais favoritos" aria-haspopup="true" title="Mais favoritos" hidden>»</button><div class="br-bmenu" role="menu" hidden></div></div>
     <div class="br-load"><i></i></div><div class="br-page" tabindex="-1"></div></div>`;
   const page = body.querySelector(".br-page"), input = body.querySelector(".br-addr input"), load = body.querySelector(".br-load"), strip = body.querySelector(".br-tabs");
-  const drawFavs = () => { body.querySelector(".br-favs").innerHTML = favs().map((f) => `<button data-bm="${esc(f.url)}">★ ${esc(f.title.split(" · ")[0].slice(0, 22))}</button>`).join(""); };
+  const bmBar = body.querySelector(".br-bms"), bmMore = body.querySelector(".br-more"), bmMenu = body.querySelector(".br-bmenu");
+  /* todos os sites públicos (lista do LeoLinks) + os favoritos do usuário; o que não cabe vai para o menu » */
+  const bmFit = () => {
+    const btns = [...bmBar.children]; btns.forEach((b) => (b.hidden = false)); bmMore.hidden = true;
+    const W = bmBar.clientWidth; if (!W) return;
+    const over = btns.filter((b) => b.offsetLeft + b.offsetWidth > W + 1);
+    if (!over.length) { bmMenu.innerHTML = ""; return; }
+    bmMore.hidden = false; const W2 = bmBar.clientWidth;
+    const out = btns.filter((b) => b.offsetLeft + b.offsetWidth > W2 + 1);
+    out.forEach((b) => (b.hidden = true));
+    bmMenu.innerHTML = out.map((b) => b.outerHTML.replace(" hidden=\"\"", "").replace("<button ", '<button role="menuitem" ')).join("");
+  };
+  const drawFavs = () => {
+    const seen = new Set(), list = [];
+    for (const [u, n] of [...BOOKMARKS, ...(window.LEO_PUBLIC || []), ["leolinks.lnd", "LeoLinks"]]) if (!seen.has(u)) { seen.add(u); list.push([u, n, ""]); }
+    for (const f of favs()) if (!seen.has(f.url)) { seen.add(f.url); list.push([f.url, f.title.split(" · ")[0].slice(0, 22), "★ "]); }
+    bmBar.innerHTML = list.map(([u, n, s]) => `<button type="button" data-bm="${esc(u)}" title="${esc(u)}">${s ? s : fav(u.split("/")[0], "fv br-fv")}${esc(n)}</button>`).join("");
+    bmMenu.hidden = true; requestAnimationFrame(bmFit);
+  };
+  if (window.ResizeObserver) new ResizeObserver(() => bmFit()).observe(bmBar);
+  bmMore.onclick = (e) => { e.stopPropagation(); bmMenu.hidden = !bmMenu.hidden; bmMore.setAttribute("aria-expanded", !bmMenu.hidden); };
+  document.addEventListener("pointerdown", (e) => { if (!bmMenu.hidden && !e.target.closest(".br-bmenu,.br-more")) bmMenu.hidden = true; });
   const drawTabs = () => { strip.innerHTML = tabs.map((t, i) => `<div class="br-tab ${t === cur ? "on" : ""}" role="tab" aria-selected="${t === cur}" data-tab="${i}" title="${esc(t.title)}">${t.host ? fav(t.host, "fv br-fv") : ""}<span>${esc(t.title)}</span><button data-tx="${i}" aria-label="Fechar aba">${ICON.close}</button></div>`).join("") + `<button class="br-newtab" data-b="newtab" aria-label="Nova aba">${ICON.tab}</button>`; };
   drawFavs();
   function resolve(raw) {
@@ -366,7 +387,7 @@ window.APP_RENDER.browser = (body, win, start) => {
     const mp = e.target.closest(".br-page [data-map]");
     if (mp) { const [x, y] = mp.dataset.map.split(",").map(Number); window.OS.open("map", { x, y, z: 14, label: mp.dataset.label || "" }); return; }
     const bm = e.target.closest("[data-bm]");
-    if (bm) { go(bm.dataset.bm); return; }
+    if (bm) { bmMenu.hidden = true; go(bm.dataset.bm); return; }
     const a = e.target.closest("a[data-href]");
     if (a) { e.preventDefault(); if (e.ctrlKey || e.metaKey || e.shiftKey) newTab(a.dataset.href, false); else go(a.dataset.href); }
   });
